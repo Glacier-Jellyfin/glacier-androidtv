@@ -443,9 +443,9 @@ private fun EpisodeDetail(
                             FactsRow(
                                 episode,
                                 listOfNotNull(
+                                    aired,
                                     episode.runtimeMinutes?.takeIf { it > 0 }?.let { runtimeText(it) },
                                     endsAtText(episode),
-                                    aired,
                                 ),
                                 tech = techLine(details),
                                 size = 19,

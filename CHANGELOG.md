@@ -22,8 +22,13 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ## [Unreleased]
 
+### Improved
+- Episode details show the air date first, then the runtime and the end time
+
 ### Fixed
 - In a scrolled photo and video folder, the breadcrumb, title and toolbar no longer show through the navigation bar
+- Episodes without metadata no longer repeat the series name and episode number in their title
+- In right-to-left languages, the facts line under titles now reads from right to left
 
 ## [0.11.0] - 2026-11-28
 

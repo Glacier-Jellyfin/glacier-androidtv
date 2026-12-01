@@ -93,7 +93,7 @@ internal class MediaMapper(private val api: ApiClient) {
         return MediaItem(
             id = dto.id,
             kind = kind,
-            title = dto.name.orEmpty(),
+            title = dto.name.orEmpty().let { if (kind == ItemKind.Episode) episodeTitle(it, dto.seriesName) else it },
             sortName = dto.sortName,
             year = dto.productionYear,
             endYear = dto.endDate?.year?.takeIf { kind == ItemKind.Series },

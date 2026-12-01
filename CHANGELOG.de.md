@@ -7,8 +7,13 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Verbessert
+- Die Folgendetails zeigen zuerst das Ausstrahlungsdatum, dann die Laufzeit und die Endzeit
+
 ### Behoben
 - In einem weitergescrollten Foto- und Videoordner scheinen Pfad, Titel und Werkzeugleiste nicht mehr durch die Navigationsleiste
+- Folgen ohne Metadaten wiederholen in ihrem Titel nicht mehr den Seriennamen und die Folgennummer
+- In Sprachen mit Schreibrichtung von rechts nach links läuft die Faktenzeile unter Titeln jetzt von rechts nach links
 
 ## [0.11.0] - 2026-11-28
 

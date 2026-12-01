@@ -69,6 +69,7 @@ import io.github.glacier_jellyfin.androidtv.detail.Title
 import io.github.glacier_jellyfin.androidtv.detail.crumbLevel
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.FactBadge
+import io.github.glacier_jellyfin.androidtv.ui.FactsLine
 import io.github.glacier_jellyfin.androidtv.ui.FilterChip
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
@@ -270,13 +271,7 @@ private fun Facts(details: SeerrDetails) {
                 Text(ratingText(it), style = GlacierText.body(20, FontWeight.Bold), color = accent)
             }
         }
-        if (facts.isNotEmpty()) {
-            Text(
-                facts.joinToString("  ·  "),
-                style = GlacierText.body(20),
-                color = GlacierColors.Mist,
-            )
-        }
+        FactsLine(facts)
         // Once nothing is left to request, the button shows the state instead.
         if (details.requestable && details.item.status != SeerrStatus.Unknown) {
             FactBadge(

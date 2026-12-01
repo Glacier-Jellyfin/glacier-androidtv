@@ -26,6 +26,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 /**
  * The facts line of spotlight and detail pages: rating, age rating, the
  * dot-separated [facts] and a technical badge ("4K HDR", or [tech] if given).
+ * Each fact is its own text so the whole line mirrors in right-to-left layouts.
  */
 @Composable
 fun FactsRow(
@@ -43,10 +44,33 @@ fun FactsRow(
             }
         }
         ageRatingText(item.officialRating)?.let { FactBadge(it, GlacierColors.GlassBorder2, 17, GlacierColors.Ice) }
-        if (facts.isNotEmpty()) {
-            Text(facts.joinToString("  ·  "), style = GlacierText.body(size), color = GlacierColors.Mist)
-        }
+        FactsLine(facts, size = size)
         tech?.let { FactBadge(it, GlacierColors.GlassBorder, 15, GlacierColors.Mist) }
+    }
+}
+
+/**
+ * Dot-separated [facts] in one line. Each fact is its own text, so the line
+ * follows the layout direction and reads from right to left in RTL languages.
+ * Renders nothing for an empty list.
+ */
+@Composable
+fun FactsLine(
+    facts: List<String>,
+    modifier: Modifier = Modifier,
+    size: Int = 20,
+    color: Color = GlacierColors.Mist,
+) {
+    if (facts.isEmpty()) return
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        facts.forEachIndexed { index, fact ->
+            if (index > 0) Text("·", style = GlacierText.body(size), color = color)
+            Text(fact, style = GlacierText.body(size), color = color)
+        }
     }
 }
 

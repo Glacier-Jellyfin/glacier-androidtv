@@ -8,8 +8,13 @@ only in English.
 
 ## [Unreleased]
 
+### Mejoras
+- Los detalles del episodio muestran primero la fecha de emisión, luego la duración y la hora de finalización
+
 ### Correcciones
 - En una carpeta de fotos y vídeos desplazada hacia abajo, la ruta, el título y la barra de herramientas ya no se ven a través de la barra de navegación
+- Los episodios sin metadatos ya no repiten el nombre de la serie y el número del episodio en su título
+- En idiomas de derecha a izquierda, la línea de datos bajo los títulos ahora se lee de derecha a izquierda
 
 ## [0.11.0] - 2026-11-28
 

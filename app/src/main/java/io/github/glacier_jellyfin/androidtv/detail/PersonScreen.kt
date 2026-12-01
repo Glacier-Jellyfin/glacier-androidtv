@@ -82,6 +82,7 @@ import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.DetailBackdrop
 import io.github.glacier_jellyfin.androidtv.ui.FactBadge
+import io.github.glacier_jellyfin.androidtv.ui.FactsLine
 import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
@@ -458,7 +459,7 @@ private fun PersonFacts(person: PersonDetails) {
             person.birthplace,
             count.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.person_titles, it, it) },
         )
-        Text(facts.joinToString("  ·  "), style = GlacierText.body(20), color = GlacierColors.Mist)
+        FactsLine(facts)
         if (person.isFavorite) FactBadge(stringResource(R.string.favorite_tag), accent.copy(alpha = 0.45f), 16, accent)
     }
 }
