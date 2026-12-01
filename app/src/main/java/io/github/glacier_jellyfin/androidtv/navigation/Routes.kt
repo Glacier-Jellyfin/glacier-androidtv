@@ -101,6 +101,7 @@ fun routeFor(item: io.github.glacier_jellyfin.androidtv.core.data.media.MediaIte
 
 /**
  * The video player; with [queueOf] (a playlist, or an artist for its music videos) the next video follows.
+ * With a [shuffleSeed] too, [queueOf] is a show and its episodes follow in the order that seed shuffles them to.
  * [startMs] starts there instead of the resume point, such as where a slideshow's video had come to.
  */
 @Serializable
@@ -109,6 +110,7 @@ data class PlayerRoute(
     val fromStart: Boolean = false,
     val queueOf: String? = null,
     val startMs: Long? = null,
+    val shuffleSeed: Long? = null,
 )
 
 /** Trailers of a library title ([itemId]), or of a Seerr title ([seerrType] and [tmdbId]) not in the library yet. */

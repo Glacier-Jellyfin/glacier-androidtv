@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Novedades
+- Un botón aleatorio en las páginas de series reproduce todos los episodios de todas las temporadas en orden aleatorio y sigue sin parar. Los especiales quedan fuera
+
 ### Mejoras
 - Los detalles del episodio muestran primero la fecha de emisión, luego la duración y la hora de finalización
 

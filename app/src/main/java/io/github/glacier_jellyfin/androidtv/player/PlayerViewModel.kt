@@ -700,8 +700,8 @@ class PlayerViewModel @Inject constructor(
         if (queueSource != null) {
             viewModelScope.launch {
                 try {
-                    val list = queue ?: details.videoQueue(queueSource).also { queue = it }
-                    val neighbours = details.neighboursIn(list.items, id)
+                    val list = queue ?: details.videoQueue(queueSource, route.shuffleSeed).also { queue = it }
+                    val neighbours = details.neighboursIn(list.items, id, list.cyclic)
                     if (id == itemId) _state.update { it.copy(previous = neighbours.previous, next = neighbours.next) }
                 } catch (e: CancellationException) {
                     throw e
@@ -768,7 +768,7 @@ class PlayerViewModel @Inject constructor(
         source?.let { playback.reportStopped(it, currentPositionMs(), watched = watched) }
         source = null
         itemId = item.id
-        fromStart = false
+        fromStart = route.shuffleSeed != null
         segments = null
         outputRecoveries = 0
         autoSkipped.clear()

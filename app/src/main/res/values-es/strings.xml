@@ -338,6 +338,7 @@
     <string name="detail_resume_left">Continuar · quedan %1$d min</string>
     <string name="detail_from_start">Desde el principio</string>
     <string name="detail_trailer">Tráiler</string>
+    <string name="detail_shuffle_show">Reproducir todos los episodios en orden aleatorio</string>
     <string name="detail_cast">Reparto</string>
     <string name="detail_similar">Títulos similares</string>
     <string name="action_mark_watched">Marcar como visto</string>

@@ -333,6 +333,7 @@
     <string name="detail_resume_left">Resume · %1$d min left</string>
     <string name="detail_from_start">From start</string>
     <string name="detail_trailer">Trailer</string>
+    <string name="detail_shuffle_show">Shuffle all episodes</string>
     <string name="detail_cast">Cast</string>
     <string name="detail_similar">More like this</string>
     <string name="action_mark_watched">Mark watched</string>

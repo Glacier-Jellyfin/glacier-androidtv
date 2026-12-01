@@ -328,6 +328,7 @@
     <string name="detail_resume_left">Fortsetzen · noch %1$d Min.</string>
     <string name="detail_from_start">Von Anfang</string>
     <string name="detail_trailer">Trailer</string>
+    <string name="detail_shuffle_show">Alle Folgen zufällig abspielen</string>
     <string name="detail_cast">Besetzung</string>
     <string name="detail_similar">Ähnliche Titel</string>
     <string name="action_mark_watched">Als gesehen</string>

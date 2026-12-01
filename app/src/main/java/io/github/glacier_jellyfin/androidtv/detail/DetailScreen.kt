@@ -317,6 +317,13 @@ private fun MediaDetail(
                                 ),
                             )
                             SeenButton(item.played, onClick = viewModel::togglePlayed)
+                            if (item.kind == ItemKind.Series && state.seasons.any { it.number != 0 }) {
+                                ActionButton(
+                                    onClick = viewModel::playShuffled,
+                                    icon = GlacierIcons.Shuffle,
+                                    contentDescription = stringResource(R.string.detail_shuffle_show),
+                                )
+                            }
                             if (details.trailers.any) {
                                 ActionButton(
                                     onClick = viewModel::playTrailer,

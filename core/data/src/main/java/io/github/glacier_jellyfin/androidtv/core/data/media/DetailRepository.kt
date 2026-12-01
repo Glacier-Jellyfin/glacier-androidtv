@@ -8,6 +8,7 @@ import io.github.glacier_jellyfin.androidtv.core.jellyfin.runSuspendCatching
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -241,6 +242,16 @@ class DetailRepository @Inject constructor(
         )
     }
 
+    /** Every episode of the show except its specials, in an order only [seed] decides. */
+    suspend fun shuffledEpisodes(seriesId: UUID, seed: Long): List<MediaItem> = withContext(Dispatchers.IO) {
+        val session = requireSession()
+        val mapper = MediaMapper(session.api)
+        val episodes = session.api.showApi
+            .getEpisodes(seriesId = seriesId, userId = session.userId, enableUserData = true)
+            .content.items
+        showShuffle(episodes, seed) { it.parentIndexNumber }.map(mapper::item).let { ageFilter.screen(it) }
+    }
+
     /** An artist's music videos, newest first. */
     suspend fun artistVideos(artistId: UUID): List<MediaItem> = withContext(Dispatchers.IO) {
         val session = requireSession()
@@ -272,17 +283,30 @@ class DetailRepository @Inject constructor(
     }
 
     /** What the video player plays one after another: a playlist's videos, an artist's music videos, or a home video folder's. */
-    suspend fun videoQueue(sourceId: UUID): VideoQueue = when (details(sourceId).item.kind) {
-        ItemKind.Artist -> VideoQueue(artistVideos(sourceId))
-        ItemKind.Playlist -> VideoQueue(playlistVideos(sourceId))
-        else -> VideoQueue(folders.videos(sourceId), upNextPrompt = false)
+    suspend fun videoQueue(sourceId: UUID, shuffleSeed: Long? = null): VideoQueue {
+        val kind = details(sourceId).item.kind
+        return when {
+            kind == ItemKind.Series && shuffleSeed != null ->
+                VideoQueue(shuffledEpisodes(sourceId, shuffleSeed), cyclic = true)
+
+            kind == ItemKind.Artist -> VideoQueue(artistVideos(sourceId))
+
+            kind == ItemKind.Playlist -> VideoQueue(playlistVideos(sourceId))
+
+            else -> VideoQueue(folders.videos(sourceId), upNextPrompt = false)
+        }
     }
 
     /** [id]'s neighbours in [queue] (see [videoQueue]). */
-    fun neighboursIn(queue: List<MediaItem>, id: UUID): EpisodeNeighbours {
+    fun neighboursIn(
+        queue: List<MediaItem>,
+        id: UUID,
+        cyclic: Boolean = false,
+    ): EpisodeNeighbours {
         val index = queue.indexOfFirst { it.id == id }
         if (index < 0) return EpisodeNeighbours(null, null)
-        return EpisodeNeighbours(queue.getOrNull(index - 1), queue.getOrNull(index + 1))
+        val next = neighbourIndexAfter(index, queue.size, cyclic)
+        return EpisodeNeighbours(queue.getOrNull(index - 1), next?.let(queue::get))
     }
 
     suspend fun similar(id: UUID): List<MediaItem> = withContext(Dispatchers.IO) {
@@ -466,3 +490,21 @@ internal fun actingPeople(people: List<BaseItemPerson>): List<BaseItemPerson> = 
         val roles = entries.mapNotNull { it.role?.takeIf(String::isNotBlank) }.distinct()
         entries.first().copy(role = roles.joinToString(" / ").takeIf { it.isNotEmpty() })
     }
+
+/** A show's [episodes] without its specials (season 0; an unnumbered season stays), shuffled by [seed]. */
+internal fun <T> showShuffle(
+    episodes: List<T>,
+    seed: Long,
+    season: (T) -> Int?,
+): List<T> = episodes.filter { season(it) != 0 }.shuffled(Random(seed))
+
+/** The index that follows [index] in a queue of [size]; after the last one a [cyclic] queue starts over. */
+internal fun neighbourIndexAfter(
+    index: Int,
+    size: Int,
+    cyclic: Boolean,
+): Int? = when {
+    index + 1 < size -> index + 1
+    cyclic && size > 1 -> 0
+    else -> null
+}

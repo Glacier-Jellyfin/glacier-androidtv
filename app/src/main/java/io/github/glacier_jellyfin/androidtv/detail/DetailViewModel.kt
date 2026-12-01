@@ -52,6 +52,7 @@ import io.github.glacier_jellyfin.androidtv.player.VersionChooser
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.random.Random
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -601,6 +602,28 @@ class DetailViewModel @Inject constructor(
             current.selection?.let { trackSelections.set(item.id, it) }
         }
         navigate(PlayerRoute(target.id.toString(), fromStart))
+    }
+
+    /** A show's episodes, all seasons but not the specials, in a random order and from the start, over and over. */
+    fun playShuffled() {
+        val item = _state.value.item ?: return
+        if (item.kind != ItemKind.Series) return
+        val seed = Random.nextLong()
+        viewModelScope.launch {
+            val first = runSuspendCatching { repository.shuffledEpisodes(item.id, seed) }
+                .onFailure { Log.w(TAG, "Loading the shuffled episodes failed", it) }
+                .getOrNull()
+                ?.firstOrNull()
+                ?: return@launch
+            navigate(
+                PlayerRoute(
+                    first.id.toString(),
+                    fromStart = true,
+                    queueOf = item.id.toString(),
+                    shuffleSeed = seed,
+                ),
+            )
+        }
     }
 
     /** A show of a collection plays where it stands; with nothing left to watch its page opens. */

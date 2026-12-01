@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Neu
+- Ein Zufallsknopf auf Serienseiten spielt alle Folgen aller Staffeln in zufälliger Reihenfolge und hört nicht auf. Specials bleiben außen vor
+
 ### Verbessert
 - Die Folgendetails zeigen zuerst das Ausstrahlungsdatum, dann die Laufzeit und die Endzeit
 

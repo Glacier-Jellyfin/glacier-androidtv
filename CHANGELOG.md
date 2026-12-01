@@ -22,6 +22,9 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ## [Unreleased]
 
+### New
+- A shuffle button on series pages plays all episodes of every season in random order and keeps going. Specials are left out
+
 ### Improved
 - Episode details show the air date first, then the runtime and the end time
 
