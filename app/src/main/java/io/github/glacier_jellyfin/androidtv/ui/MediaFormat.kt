@@ -1,12 +1,14 @@
 package io.github.glacier_jellyfin.androidtv.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.HdrFormat
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
 import io.github.glacier_jellyfin.androidtv.core.data.media.VideoQuality
+import io.github.glacier_jellyfin.androidtv.core.designsystem.isolate
 import java.util.Locale
 
 /** "2 h 8 min" / "2 Std. 8 Min.", or minutes only below an hour. */
@@ -81,15 +83,20 @@ fun qualityText(quality: VideoQuality?): String? {
 /** Community rating with one decimal in the display language ("8,1" in German). */
 fun ratingText(rating: Float): String = String.format(Locale.getDefault(), "%.1f", rating)
 
-/** The release year; for shows the years they ran ("2018 – 2024", "2000 – today"). */
+/**
+ * The release year; for shows the years they ran ("2018 – 2024", "2000 – today"). A range of
+ * years has no letters, so it would take the direction of whatever text it shares a line with.
+ * It is isolated in the layout direction instead and reads the same alone and among other facts.
+ */
 @Composable
 fun yearText(item: MediaItem): String? {
     val year = item.year ?: return null
     if (item.kind != ItemKind.Series) return year.toString()
     val end = item.endYear
+    val direction = LocalLayoutDirection.current
     return when {
         item.ongoing -> stringResource(R.string.years_ongoing, year)
-        end != null && end > year -> stringResource(R.string.years_range, year, end)
+        end != null && end > year -> direction.isolate(stringResource(R.string.years_range, year, end))
         else -> year.toString()
     }
 }

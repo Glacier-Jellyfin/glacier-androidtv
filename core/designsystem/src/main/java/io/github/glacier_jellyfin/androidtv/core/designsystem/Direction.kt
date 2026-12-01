@@ -18,6 +18,19 @@ import androidx.compose.ui.unit.LayoutDirection
  * Material's bidirectionality guidance), so they sit inside [LeftToRight].
  */
 
+/**
+ * [text] in a bidi isolate of this direction. Text without letters, like "2011 – 2017", takes
+ * the direction of the line around it; isolated, it reads the same alone and among other text.
+ */
+fun LayoutDirection.isolate(text: String): String {
+    val open = if (this == LayoutDirection.Rtl) RIGHT_TO_LEFT_ISOLATE else LEFT_TO_RIGHT_ISOLATE
+    return open + text + POP_DIRECTIONAL_ISOLATE
+}
+
+private const val LEFT_TO_RIGHT_ISOLATE = '⁦'
+private const val RIGHT_TO_LEFT_ISOLATE = '⁧'
+private const val POP_DIRECTIONAL_ISOLATE = '⁩'
+
 /** The arrow key towards the start of a line: Left, or Right in a right-to-left layout. */
 val LayoutDirection.startKey: Key
     get() = if (this == LayoutDirection.Rtl) Key.DirectionRight else Key.DirectionLeft

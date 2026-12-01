@@ -14,6 +14,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 - In einem weitergescrollten Foto- und Videoordner scheinen Pfad, Titel und Werkzeugleiste nicht mehr durch die Navigationsleiste
 - Folgen ohne Metadaten wiederholen in ihrem Titel nicht mehr den Seriennamen und die Folgennummer
 - In Sprachen mit Schreibrichtung von rechts nach links läuft die Faktenzeile unter Titeln jetzt von rechts nach links
+- Bei Schreibrichtung von rechts nach links stehen die Jahre einer Serie auf ihrer Seite jetzt in derselben Reihenfolge wie überall sonst
 
 ## [0.11.0] - 2026-11-28
 

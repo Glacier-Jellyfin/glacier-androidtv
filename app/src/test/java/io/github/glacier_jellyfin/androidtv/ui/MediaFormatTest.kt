@@ -1,7 +1,9 @@
 package io.github.glacier_jellyfin.androidtv.ui
 
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
+import io.github.glacier_jellyfin.androidtv.core.designsystem.isolate
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,5 +75,11 @@ class MediaFormatTest {
         assertFalse(isInsertedSpecial(episode(2), 2))
         assertFalse(isInsertedSpecial(episode(0), null))
         assertFalse(isInsertedSpecial(episode(null), 2))
+    }
+
+    @Test
+    fun `isolates text in the layout direction`() {
+        assertEquals("⁧2011 – 2017⁩", LayoutDirection.Rtl.isolate("2011 – 2017"))
+        assertEquals("⁦2011 – 2017⁩", LayoutDirection.Ltr.isolate("2011 – 2017"))
     }
 }

@@ -15,6 +15,7 @@ only in English.
 - En una carpeta de fotos y vídeos desplazada hacia abajo, la ruta, el título y la barra de herramientas ya no se ven a través de la barra de navegación
 - Los episodios sin metadatos ya no repiten el nombre de la serie y el número del episodio en su título
 - En idiomas de derecha a izquierda, la línea de datos bajo los títulos ahora se lee de derecha a izquierda
+- Con escritura de derecha a izquierda, los años de una serie aparecen ahora en su página en el mismo orden que en el resto de la app
 
 ## [0.11.0] - 2026-11-28
 
