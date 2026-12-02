@@ -387,25 +387,21 @@ class LiveTvViewModel @Inject constructor(
         navigate(PlayerRoute(recording.id.toString()))
     }
 
-    override fun record(program: LiveProgram) = changeTimers(R.string.livetv_record_added, program.title) {
+    override fun record(program: LiveProgram) = changeTimers {
         repository.record(program.id)
     }
 
-    override fun recordSeries(program: LiveProgram) = changeTimers(R.string.livetv_series_added, program.title) {
+    override fun recordSeries(program: LiveProgram) = changeTimers {
         repository.recordSeries(program.id)
     }
 
     override fun cancelTimer(timerId: String, title: String) = changeTimers(
-        R.string.livetv_record_removed,
-        title,
         { it.copy(scheduled = it.scheduled.filterNot { timer -> timer.id == timerId }) },
     ) {
         repository.cancelTimer(timerId)
     }
 
     override fun cancelSeriesTimer(seriesTimerId: String, title: String) = changeTimers(
-        R.string.livetv_series_removed,
-        title,
         {
             it.copy(
                 series = it.series.filterNot { series -> series.id == seriesTimerId },
@@ -432,7 +428,6 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.deleteRecording(recording.id)
-                _events.send(UiEvent.Toast(R.string.livetv_deleted, listOf(recording.title)))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -445,8 +440,6 @@ class LiveTvViewModel @Inject constructor(
 
     /** Closes the sheet, makes the change on the server, then shows the guide and the recordings as the server has them now. */
     private fun changeTimers(
-        done: Int,
-        title: String,
         /** What the recordings list looks like after the change, shown at once (see [deleteRecording]). */
         expected: (LiveRecordings) -> LiveRecordings = { it },
         change: suspend () -> Unit,
@@ -455,7 +448,6 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 change()
-                _events.send(UiEvent.Toast(done, listOf(title)))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -645,12 +637,6 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.setFavorite(channel.id, favorite)
-                _events.send(
-                    UiEvent.Toast(
-                        if (favorite) R.string.livetv_favorite_added else R.string.livetv_favorite_removed,
-                        listOf(channel.name),
-                    ),
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

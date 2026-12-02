@@ -262,7 +262,6 @@ class PhotoViewModel @Inject constructor(
         showCurrent()
         viewModelScope.launch {
             runSuspendCatching { repository.delete(item.id) }
-                .onSuccess { _events.send(UiEvent.Toast(R.string.photo_deleted, listOf(item.name))) }
                 .onFailure { error ->
                     Log.w(TAG, "Deleting ${item.id} failed", error)
                     _state.update {

@@ -191,11 +191,6 @@ class PersonViewModel @Inject constructor(
         _state.update { it.copy(person = person.copy(isFavorite = favorite)) }
         viewModelScope.launch {
             runSuspendCatching { repository.setFavorite(id, favorite) }
-                .onSuccess {
-                    _events.send(
-                        UiEvent.Toast(if (favorite) R.string.favorite_added else R.string.favorite_removed),
-                    )
-                }
                 .onFailure { _state.update { it.copy(person = it.person?.copy(isFavorite = !favorite)) } }
         }
     }

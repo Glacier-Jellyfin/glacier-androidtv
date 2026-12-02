@@ -76,8 +76,7 @@ import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 
 /**
  * One line of [TrackPanel]: [label] with its [flag], the quieter [facts]
- * below it and the [marks] as pills; [full] is the name for the
- * confirmation toast.
+ * below it and the [marks] as pills; [full] is the name with its marks in one line.
  */
 data class TrackRow(
     val label: String,

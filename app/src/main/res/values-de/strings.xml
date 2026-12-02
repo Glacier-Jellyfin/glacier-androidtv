@@ -50,8 +50,6 @@
     <string name="pin_wheel_delete">Löschen</string>
     <string name="pin_wheel_hold_switch">halten für %1$s</string>
     <string name="pin_wrong">Falsche PIN · bitte erneut versuchen</string>
-    <string name="pin_saved">Neue PIN gespeichert</string>
-    <string name="pin_removed">PIN entfernt</string>
     <string name="pin_remove_title">PIN entfernen</string>
     <string name="pin_remove_hint">Aktuelle PIN eingeben. Danach sind alle PIN-Sperren aus</string>
     <string name="pin_current_title">Aktuelle PIN</string>
@@ -83,8 +81,6 @@
     <string name="livetv_sort_name">Sendername</string>
     <string name="livetv_favorites_empty">Noch keine Lieblingssender</string>
     <string name="livetv_favorites_empty_body">Halte OK auf einem Sender gedrückt und füge ihn zu deinen Favoriten hinzu.</string>
-    <string name="livetv_favorite_added">%1$s ist jetzt ein Favorit</string>
-    <string name="livetv_favorite_removed">%1$s ist kein Favorit mehr</string>
     <string name="livetv_favorite_failed">Der Favorit konnte nicht gespeichert werden.</string>
     <string name="livetv_error">Live-TV konnte nicht geladen werden</string>
     <string name="livetv_error_body">Prüfe, ob der Server erreichbar ist, und versuche es noch einmal.</string>
@@ -112,10 +108,6 @@
     <string name="livetv_series_cancel">Serie nicht mehr aufnehmen</string>
     <string name="livetv_favorite_add">Zu Favoriten</string>
     <string name="livetv_favorite_remove">Aus Favoriten entfernen</string>
-    <string name="livetv_record_added">%1$s wird aufgenommen</string>
-    <string name="livetv_series_added">Jede neue Folge von %1$s wird aufgenommen</string>
-    <string name="livetv_record_removed">%1$s wird nicht aufgenommen</string>
-    <string name="livetv_series_removed">%1$s wird nicht mehr aufgenommen</string>
     <string name="livetv_record_failed">Die Aufnahme konnte nicht geändert werden.</string>
     <string name="livetv_recording_mark">Wird aufgenommen</string>
     <string name="livetv_scheduled_mark">Aufnahme geplant</string>
@@ -131,7 +123,6 @@
     <string name="livetv_delete">Löschen</string>
     <string name="livetv_delete_title">Diese Aufnahme löschen?</string>
     <string name="livetv_delete_body">%1$s wird vom Server gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="livetv_deleted">%1$s wurde gelöscht</string>
     <string name="livetv_delete_failed">Die Aufnahme konnte nicht gelöscht werden.</string>
     <string name="livetv_today">Heute</string>
     <string name="livetv_tomorrow">Morgen</string>
@@ -197,8 +188,6 @@
     <string name="hero_more_info">Mehr Info</string>
     <string name="action_favorite">Favorit</string>
     <string name="action_unfavorite">Aus Favoriten</string>
-    <string name="favorite_added">Zu Favoriten hinzugefügt</string>
-    <string name="favorite_removed">Aus Favoriten entfernt</string>
     <string name="minutes_left">Noch %1$d Min.</string>
     <string name="episode_short">S%1$d · F%2$d</string>
     <string name="episode_minutes_left">S%1$d F%2$d · noch %3$d Min.</string>
@@ -247,7 +236,6 @@
     <string name="photo_delete_title">Dieses Foto löschen?</string>
     <string name="video_delete_title">Dieses Video löschen?</string>
     <string name="photo_delete_body">„%1$s“ wird vom Server entfernt, für alle. Das lässt sich nicht rückgängig machen.</string>
-    <string name="photo_deleted">„%1$s“ gelöscht</string>
     <string name="photo_delete_failed">Löschen nicht möglich</string>
     <string name="photo_tab_photo">Foto</string>
     <string name="photo_section_camera">Kamera</string>
@@ -333,8 +321,6 @@
     <string name="detail_similar">Ähnliche Titel</string>
     <string name="action_mark_watched">Als gesehen</string>
     <string name="action_mark_unwatched">Als ungesehen</string>
-    <string name="marked_watched">Als gesehen markiert</string>
-    <string name="marked_unwatched">Als ungesehen markiert</string>
     <string name="season_mark_watched">Staffel als gesehen markieren</string>
     <string name="season_mark_unwatched">Staffel als ungesehen markieren</string>
     <string name="season_number">Staffel %1$d</string>
@@ -366,13 +352,10 @@
     <string name="track_external">Extern</string>
     <string name="track_default">Standard</string>
     <string name="track_next_playback">Gilt für die nächste Wiedergabe</string>
-    <string name="track_audio_set">Tonspur: %1$s</string>
     <string name="version">Version</string>
-    <string name="version_set">Version: %1$s</string>
     <string name="version_theatrical">Kinofassung</string>
     <string name="version_for_show">Gilt für alle Folgen der Serie</string>
     <string name="version_for_movie">Bleibt für diesen Film gewählt</string>
-    <string name="track_subtitles_set">Untertitel: %1$s</string>
 
     <!-- Sammlungen und Personen -->
     <string name="collection_chip">Sammlung</string>
@@ -480,7 +463,6 @@
     <string name="quick_connect_valid">Gültig %1$s</string>
     <string name="quick_connect_new_code">Neuer Code</string>
     <string name="quick_connect_use_password">Mit Kennwort anmelden</string>
-    <string name="quick_connect_signed_in">Über Quick Connect angemeldet</string>
     <string name="quick_connect_unavailable">Quick Connect ist auf diesem Server deaktiviert</string>
     <string name="quick_connect_failed">Quick Connect fehlgeschlagen</string>
 
@@ -553,7 +535,6 @@
     <string name="player_info_reason_throughput_numbers">Leitung lädt zu langsam (%1$s von %2$s Mbit/s)</string>
     <string name="player_info_reason_recovered">Leitung wieder gut</string>
     <string name="player_lower_quality">Verbindung zu langsam · wechselt zu niedrigerer Qualität</string>
-    <string name="player_full_quality">Verbindung wieder gut · zurück zur vollen Qualität</string>
     <string name="player_info_why">Warum</string>
     <string name="player_info_on_server">Datei auf dem Server</string>
     <string name="player_info_to_device">Stream zum Gerät</string>
@@ -641,16 +622,9 @@
     <string name="music_playlist">Wiedergabeliste</string>
     <string name="music_play_discography">Diskografie abspielen</string>
     <string name="music_play_all">Alle abspielen</string>
-    <string name="marked_heard">Als gehört markiert</string>
-    <string name="marked_unheard">Als ungehört markiert</string>
     <string name="action_shuffle">Zufällige Reihenfolge</string>
     <string name="action_shuffle_off">Zufällige Reihenfolge aus</string>
-    <string name="shuffle_on">Zufällige Reihenfolge an</string>
-    <string name="shuffle_off">Zufällige Reihenfolge aus</string>
     <string name="action_repeat">Wiederholen</string>
-    <string name="repeat_off">Wiederholen: Aus</string>
-    <string name="repeat_all">Wiederholen: Alle Titel</string>
-    <string name="repeat_one">Wiederholen: Aktueller Titel</string>
     <string name="music_tracks">Titel</string>
     <string name="music_disc">CD %d</string>
     <string name="music_videos">Videos</string>
@@ -738,15 +712,11 @@
     <string name="music_playlist_create">Erstellen</string>
     <string name="music_plays_next">Wird als Nächstes gespielt</string>
     <string name="music_added_to_queue">Zur Warteschlange hinzugefügt</string>
-    <string name="music_removed_from_queue">Aus der Warteschlange entfernt</string>
     <string name="music_added_to_playlist">Zu %1$s hinzugefügt</string>
     <string name="music_playlist_created">Wiedergabeliste %1$s erstellt</string>
     <string name="music_removed_from_playlist">Aus der Wiedergabeliste entfernt</string>
     <string name="music_playlist_failed">Die Wiedergabeliste ließ sich nicht ändern</string>
-    <string name="music_favorite_added">Zu den Lieblingssongs hinzugefügt</string>
-    <string name="music_favorite_removed">Aus den Lieblingssongs entfernt</string>
     <string name="music_options_mix">Ähnliche Musik</string>
-    <string name="music_mix_started">Mix gestartet</string>
     <string name="music_mix">Mix</string>
     <string name="music_mix_failed">Dafür gibt es keinen Mix</string>
     <string name="lyrics_title">Songtext</string>
@@ -1027,7 +997,6 @@
     <string name="settings_copy_take_sub">Einstellungen eines anderen Geräts übernehmen oder auf dem Server gespeicherte löschen</string>
     <string name="settings_copy_take_value">Verwalten</string>
     <string name="settings_copy_pick_body">Wähle ein Gerät, um seine Einstellungen zu übernehmen oder vom Server zu löschen.</string>
-    <string name="settings_copy_taken">Einstellungen von %1$s übernommen</string>
     <string name="settings_copy_this_device">Dieses Gerät, früher</string>
     <string name="settings_copy_this_device_now">Dieses Gerät</string>
     <string name="settings_copy_delete">Löschen</string>
@@ -1199,7 +1168,6 @@
     <string name="check_waiting">Wartet</string>
     <string name="check_finished">Alle Formate geprüft</string>
     <string name="check_hint">Es wird nichts gesendet. Die Ergebnisse bleiben im Protokoll auf diesem Gerät, bis du es sendest.</string>
-    <string name="diag_cleared">Protokoll gelöscht</string>
     <string name="diag_verbose">Ausführliche Protokollierung</string>
     <string name="diag_verbose_sub">Zeichnet zusätzlich Wiedergabe-Ereignisse und Navigation auf, für schwer zu findende Fehler. Schaltet sich nach 24 Stunden selbst ab.</string>
     <string name="diag_verbose_on_sub">An bis %1$s. Gilt für Wiedergaben, die ab jetzt starten.</string>

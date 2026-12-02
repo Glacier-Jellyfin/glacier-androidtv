@@ -411,7 +411,6 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(copyOpened = null, copyPicker = false) }
         viewModelScope.launch {
             sync.adopt(copy)
-            _events.send(UiEvent.Toast(R.string.settings_copy_taken, listOf(copy.deviceName)))
         }
     }
 
@@ -513,7 +512,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             withContext(Dispatchers.IO) { Log.clear() }
             _state.update { it.copy(diagnostics = DiagnosticsState(verboseUntil = Log.verboseUntil())) }
-            _events.send(UiEvent.Toast(R.string.diag_cleared))
         }
     }
 

@@ -428,31 +428,26 @@ class LiveTvPlayerViewModel @Inject constructor(
         }
     }
 
-    override fun record(program: LiveProgram) = changeTimers(R.string.livetv_record_added, program.title) {
+    override fun record(program: LiveProgram) = changeTimers {
         repository.record(program.id)
     }
 
-    override fun recordSeries(program: LiveProgram) = changeTimers(R.string.livetv_series_added, program.title) {
+    override fun recordSeries(program: LiveProgram) = changeTimers {
         repository.recordSeries(program.id)
     }
 
-    override fun cancelTimer(timerId: String, title: String) = changeTimers(R.string.livetv_record_removed, title) {
+    override fun cancelTimer(timerId: String, title: String) = changeTimers {
         repository.cancelTimer(timerId)
     }
 
     override fun cancelSeriesTimer(seriesTimerId: String, title: String) =
-        changeTimers(R.string.livetv_series_removed, title) { repository.cancelSeriesTimer(seriesTimerId) }
+        changeTimers { repository.cancelSeriesTimer(seriesTimerId) }
 
-    /** Makes the change on the server, says so, and shows the programmes with their marks as they are now. */
-    private fun changeTimers(
-        done: Int,
-        title: String,
-        change: suspend () -> Unit,
-    ) {
+    /** Makes the change on the server and shows the programmes with their marks as they are now. */
+    private fun changeTimers(change: suspend () -> Unit) {
         viewModelScope.launch {
             try {
                 change()
-                _events.send(UiEvent.Toast(done, listOf(title)))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

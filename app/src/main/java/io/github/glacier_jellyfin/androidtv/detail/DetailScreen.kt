@@ -838,7 +838,7 @@ private fun TrackSheet(
         subtitle = prefix + " · " + stringResource(R.string.track_next_playback),
         options = options,
         selected = indices.indexOf(current).coerceAtLeast(0),
-        onPick = { i -> viewModel.pickTrack(kind, indices[i], options[i].full) },
+        onPick = { i -> viewModel.pickTrack(kind, indices[i]) },
         onDismiss = viewModel::closeTracks,
     )
 }
@@ -895,7 +895,7 @@ private fun VersionSheet(
         ) + " · " + stringResource(if (show) R.string.version_for_show else R.string.version_for_movie),
         options = rows,
         selected = versions.indexOfFirst { it.id == state.selection?.versionId }.coerceAtLeast(0),
-        onPick = { i -> viewModel.pickVersion(versions[i].id, rows[i].full) },
+        onPick = { i -> viewModel.pickVersion(versions[i].id) },
         onDismiss = viewModel::closeTracks,
     )
 }

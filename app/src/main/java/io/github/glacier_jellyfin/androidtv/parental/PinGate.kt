@@ -105,14 +105,8 @@ class PinGate(
                 PinOutcome.Unlocked -> {
                     when (val reason = typed.reason) {
                         PinReason.Settings -> parental.unlockSettings()
-
                         is PinReason.Title -> parental.unlock(reason.itemId)
-
-                        PinReason.Remove -> {
-                            parental.removePin()
-                            toast(UiEvent.Toast(R.string.pin_removed))
-                        }
-
+                        PinReason.Remove -> parental.removePin()
                         PinReason.Change, PinReason.Create -> Unit
                     }
                     finish()
@@ -122,7 +116,6 @@ class PinGate(
                     parental.setPin(outcome.pin)
                     // Setting the PIN proves who is at the remote, like entering it would.
                     parental.unlockSettings()
-                    toast(UiEvent.Toast(R.string.pin_saved))
                     finish()
                 }
             }

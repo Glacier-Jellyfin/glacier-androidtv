@@ -12,7 +12,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.DetailRepository
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemDetails
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
@@ -470,11 +469,6 @@ class TrailerViewModel @Inject constructor(
         setFavorite(favorite)
         viewModelScope.launch {
             runSuspendCatching { repository.setFavorite(details.item.id, favorite) }
-                .onSuccess {
-                    _events.send(
-                        UiEvent.Toast(if (favorite) R.string.favorite_added else R.string.favorite_removed),
-                    )
-                }
                 .onFailure { setFavorite(!favorite) }
         }
     }

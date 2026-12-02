@@ -781,7 +781,6 @@ class DetailViewModel @Inject constructor(
         updateItem { it.copy(isFavorite = favorite) }
         viewModelScope.launch {
             runSuspendCatching { repository.setFavorite(item.id, favorite) }
-                .onSuccess { toast(if (favorite) R.string.favorite_added else R.string.favorite_removed) }
                 .onFailure { updateItem { current -> current.copy(isFavorite = !favorite) } }
         }
     }
@@ -806,14 +805,6 @@ class DetailViewModel @Inject constructor(
         viewModelScope.launch {
             runSuspendCatching { repository.setPlayed(item.id, played) }
                 .onSuccess {
-                    toast(
-                        when {
-                            item.kind == ItemKind.Album && played -> R.string.marked_heard
-                            item.kind == ItemKind.Album -> R.string.marked_unheard
-                            played -> R.string.marked_watched
-                            else -> R.string.marked_unwatched
-                        },
-                    )
                     // A whole show or collection changes its episodes or movies too.
                     if (item.kind == ItemKind.Series) reloadShowState(item.id)
                     if (item.kind == ItemKind.Collection) loadCollection(_state.value.details ?: return@onSuccess)
@@ -903,7 +894,6 @@ class DetailViewModel @Inject constructor(
         viewModelScope.launch {
             runSuspendCatching { repository.setPlayed(season.id, played) }
                 .onSuccess {
-                    toast(if (played) R.string.marked_watched else R.string.marked_unwatched)
                     // The show's own seen state follows from its seasons.
                     runSuspendCatching { repository.details(show.id).item.played }
                         .onSuccess { shown -> updateItem { it.copy(played = shown) } }
@@ -948,7 +938,6 @@ class DetailViewModel @Inject constructor(
                     repository.setPlayed(collection.id, played)
                 }
             }
-                .onSuccess { toast(if (played) R.string.marked_watched else R.string.marked_unwatched) }
                 .onFailure { Log.w(TAG, "Marking the collection failed", it) }
             val details = _state.value.details ?: return@launch
             runSuspendCatching {
@@ -961,24 +950,12 @@ class DetailViewModel @Inject constructor(
 
     fun closeTracks() = _state.update { it.copy(trackPanel = null) }
 
-    fun pickTrack(
-        kind: TrackKind,
-        index: Int?,
-        label: String,
-    ) {
+    fun pickTrack(kind: TrackKind, index: Int?) {
         val current = _state.value.selection ?: TrackSelection(null, null)
         val selection = if (kind == TrackKind.Audio) current.copy(audio = index) else current.copy(subtitle = index)
         trackSelections.set(itemId, selection)
         _state.update { it.copy(selection = selection, trackPanel = null) }
         recordTracks(selection)
-        viewModelScope.launch {
-            _events.send(
-                UiEvent.Toast(
-                    if (kind == TrackKind.Audio) R.string.track_audio_set else R.string.track_subtitles_set,
-                    listOf(label),
-                ),
-            )
-        }
     }
 
     /** A pick here, "subtitles off" included, is what the show's next episode starts with, as in the player. */
@@ -995,7 +972,7 @@ class DetailViewModel @Inject constructor(
      * carry over by language, else the file's defaults apply. Subtitles off stay off.
      * The pick holds for the movie, or for every episode of the show.
      */
-    fun pickVersion(id: String, label: String) {
+    fun pickVersion(id: String) {
         val current = _state.value
         val details = current.details ?: return
         val version = details.versions.firstOrNull { it.id == id } ?: return
@@ -1017,10 +994,7 @@ class DetailViewModel @Inject constructor(
         val selection = TrackSelection(audio, subtitle, id)
         trackSelections.set(itemId, selection)
         _state.update { it.copy(details = shown, selection = selection, trackPanel = null) }
-        viewModelScope.launch {
-            versions.remember(details, version)
-            _events.send(UiEvent.Toast(R.string.version_set, listOf(label)))
-        }
+        viewModelScope.launch { versions.remember(details, version) }
     }
 
     fun openEpisode(episode: MediaItem) = navigate(

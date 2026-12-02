@@ -55,8 +55,6 @@
     <string name="pin_wheel_delete">Delete</string>
     <string name="pin_wheel_hold_switch">hold for %1$s</string>
     <string name="pin_wrong">Wrong PIN · please try again</string>
-    <string name="pin_saved">New PIN saved</string>
-    <string name="pin_removed">PIN removed</string>
     <string name="pin_remove_title">Remove PIN</string>
     <string name="pin_remove_hint">Enter the current PIN. All PIN locks are then off</string>
     <string name="pin_current_title">Current PIN</string>
@@ -88,8 +86,6 @@
     <string name="livetv_sort_name">Channel name</string>
     <string name="livetv_favorites_empty">No favorite channels yet</string>
     <string name="livetv_favorites_empty_body">Hold OK on a channel and add it to your favorites.</string>
-    <string name="livetv_favorite_added">%1$s is now a favorite</string>
-    <string name="livetv_favorite_removed">%1$s is no longer a favorite</string>
     <string name="livetv_favorite_failed">The favorite could not be saved.</string>
     <string name="livetv_error">Live TV could not be loaded</string>
     <string name="livetv_error_body">Check that the server is reachable and try again.</string>
@@ -117,10 +113,6 @@
     <string name="livetv_series_cancel">Stop recording the series</string>
     <string name="livetv_favorite_add">Add to favorites</string>
     <string name="livetv_favorite_remove">Remove from favorites</string>
-    <string name="livetv_record_added">%1$s will be recorded</string>
-    <string name="livetv_series_added">Every new episode of %1$s will be recorded</string>
-    <string name="livetv_record_removed">%1$s will not be recorded</string>
-    <string name="livetv_series_removed">%1$s is no longer recorded</string>
     <string name="livetv_record_failed">The recording could not be changed.</string>
     <string name="livetv_recording_mark">Recording</string>
     <string name="livetv_scheduled_mark">Will be recorded</string>
@@ -136,7 +128,6 @@
     <string name="livetv_delete">Delete</string>
     <string name="livetv_delete_title">Delete this recording?</string>
     <string name="livetv_delete_body">%1$s is deleted from the server. This cannot be undone.</string>
-    <string name="livetv_deleted">%1$s was deleted</string>
     <string name="livetv_delete_failed">The recording could not be deleted.</string>
     <string name="livetv_today">Today</string>
     <string name="livetv_tomorrow">Tomorrow</string>
@@ -202,8 +193,6 @@
     <string name="hero_more_info">More info</string>
     <string name="action_favorite">Favorite</string>
     <string name="action_unfavorite">Unfavorite</string>
-    <string name="favorite_added">Added to favorites</string>
-    <string name="favorite_removed">Removed from favorites</string>
     <string name="minutes_left">%1$d min left</string>
     <string name="episode_short">S%1$d · E%2$d</string>
     <string name="episode_minutes_left">S%1$d E%2$d · %3$d min left</string>
@@ -252,7 +241,6 @@
     <string name="photo_delete_title">Delete this photo?</string>
     <string name="video_delete_title">Delete this video?</string>
     <string name="photo_delete_body">“%1$s” is removed from the server, for everyone. This cannot be undone.</string>
-    <string name="photo_deleted">Deleted “%1$s”</string>
     <string name="photo_delete_failed">Could not delete</string>
     <string name="photo_tab_photo">Photo</string>
     <string name="photo_section_camera">Camera</string>
@@ -338,8 +326,6 @@
     <string name="detail_similar">More like this</string>
     <string name="action_mark_watched">Mark watched</string>
     <string name="action_mark_unwatched">Mark unwatched</string>
-    <string name="marked_watched">Marked watched</string>
-    <string name="marked_unwatched">Marked unwatched</string>
     <string name="season_mark_watched">Mark season as watched</string>
     <string name="season_mark_unwatched">Mark season as unwatched</string>
     <string name="season_number">Season %1$d</string>
@@ -372,13 +358,10 @@
     <string name="track_external">External</string>
     <string name="track_default">Default</string>
     <string name="track_next_playback">Applies to the next playback</string>
-    <string name="track_audio_set">Audio track: %1$s</string>
     <string name="version">Version</string>
-    <string name="version_set">Version: %1$s</string>
     <string name="version_theatrical">Theatrical</string>
     <string name="version_for_show">Applies to all episodes of the show</string>
     <string name="version_for_movie">Stays picked for this movie</string>
-    <string name="track_subtitles_set">Subtitles: %1$s</string>
 
     <!-- Collections and people -->
     <string name="collection_chip">Collection</string>
@@ -486,7 +469,6 @@
     <string name="quick_connect_valid">Valid %1$s</string>
     <string name="quick_connect_new_code">New code</string>
     <string name="quick_connect_use_password">Sign in with password</string>
-    <string name="quick_connect_signed_in">Signed in with Quick Connect</string>
     <string name="quick_connect_unavailable">Quick Connect is disabled on this server</string>
     <string name="quick_connect_failed">Quick Connect failed</string>
 
@@ -559,7 +541,6 @@
     <string name="player_info_reason_throughput_numbers">Link loads too slowly (%1$s of %2$s Mbit/s)</string>
     <string name="player_info_reason_recovered">Link good again</string>
     <string name="player_lower_quality">Connection too slow · switching to a lower quality</string>
-    <string name="player_full_quality">Connection is fine again · back to full quality</string>
     <string name="player_info_why">Why</string>
     <string name="player_info_on_server">File on the server</string>
     <string name="player_info_to_device">Stream to this device</string>
@@ -647,16 +628,9 @@
     <string name="music_playlist">Playlist</string>
     <string name="music_play_discography">Play discography</string>
     <string name="music_play_all">Play all</string>
-    <string name="marked_heard">Marked played</string>
-    <string name="marked_unheard">Marked unplayed</string>
     <string name="action_shuffle">Shuffle</string>
     <string name="action_shuffle_off">Shuffle off</string>
-    <string name="shuffle_on">Shuffle on</string>
-    <string name="shuffle_off">Shuffle off</string>
     <string name="action_repeat">Repeat</string>
-    <string name="repeat_off">Repeat: off</string>
-    <string name="repeat_all">Repeat: all songs</string>
-    <string name="repeat_one">Repeat: this song</string>
     <string name="music_tracks">Songs</string>
     <string name="music_disc">Disc %d</string>
     <string name="music_videos">Videos</string>
@@ -744,15 +718,11 @@
     <string name="music_playlist_create">Create</string>
     <string name="music_plays_next">Plays next</string>
     <string name="music_added_to_queue">Added to the queue</string>
-    <string name="music_removed_from_queue">Removed from the queue</string>
     <string name="music_added_to_playlist">Added to %1$s</string>
     <string name="music_playlist_created">Playlist %1$s created</string>
     <string name="music_removed_from_playlist">Removed from the playlist</string>
     <string name="music_playlist_failed">The playlist could not be changed</string>
-    <string name="music_favorite_added">Added to your favorite songs</string>
-    <string name="music_favorite_removed">Removed from your favorite songs</string>
     <string name="music_options_mix">Instant mix</string>
-    <string name="music_mix_started">Mix started</string>
     <string name="music_mix">Mix</string>
     <string name="music_mix_failed">No mix for this one</string>
     <string name="lyrics_title">Lyrics</string>
@@ -1033,7 +1003,6 @@
     <string name="settings_copy_take_sub">Take the settings of another device, or delete ones saved on the server</string>
     <string name="settings_copy_take_value">Manage</string>
     <string name="settings_copy_pick_body">Choose a device to take its settings or to delete them from the server.</string>
-    <string name="settings_copy_taken">Settings from %1$s taken over</string>
     <string name="settings_copy_this_device">This device, earlier</string>
     <string name="settings_copy_this_device_now">This device</string>
     <string name="settings_copy_delete">Delete</string>
@@ -1205,7 +1174,6 @@
     <string name="check_waiting">Waiting</string>
     <string name="check_finished">All formats checked</string>
     <string name="check_hint">Nothing is sent anywhere. The results stay in the log on this device until you send it.</string>
-    <string name="diag_cleared">Log deleted</string>
     <string name="diag_verbose">Detailed logging</string>
     <string name="diag_verbose_sub">Also records playback events and navigation, for hard-to-find problems. Turns itself off after 24 hours.</string>
     <string name="diag_verbose_on_sub">On until %1$s. Applies to playback started from now on.</string>

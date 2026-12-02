@@ -3,7 +3,6 @@ package io.github.glacier_jellyfin.androidtv.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.activity.withoutHidden
 import io.github.glacier_jellyfin.androidtv.channels.HomeLaunches
 import io.github.glacier_jellyfin.androidtv.core.data.ParentalControl
@@ -258,10 +257,7 @@ class HomeViewModel @Inject constructor(
         updateItem(item.id) { it.copy(isFavorite = favorite) }
         viewModelScope.launch {
             runSuspendCatching { repository.setFavorite(item.id, favorite) }
-                .onSuccess {
-                    _events.send(UiEvent.Toast(if (favorite) R.string.favorite_added else R.string.favorite_removed))
-                    refreshFavorites()
-                }
+                .onSuccess { refreshFavorites() }
                 .onFailure {
                     Log.w(TAG, "Changing favorite failed", it)
                     updateItem(item.id) { current -> current.copy(isFavorite = !favorite) }

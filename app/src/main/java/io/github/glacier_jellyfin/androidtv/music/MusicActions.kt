@@ -143,7 +143,6 @@ class MusicActions(
                 return@launch
             }
             controller.playTracks(ItemKind.Other, target.title, tracks)
-            toast(UiEvent.Toast(R.string.music_mix_started))
         }
     }
 
@@ -158,7 +157,6 @@ class MusicActions(
         val index = _sheet.value?.target?.queueIndex ?: return
         dismiss()
         controller.removeAt(index)
-        say(R.string.music_removed_from_queue)
     }
 
     fun choosePlaylist() {

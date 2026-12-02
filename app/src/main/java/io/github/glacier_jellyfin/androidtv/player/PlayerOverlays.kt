@@ -112,11 +112,9 @@ fun PlayerTrackPanel(
         onPick = { i ->
             val index = indices[i]
             if (audio) {
-                index?.let {
-                    viewModel.pickAudio(it, rows[i].full)
-                }
+                index?.let { viewModel.pickAudio(it) }
             } else {
-                viewModel.pickSubtitle(index, rows[i].full)
+                viewModel.pickSubtitle(index)
             }
         },
         onDismiss = viewModel::closeTracks,

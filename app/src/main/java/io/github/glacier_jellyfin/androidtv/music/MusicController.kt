@@ -1110,7 +1110,6 @@ class MusicController @Inject constructor(
             _state.update { it.copy(shuffle = false, queue = order.items, index = order.index) }
         }
         resolveAhead()
-        toast(if (on) R.string.shuffle_on else R.string.shuffle_off)
     }
 
     /** Swaps everything around the playing song, which plays on undisturbed. */
@@ -1137,13 +1136,6 @@ class MusicController @Inject constructor(
         activePlayer?.repeatMode = repeat.toPlayer()
         _state.update { it.copy(repeat = repeat) }
         resolveAhead()
-        toast(
-            when (repeat) {
-                RepeatMode.Off -> R.string.repeat_off
-                RepeatMode.All -> R.string.repeat_all
-                RepeatMode.One -> R.string.repeat_one
-            },
-        )
     }
 
     /** The heart in the player: the song that plays becomes a favorite, or stops being one. */
@@ -1155,7 +1147,6 @@ class MusicController @Inject constructor(
         scope.launch {
             try {
                 details.setFavorite(track.id, favorite)
-                toast(if (favorite) R.string.music_favorite_added else R.string.music_favorite_removed)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1173,12 +1164,6 @@ class MusicController @Inject constructor(
         scope.launch {
             try {
                 liveTv.setFavorite(station.id, favorite)
-                _events.tryEmit(
-                    UiEvent.Toast(
-                        if (favorite) R.string.livetv_favorite_added else R.string.livetv_favorite_removed,
-                        listOf(station.name),
-                    ),
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

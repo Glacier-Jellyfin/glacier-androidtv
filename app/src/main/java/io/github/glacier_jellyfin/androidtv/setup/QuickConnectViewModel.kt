@@ -116,7 +116,6 @@ class QuickConnectViewModel @Inject constructor(
         countdown?.cancel()
         accounts.rememberSignIn(user)
         sessions.open(user.serverId, user.userId.toString())
-        _events.send(UiEvent.Toast(R.string.quick_connect_signed_in))
         _events.send(UiEvent.Navigate(HomeRoute, clearBackStack = true))
     }
 

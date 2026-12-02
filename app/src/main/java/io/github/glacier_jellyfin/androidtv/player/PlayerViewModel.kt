@@ -824,11 +824,10 @@ class PlayerViewModel @Inject constructor(
     }
 
     /** Applies at once: switched in the player when the stream has the track, else the server sends a new stream. */
-    fun pickAudio(index: Int, label: String) {
+    fun pickAudio(index: Int) {
         val current = source ?: return
         _state.update { it.copy(trackPanel = null, audioIndex = index) }
         remember(audio = index, subtitle = _state.value.subtitleIndex)
-        toast(R.string.track_audio_set, label)
         val ordinal = current.audioOrdinal(index)
         val player = _state.value.player
         if (current.allAudioInStream && ordinal != null && player != null) {
@@ -840,13 +839,12 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    fun pickSubtitle(index: Int?, label: String) {
+    fun pickSubtitle(index: Int?) {
         val current = source ?: return
         val from = current.subtitles.firstOrNull { it.track.index == _state.value.subtitleIndex }?.delivery
         val to = current.subtitles.firstOrNull { it.track.index == index }?.delivery
         _state.update { it.copy(trackPanel = null, subtitleIndex = index) }
         remember(audio = _state.value.audioIndex, subtitle = index)
-        toast(R.string.track_subtitles_set, label)
         // Burned-in subtitles are part of the picture: adding, changing or removing them needs a new stream.
         if (from == SubtitleDelivery.BurnIn || to == SubtitleDelivery.BurnIn) {
             reopen(audio = _state.value.audioIndex, subtitle = index)
@@ -1262,11 +1260,7 @@ class PlayerViewModel @Inject constructor(
             )}",
         )
         if (old != null) playback.reportHandOver(old, opened, position()) else playback.reportStart(opened, position())
-        viewModelScope.launch {
-            _events.send(
-                UiEvent.Toast(if (handover.lowering) R.string.player_lower_quality else R.string.player_full_quality),
-            )
-        }
+        if (handover.lowering) viewModelScope.launch { _events.send(UiEvent.Toast(R.string.player_lower_quality)) }
         tracksPending = true
         awaitingStart = player.playbackState != Player.STATE_READY
         if (awaitingStart) {
@@ -1597,10 +1591,6 @@ class PlayerViewModel @Inject constructor(
             subtitlesOff = subtitle == null,
         )
         viewModelScope.launch { settings.update { it.copy(showTracks = it.showTracks + (key to last)) } }
-    }
-
-    private fun toast(message: Int, arg: String) {
-        viewModelScope.launch { _events.send(UiEvent.Toast(message, listOf(arg))) }
     }
 
     fun togglePlay() {
