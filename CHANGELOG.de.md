@@ -20,12 +20,13 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ### Behoben
 - Beim Öffnen eines Titels liegt der Fokus wieder auf den Abspielknöpfen statt auf dem Pfad über dem Titel
-- Die Karte „Als Nächstes“ verdeckt keine Szene nach dem Abspann mehr. Ein Abspann, den der Server bis zum Dateiende markiert, endet jetzt am nächsten Kapitel
 - Zurück auf der Seite eines Titels liegt der Fokus wieder auf der Folge, Person oder dem Titel, von dem es weiterging
 - In einem weitergescrollten Foto- und Videoordner scheinen Pfad, Titel und Werkzeugleiste nicht mehr durch die Navigationsleiste
 - Folgen ohne Metadaten wiederholen in ihrem Titel nicht mehr den Seriennamen und die Folgennummer
 - In Sprachen mit Schreibrichtung von rechts nach links läuft die Faktenzeile unter Titeln jetzt von rechts nach links
 - Bei Schreibrichtung von rechts nach links stehen die Jahre einer Serie auf ihrer Seite jetzt in derselben Reihenfolge wie überall sonst
+- Die Karte „Als Nächstes“ verdeckt keine Szene nach dem Abspann mehr. Ein Abspann, den der Server bis zum Dateiende markiert, endet jetzt am nächsten Kapitel
+- Nach unten auf der Karte „Als Nächstes“ oder einem Überspringen-Knopf im Player springt jetzt auf die Zeitleiste statt auf den Play-Button
 
 ## [0.11.0] - 2026-11-28
 

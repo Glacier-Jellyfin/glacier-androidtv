@@ -41,6 +41,7 @@ collapsed block, and the app shows it when its language is German or Spanish.
 - In right-to-left languages, the facts line under titles now reads from right to left
 - In a right-to-left layout, a show's years now read in the same order on its page and everywhere else
 - The "Up next" card no longer covers a scene after the credits. Credits that a server marks up to the end of the file now end at the next chapter
+- Down on the "Up next" card or a skip button in the player now moves to the timeline instead of the play button
 
 ## [0.11.0] - 2026-11-28
 
