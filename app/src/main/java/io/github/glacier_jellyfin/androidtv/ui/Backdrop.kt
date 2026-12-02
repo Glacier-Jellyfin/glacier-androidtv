@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,12 +20,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
@@ -46,9 +54,15 @@ import kotlinx.coroutines.isActive
  * The design's `gKen`: a slow 22 s zoom and drift, alternating. Off with "reduce motion".
  * Without [animate] it holds still where it is: each animated frame redraws the whole
  * artwork, which a video on top of it cannot afford on slower TVs.
+ * With [anchorTop] the zoom grows from the top centre and does not drift upwards, so the top
+ * edge stays in place and the end edge stays out of view, as a fitted backdrop needs.
  */
 @Composable
-fun KenBurns(animate: Boolean = true, content: @Composable () -> Unit) {
+fun KenBurns(
+    animate: Boolean = true,
+    anchorTop: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     if (LocalReduceMotion.current) {
         content()
         return
@@ -69,13 +83,71 @@ fun KenBurns(animate: Boolean = true, content: @Composable () -> Unit) {
             .fillMaxSize()
             .graphicsLayer {
                 val scale = 1.02f + 0.07f * t.value
+                if (anchorTop) transformOrigin = TransformOrigin(0.5f, 0f)
                 scaleX = scale
                 scaleY = scale
                 translationX = -0.012f * size.width * t.value
-                translationY = -0.01f * size.height * t.value
+                translationY = if (anchorTop) 0f else -0.01f * size.height * t.value
             },
     ) { content() }
 }
+
+/** A single [BackdropArtwork] under a [KenBurns] that holds the top edge. */
+@Composable
+fun BackdropScene(url: String?) {
+    KenBurns(anchorTop = true) { BackdropArtwork(url, Modifier.fillMaxSize()) }
+}
+
+/**
+ * The whole picture scaled to the height of the area and set against its end edge. Its start
+ * edge fades out, so no hard edge shows even on bright pictures, and the ground behind
+ * (see [artworkFill]) takes over there. A picture as wide as the area covers it and needs no fade.
+ * With [fill] false the caller draws that ground itself.
+ */
+@Composable
+fun BackdropArtwork(
+    url: String?,
+    modifier: Modifier = Modifier,
+    fill: Boolean = true,
+) {
+    Box(if (fill) modifier.artworkFill() else modifier) {
+        if (url != null) {
+            var aspect by remember(url) { mutableFloatStateOf(0f) }
+            RetryingImage(
+                url = url,
+                contentScale = ContentScale.FillHeight,
+                alignment = Alignment.CenterEnd,
+                imageModifier = Modifier.fillMaxSize().fadeStart(aspect),
+                onSuccess = { state ->
+                    val picture = state.painter.intrinsicSize
+                    if (picture.isSpecified && picture.height > 0f) aspect = picture.width / picture.height
+                },
+            )
+        }
+    }
+}
+
+/** Fades the first part of a picture of [aspect] drawn at full height against the end edge, if it leaves room. */
+private fun Modifier.fadeStart(aspect: Float): Modifier = this
+    .graphicsLayer {
+        val fits = aspect > 0f && aspect * size.height < size.width
+        compositingStrategy = if (fits) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }
+    .drawWithContent {
+        drawContent()
+        val pictureWidth = aspect * size.height
+        if (aspect <= 0f || pictureWidth >= size.width) return@drawWithContent
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val from = if (rtl) pictureWidth else size.width - pictureWidth
+        val to = if (rtl) pictureWidth * (1f - FADE_SHARE) else from + pictureWidth * FADE_SHARE
+        drawRect(
+            Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = from, endX = to),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+
+/** The part of a fitted picture, from its start edge, that fades out. */
+private const val FADE_SHARE = 0.25f
 
 private const val KEN_BURNS_MS = 22_000
 
@@ -111,7 +183,7 @@ private fun RotatingArtwork(urls: List<String>, active: Boolean) {
         if (fade.value < 1f) fade.animateTo(1f, tween(ROTATION_FADE_MS))
         val loader = SingletonImageLoader.get(context)
         while (true) {
-            // Preload so the picture is in the memory cache, under the key Artwork will ask for.
+            // Preload so the picture is in the memory cache, under the key BackdropArtwork will ask for.
             val next = nextLoaded(urls, current, failed) { url ->
                 val request = ImageRequest.Builder(context).data(url).size(size.width, size.height)
                     .scale(Scale.FILL).build()
@@ -127,11 +199,11 @@ private fun RotatingArtwork(urls: List<String>, active: Boolean) {
         }
     }
 
-    KenBurns(animate = active) {
+    KenBurns(animate = active, anchorTop = true) {
         Box(Modifier.fillMaxSize().onSizeChanged { size = it }.artworkFill()) {
             layers.forEachIndexed { slot, url ->
                 val isTop = slot == top
-                Artwork(
+                BackdropArtwork(
                     url,
                     Modifier
                         .fillMaxSize()
@@ -161,8 +233,9 @@ private suspend fun nextLoaded(
 }
 
 /**
- * Top backdrop of detail pages: artwork with slow zoom, darkened from the left
- * where the text sits and fading into the page ground at the bottom. With several [urls]
+ * Top backdrop of detail pages: the whole artwork fitted to the height against the end edge
+ * with slow zoom, darkened from the start where the text sits and fading into the page ground
+ * at the bottom. With several [urls]
  * the pictures take turns; [paused] holds them (the page scrolled away).
  */
 @Composable
@@ -181,7 +254,7 @@ fun DetailBackdrop(
         if (rotate) {
             key(rotation) { RotatingArtwork(rotation, active = resumed && !paused) }
         } else {
-            KenBurns { Artwork(url, Modifier.fillMaxSize()) }
+            BackdropScene(url)
         }
         Box(
             Modifier

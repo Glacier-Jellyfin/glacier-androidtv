@@ -62,9 +62,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.endKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startGradient
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
-import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.BackdropScene
 import io.github.glacier_jellyfin.androidtv.ui.FactsRow
-import io.github.glacier_jellyfin.androidtv.ui.KenBurns
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 import io.github.glacier_jellyfin.androidtv.ui.episodeText
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
@@ -109,7 +108,7 @@ fun Spotlight(
             .focusGroup(),
     ) {
         Crossfade(targetState = item.backdropUrl, animationSpec = tween(600), label = "backdrop") { url ->
-            KenBurns { Artwork(url, Modifier.fillMaxSize()) }
+            BackdropScene(url)
         }
         Box(
             Modifier

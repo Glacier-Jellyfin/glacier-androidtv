@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import io.github.glacier_jellyfin.androidtv.core.designsystem.AvatarPerson
 import io.github.glacier_jellyfin.androidtv.core.designsystem.AvatarStack
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierCard
@@ -110,25 +111,44 @@ fun Artwork(
 ) {
     Box(if (fill) modifier.artworkFill() else modifier) {
         if (url != null) {
-            var attempt by remember(url) { mutableIntStateOf(0) }
-            var failed by remember(url) { mutableStateOf(false) }
-            LaunchedEffect(failed) {
-                if (failed && attempt < ARTWORK_RETRIES) {
-                    delay(ARTWORK_RETRY_DELAY_MS)
-                    attempt++
-                    failed = false
-                }
-            }
-            key(attempt) {
-                AsyncImage(
-                    model = url,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    onError = { failed = true },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            RetryingImage(
+                url = url,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                imageModifier = Modifier.fillMaxSize(),
+            )
         }
+    }
+}
+
+/** The picture of [Artwork] and of the backdrops: an [AsyncImage] that is tried once more after a failed load. */
+@Composable
+internal fun RetryingImage(
+    url: String,
+    contentScale: ContentScale,
+    alignment: Alignment,
+    imageModifier: Modifier,
+    onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null,
+) {
+    var attempt by remember(url) { mutableIntStateOf(0) }
+    var failed by remember(url) { mutableStateOf(false) }
+    LaunchedEffect(failed) {
+        if (failed && attempt < ARTWORK_RETRIES) {
+            delay(ARTWORK_RETRY_DELAY_MS)
+            attempt++
+            failed = false
+        }
+    }
+    key(attempt) {
+        AsyncImage(
+            model = url,
+            contentDescription = null,
+            contentScale = contentScale,
+            alignment = alignment,
+            onSuccess = onSuccess,
+            onError = { failed = true },
+            modifier = imageModifier,
+        )
     }
 }
 

@@ -12,6 +12,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ### Verbessert
 - Die Folgendetails zeigen zuerst das Ausstrahlungsdatum, dann die Laufzeit und die Endzeit
+- Hintergrundbilder auf Detailseiten und im Spotlight zeigen jetzt das ganze Bild. Es passt sich der Höhe an und blendet zum Text hin weich aus
 
 ### Behoben
 - Beim Öffnen eines Titels liegt der Fokus wieder auf den Abspielknöpfen statt auf dem Pfad über dem Titel

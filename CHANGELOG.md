@@ -27,6 +27,7 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ### Improved
 - Episode details show the air date first, then the runtime and the end time
+- Backdrops on detail pages and in the spotlight now show the whole picture. It is fitted to the height and fades out softly towards the text
 
 ### Fixed
 - Opening a title puts the focus on its play buttons again, not on the breadcrumb above the title
