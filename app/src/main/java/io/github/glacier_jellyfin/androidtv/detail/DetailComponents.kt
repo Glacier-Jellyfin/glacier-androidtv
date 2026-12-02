@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -70,9 +76,11 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.MarqueeText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
+import io.github.glacier_jellyfin.androidtv.player.SectionLabel
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
+import kotlinx.coroutines.launch
 
 /**
  * One line of [TrackPanel]: [label] with its [flag], the quieter [facts]
@@ -251,6 +259,14 @@ fun TrackPanel(
     onDismiss: () -> Unit,
     /** The trailer screen moves the sheet aside, clear of the YouTube player. */
     alignment: Alignment = Alignment.Center,
+    /** A fixed row below the track list, which does not scroll with it and stays visible. */
+    footer: (@Composable () -> Unit)? = null,
+    /** Attached to the focusable part of [footer], so the panel can open with focus on it. Null when there is none. */
+    footerFocus: FocusRequester? = null,
+    /** Opens with focus on [footerFocus] instead of the selected track. */
+    focusFooter: Boolean = false,
+    /** Small heading above [footer], below a divider line. */
+    footerTitle: String? = null,
 ) {
     BackHandler(onBack = onDismiss)
     val focus = remember { FocusRequester() }
@@ -278,6 +294,7 @@ fun TrackPanel(
             // Lazy: a title with 30 subtitles would build every row, flag and all, before the sheet shows.
             // It opens a few rows above the current track, so that one is built and gets the focus.
             val list = rememberLazyListState(initialFirstVisibleItemIndex = (selected - 3).coerceAtLeast(0))
+            val scope = rememberCoroutineScope()
             LazyColumn(
                 Modifier.weight(1f, fill = false),
                 state = list,
@@ -294,12 +311,35 @@ fun TrackPanel(
                     )
                 }
             }
+            if (footer != null) {
+                Column {
+                    // Divider and heading are plain, non-focusable decoration.
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(GlacierColors.GlassBorder))
+                    if (footerTitle != null) {
+                        SectionLabel(footerTitle, Modifier.padding(top = 14.dp, bottom = 10.dp))
+                    }
+                    // Up from the footer returns to the selected track, scrolled into view when it is far away.
+                    Box(
+                        Modifier.onPreviewKeyEvent { event ->
+                            if (event.key != Key.DirectionUp) return@onPreviewKeyEvent false
+                            if (event.type == KeyEventType.KeyDown) {
+                                scope.launch {
+                                    list.scrollToItem(selected)
+                                    withFrameNanos { }
+                                    runCatching { focus.requestFocus() }
+                                }
+                            }
+                            true
+                        },
+                    ) { footer() }
+                }
+            }
         }
     }
     LaunchedEffect(Unit) {
         // The list builds its rows while measuring, after this effect starts.
         withFrameNanos { }
-        runCatching { focus.requestFocus() }
+        runCatching { if (focusFooter && footerFocus != null) footerFocus.requestFocus() else focus.requestFocus() }
     }
 }
 

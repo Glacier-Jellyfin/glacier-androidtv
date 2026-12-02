@@ -67,6 +67,7 @@ import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.Chapter
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.Trickplay
+import io.github.glacier_jellyfin.androidtv.core.data.playback.SubtitleDelivery
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleStyle
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierCard
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
@@ -104,6 +105,11 @@ fun PlayerTrackPanel(
         else -> item.title
     }
     val current = if (audio) state.audioIndex else state.subtitleIndex
+    // The timing row: only with a subtitle on. Burned-in subtitles show it locked, and it takes no focus.
+    val timing = !audio && state.subtitleIndex != null
+    val burnedIn = state.subtitles.firstOrNull { it.track.index == state.subtitleIndex }?.delivery ==
+        SubtitleDelivery.BurnIn
+    val timingFocus = remember { FocusRequester() }
     TrackPanel(
         title = stringResource(if (audio) R.string.track_audio else R.string.track_subtitles),
         subtitle = name,
@@ -118,6 +124,21 @@ fun PlayerTrackPanel(
             }
         },
         onDismiss = viewModel::closeTracks,
+        footerFocus = timingFocus.takeIf { timing && !burnedIn },
+        focusFooter = state.trackPanelFocusOffset,
+        footerTitle = stringResource(R.string.subtitle_offset_group),
+        footer = if (!timing) {
+            null
+        } else {
+            @Composable {
+                SubtitleOffsetRow(
+                    offsetMs = state.subtitleOffsetMs,
+                    burnedIn = burnedIn,
+                    onClick = viewModel::openSubtitleOffset,
+                    focusRequester = timingFocus,
+                )
+            }
+        },
     )
 }
 

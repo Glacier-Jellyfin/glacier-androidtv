@@ -356,6 +356,13 @@
     <string name="version_theatrical">Kinofassung</string>
     <string name="version_for_show">Gilt für alle Folgen der Serie</string>
     <string name="version_for_movie">Bleibt für diesen Film gewählt</string>
+    <string name="subtitle_offset_group">Anpassungen</string>
+    <string name="subtitle_offset_row">Zeitversatz</string>
+    <string name="subtitle_offset_later">%1$s s später</string>
+    <string name="subtitle_offset_earlier">%1$s s früher</string>
+    <string name="subtitle_offset_in_sync">Synchron</string>
+    <string name="subtitle_offset_burned_in">Eingebrannte Untertitel sind Teil des Bildes und lassen sich nicht verschieben.</string>
+    <string name="subtitle_offset_pill">Untertitel-Zeitversatz</string>
 
     <!-- Sammlungen und Personen -->
     <string name="collection_chip">Sammlung</string>

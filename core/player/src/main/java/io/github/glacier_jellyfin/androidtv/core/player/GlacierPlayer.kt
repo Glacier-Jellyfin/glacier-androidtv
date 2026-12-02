@@ -3,6 +3,7 @@ package io.github.glacier_jellyfin.androidtv.core.player
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Base64
 import androidx.annotation.OptIn
@@ -26,6 +27,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.PlayerMessage
+import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.audio.AudioCapabilities
@@ -39,6 +41,7 @@ import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
+import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.BandwidthMeter
@@ -156,6 +159,8 @@ class GlacierPlayback(
     private val startsAsFile: Boolean = false,
     /** Makes the audio sink decode compressed sound to PCM (true) or leave passing it on to Media3 (false). */
     private val decodeSwitch: (Boolean) -> Unit = {},
+    /** The renderer that draws text subtitles and moves them in time, see [setSubtitleOffset]. */
+    private val subtitleRenderer: OffsetTextRenderer? = null,
 ) {
 
     /**
@@ -561,11 +566,44 @@ class GlacierPlayback(
 
     @OptIn(UnstableApi::class)
     fun attachAss(subtitleView: SubtitleView) {
-        subtitleView.addView(AssSubtitleView(subtitleView.context, ass))
+        val view = AssSubtitleView(subtitleView.context, ass)
+        assDelay.attach(view)
+        subtitleView.addView(view)
+    }
+
+    /** The subtitle offset in ms, positive = subtitles later. */
+    @Volatile
+    var subtitleOffsetMs: Long = 0L
+        private set
+
+    private val assDelay = AssSubtitleDelay(ass)
+
+    /**
+     * Moves all subtitles in time (positive = later), from -30 s to +30 s. Safe from any thread and applies at once, also
+     * while paused: text subtitles through a message to the renderer, ASS subtitles by drawing again.
+     */
+    fun setSubtitleOffset(offsetMs: Long) {
+        val clamped = offsetMs.coerceIn(-SUBTITLE_OFFSET_MAX_MS, SUBTITLE_OFFSET_MAX_MS)
+        if (clamped == subtitleOffsetMs) return
+        subtitleOffsetMs = clamped
+        val offsetUs = clamped * MICROS_PER_MS
+        assDelay.offsetUs = offsetUs
+        assDelay.redraw()
+        val renderer = subtitleRenderer ?: return
+        // A player message must be created on the application thread.
+        val send = {
+            player.createMessage(renderer).setType(OffsetTextRenderer.MSG_SET_OFFSET).setPayload(offsetUs).send()
+            Unit
+        }
+        if (Looper.myLooper() == player.applicationLooper) send() else Handler(player.applicationLooper).post(send)
     }
 
     internal companion object {
         private const val TAG = "Player"
+
+        /** The subtitle offset goes up to this in both directions. */
+        private const val SUBTITLE_OFFSET_MAX_MS = 30_000L
+        private const val MICROS_PER_MS = 1_000L
 
         /** How much of the stream that is handed over to is loaded ahead: more than a new stream needs to start (8 s). */
         private const val PRELOAD_US = 12_000_000L
@@ -1029,6 +1067,7 @@ object GlacierPlayer {
             titleAudio = titleAudio,
             startsAsFile = startsAsFile,
             decodeSwitch = decodeSwitch,
+            subtitleRenderer = guarded.subtitles,
         )
         playback.maxBufferMs = bufferMs
         if (predicted != null) playback.setFileDecoded(predicted, announce = titleAudio?.decoded == null)
@@ -1123,6 +1162,30 @@ object GlacierPlayer {
         /** The sink of the player built with this factory, for the switch that decodes compressed sound. */
         var sink: GuardedAudioSink? = null
             private set
+
+        /** The renderer of the player built with this factory that draws text subtitles, for the subtitle offset. */
+        var subtitles: OffsetTextRenderer? = null
+            private set
+
+        /**
+         * Our renderer takes the subtitles that were parsed during extraction (media3-cues), Media3's own text renderer
+         * stays for closed captions (CEA-608/708), which only it decodes. Both report media3-cues as handled, so the order
+         * decides: MappingTrackSelector.findRenderer gives a track group to the first renderer with the best support
+         * (the lowest index, as it only prefers unassociated renderers for metadata). Ours therefore comes first.
+         * Our renderer reports everything else as unsupported, so closed captions go to Media3's.
+         */
+        override fun buildTextRenderers(
+            context: Context,
+            output: TextOutput,
+            outputLooper: Looper,
+            extensionRendererMode: Int,
+            out: ArrayList<Renderer>,
+        ) {
+            val renderer = OffsetTextRenderer(output, outputLooper)
+            subtitles = renderer
+            out.add(renderer)
+            super.buildTextRenderers(context, output, outputLooper, extensionRendererMode, out)
+        }
 
         init {
             // Media3 asks for the decoders at every track selection (also for the period of a stream handed over to), so

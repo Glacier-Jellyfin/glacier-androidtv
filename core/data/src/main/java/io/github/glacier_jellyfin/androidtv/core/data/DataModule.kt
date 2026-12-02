@@ -19,6 +19,8 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.ActivitySource
 import io.github.glacier_jellyfin.androidtv.core.data.media.JellyfinEnhancedActivitySource
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsSerializer
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsState
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetSerializer
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetState
 import java.io.File
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +48,15 @@ object DataModule {
         corruptionHandler = ReplaceFileCorruptionHandler { SettingsState() },
         produceFile = { File(context.filesDir, "datastore/settings.json") },
     )
+
+    @Provides
+    @Singleton
+    fun provideSubtitleOffsetStore(@ApplicationContext context: Context): DataStore<SubtitleOffsetState> =
+        DataStoreFactory.create(
+            serializer = SubtitleOffsetSerializer,
+            corruptionHandler = ReplaceFileCorruptionHandler { SubtitleOffsetState() },
+            produceFile = { File(context.filesDir, "datastore/subtitle_offsets.json") },
+        )
 
     /** The activity feed comes from Jellyfin Enhanced. A companion plugin would be bound here instead. */
     @Provides

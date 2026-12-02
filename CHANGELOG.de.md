@@ -8,6 +8,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 ## [Unreleased]
 
 ### Neu
+- Untertitel-Zeitversatz im Player: Untertitel lassen sich in Schritten von 0,1 s früher oder später setzen. Glacier merkt sich den Versatz für jede Datei und jede Untertitelspur. Eingebrannte Untertitel lassen sich nicht verschieben
 - Ein Zufallsknopf auf Serienseiten spielt alle Folgen aller Staffeln in zufälliger Reihenfolge und hört nicht auf. Specials bleiben außen vor
 
 ### Verbessert

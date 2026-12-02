@@ -368,6 +368,13 @@
     <string name="version_theatrical">Versión de cine</string>
     <string name="version_for_show">Se aplica a todos los episodios de la serie</string>
     <string name="version_for_movie">Queda elegida para esta película</string>
+    <string name="subtitle_offset_group">Ajustes</string>
+    <string name="subtitle_offset_row">Sincronización</string>
+    <string name="subtitle_offset_later">%1$s s más tarde</string>
+    <string name="subtitle_offset_earlier">%1$s s antes</string>
+    <string name="subtitle_offset_in_sync">Sincronizados</string>
+    <string name="subtitle_offset_burned_in">Los subtítulos incrustados forman parte de la imagen y no se pueden mover.</string>
+    <string name="subtitle_offset_pill">Sincronización de subtítulos</string>
 
     <!-- Collections and people -->
     <string name="collection_chip">Colección</string>

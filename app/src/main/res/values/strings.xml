@@ -362,6 +362,13 @@
     <string name="version_theatrical">Theatrical</string>
     <string name="version_for_show">Applies to all episodes of the show</string>
     <string name="version_for_movie">Stays picked for this movie</string>
+    <string name="subtitle_offset_group">Adjustments</string>
+    <string name="subtitle_offset_row">Timing</string>
+    <string name="subtitle_offset_later">%1$s s later</string>
+    <string name="subtitle_offset_earlier">%1$s s earlier</string>
+    <string name="subtitle_offset_in_sync">In sync</string>
+    <string name="subtitle_offset_burned_in">Burned-in subtitles are part of the picture and cannot be moved.</string>
+    <string name="subtitle_offset_pill">Subtitle timing</string>
 
     <!-- Collections and people -->
     <string name="collection_chip">Collection</string>

@@ -48,6 +48,9 @@ build without them still works, just without the extra codecs.
 
 - Stored on the device, for all profiles: the start profile and the "Place
   names" level (in the encrypted account store).
+- Stored on the device, for all profiles: the subtitle timing per file and
+  subtitle track (the last 500). It belongs to the file, not to a profile. It
+  is never sent to the server and is not part of the settings backup.
 
 ### Place names
 

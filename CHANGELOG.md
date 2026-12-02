@@ -23,6 +23,7 @@ collapsed block, and the app shows it when its language is German or Spanish.
 ## [Unreleased]
 
 ### New
+- Subtitle timing in the player: move subtitles earlier or later in steps of 0.1 s. Glacier remembers the timing for each file and subtitle track. Burned-in subtitles cannot be moved
 - A shuffle button on series pages plays all episodes of every season in random order and keeps going. Specials are left out
 
 ### Improved

@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -88,6 +89,8 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     LaunchedEffect(viewModel) { viewModel.finished.collect { onBack() } }
     CollectEvents(viewModel.events, onNavigate = {})
     BackHandler { viewModel.stop() }
+    // Registered after the one above, so it wins: Back closes the timing pill, shows the subtitle panel again and keeps playing.
+    BackHandler(enabled = state.subtitleOffsetOpen) { viewModel.closeSubtitleOffset(backToPanel = true) }
     // Leaving the app (Home button) pauses; nobody is watching.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.pause() }
     MatchFrameRate(state.file?.video?.frameRate?.takeIf { it > 0 }, state.matchFrameRate)
@@ -106,6 +109,10 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     val skipFocus = remember { FocusRequester() }
     val upNextFocus = remember { FocusRequester() }
     val overlayOpen = state.trackPanel != null || state.chaptersOpen || state.infoOpen
+    val offsetOpen = state.subtitleOffsetOpen
+
+    /** The press that opened the pill (the OK on the panel row) must not close it with its release. */
+    var offsetOkDownTime by remember { mutableStateOf<Long?>(null) }
     // Back's release only counts when its press came here too, not to an overlay that closed on it.
     var backDown by remember { mutableStateOf(false) }
     val upNext = progress.upNext?.let { countdown -> state.next?.let { it to countdown } }
@@ -160,6 +167,43 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         interaction++
     }
 
+    var offsetBackDown by remember { mutableStateOf(false) }
+
+    /**
+     * Keys while the timing pill is open. Left is later and Right earlier in every language. Left pulls the
+     * subtitles back, Right pushes them forward. OK closes it on release, Back too and then reopens the
+     * subtitle panel. Play and pause keep working, all else is eaten.
+     */
+    fun offsetKey(event: KeyEvent): Boolean {
+        val native = event.nativeKeyEvent
+        val down = event.type == KeyEventType.KeyDown
+        when (event.key) {
+            Key.DirectionLeft, Key.DirectionRight -> if (down) {
+                val direction = if (event.key == Key.DirectionLeft) 1 else -1
+                viewModel.stepSubtitleOffset(direction, native.repeatCount > 0, native.eventTime)
+            }
+
+            // Only a press that began while the pill was open counts, not the OK that opened it.
+            Key.DirectionCenter, Key.Enter -> if (down) {
+                offsetOkDownTime = native.downTime
+            } else if (event.type == KeyEventType.KeyUp && offsetOkDownTime == native.downTime) {
+                offsetOkDownTime = null
+                viewModel.closeSubtitleOffset()
+            }
+
+            // Newer Android also sends Back to the BackHandler, which closes the pill too. Never stop from here.
+            Key.Back -> if (down) {
+                offsetBackDown = true
+            } else if (event.type == KeyEventType.KeyUp && offsetBackDown) {
+                offsetBackDown = false
+                viewModel.closeSubtitleOffset(backToPanel = true)
+            }
+
+            Key.MediaPlayPause, Key.MediaPlay, Key.MediaPause -> if (down) viewModel.togglePlay()
+        }
+        return true
+    }
+
     LaunchedEffect(scrubMs) {
         val target = scrubMs ?: return@LaunchedEffect
         delay(SCRUB_COMMIT_MS)
@@ -192,8 +236,15 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     // Closing an overlay returns focus to the button that opened it.
     var lastOverlay by remember { mutableStateOf<OsdButton?>(null) }
     LaunchedEffect(overlayOpen) {
+        if (overlayOpen) return@LaunchedEffect
+        if (!osdVisible && !offsetOpen) {
+            // The panel came back from the timing pill with the OSD hidden: the root takes the keys again.
+            withFrameNanos { }
+            runCatching { rootFocus.requestFocus() }
+            return@LaunchedEffect
+        }
         val button = lastOverlay ?: return@LaunchedEffect
-        if (overlayOpen || !osdVisible) return@LaunchedEffect
+        if (!osdVisible) return@LaunchedEffect
         withFrameNanos { }
         runCatching { buttonFocus.getValue(button).requestFocus() }
         lastOverlay = null
@@ -204,6 +255,16 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         if (!osdVisible) return@LaunchedEffect
         withFrameNanos { }
         runCatching { osdTarget.requestFocus() }
+    }
+    // The pill hides the OSD and takes the keys on the root. Closing it leaves the OSD hidden.
+    LaunchedEffect(offsetOpen) {
+        if (!offsetOpen) return@LaunchedEffect
+        osdVisible = false
+        lastOverlay = null
+        offsetOkDownTime = null
+        offsetBackDown = false
+        withFrameNanos { }
+        runCatching { rootFocus.requestFocus() }
     }
     // Hidden, a prompt or the root takes the keys.
     LaunchedEffect(osdVisible, prompt) {
@@ -237,6 +298,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
             // Loading shows over a live OSD: nothing behind the loader may react to the remote.
             .blockKeysWhile(state.loading && !state.failed)
             .onPreviewKeyEvent { event ->
+                if (offsetOpen) return@onPreviewKeyEvent offsetKey(event)
                 if (overlayOpen) return@onPreviewKeyEvent false
                 // Compose turns an unhandled Back into "exit focus": with focus on an OSD control it would
                 // first move focus to the root and only the second Back would stop. Stop on the first one.
@@ -309,6 +371,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
             val player = playback.player
             ContentFrame(player = player, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             val lift = when {
+                offsetOpen -> SubtitleLift.None
                 state.chaptersOpen -> SubtitleLift.Chapters
                 osdVisible -> SubtitleLift.Osd
                 else -> SubtitleLift.None
@@ -327,7 +390,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
 
         // The chapter sheet takes the OSD's place at the bottom (design); it would show through otherwise.
         AnimatedVisibility(
-            visible = osdVisible && !state.failed && !state.chaptersOpen,
+            visible = osdVisible && !state.failed && !state.chaptersOpen && !offsetOpen,
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -423,6 +486,9 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         }
 
         state.trackPanel?.let { PlayerTrackPanel(state, it, viewModel) }
+        if (offsetOpen) {
+            SubtitleOffsetPill(state.subtitleOffsetMs, Modifier.align(Alignment.TopCenter).padding(top = 40.dp))
+        }
         if (state.infoOpen) {
             val activity by viewModel.activity.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { viewModel.refreshActivity() }

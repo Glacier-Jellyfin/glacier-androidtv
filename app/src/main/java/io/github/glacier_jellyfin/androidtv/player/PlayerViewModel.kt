@@ -52,6 +52,8 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.LastTracks
 import io.github.glacier_jellyfin.androidtv.core.data.settings.MaxBitrate
 import io.github.glacier_jellyfin.androidtv.core.data.settings.ServerPreferencesRepository
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetKey
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsets
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleStyle
 import io.github.glacier_jellyfin.androidtv.core.data.settings.rememberedTracks
 import io.github.glacier_jellyfin.androidtv.core.data.settings.showKey
@@ -80,8 +82,10 @@ import java.net.URL
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
@@ -130,6 +134,12 @@ data class PlayerUiState(
     /** Null: subtitles off. */
     val subtitleIndex: Int? = null,
     val trackPanel: TrackKind? = null,
+    /** The track panel opens with focus on its timing row, as after Back from the pill. */
+    val trackPanelFocusOffset: Boolean = false,
+    /** How far the subtitles are moved in ms, positive = later. Belongs to the screen, not to one player. */
+    val subtitleOffsetMs: Long = 0,
+    /** The timing pill is showing. */
+    val subtitleOffsetOpen: Boolean = false,
     val chaptersOpen: Boolean = false,
     /** The info sheet: overview and what is playing. */
     val infoOpen: Boolean = false,
@@ -196,6 +206,7 @@ class PlayerViewModel @Inject constructor(
     private val versions: VersionChooser,
     private val diagnostics: Diagnostics,
     private val activityWatchers: ActivityWatchers,
+    private val subtitleOffsets: SubtitleOffsets,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<PlayerRoute>()
@@ -216,6 +227,16 @@ class PlayerViewModel @Inject constructor(
     private var policy = SegmentPolicy()
 
     private val _state = MutableStateFlow(PlayerUiState())
+
+    /** The subtitle track whose timing [PlayerUiState.subtitleOffsetMs] holds. Null without a movable subtitle. */
+    private var offsetKey: SubtitleOffsetKey? = null
+
+    /** The timing was changed since it was loaded or saved. */
+    private var offsetDirty = false
+    private val offsetStepper = SubtitleOffsetStepper()
+
+    /** Outlives the screen: the last timing is saved while it closes. */
+    private val saveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
     /** What other people did with the playing title, for the info panel's tab "Activity"; empty when switched off. */
@@ -598,7 +619,10 @@ class PlayerViewModel @Inject constructor(
                 )
                 source = opened
                 val request = streamRequest(opened, start).copy(snapStart = snapStart)
+                val offset = offsetFor(opened)
                 val playback = GlacierPlayer.create(context, request)
+                // Every new player starts with the timing, before its first subtitle is shown.
+                playback.setSubtitleOffset(offset)
                 val player = playback.player
                 player.addListener(listener)
                 addDecoderListener(player)
@@ -615,6 +639,7 @@ class PlayerViewModel @Inject constructor(
                         subtitleIndex = opened.subtitleIndex,
                         imageHeaders = opened.headers,
                         file = opened.file,
+                        subtitleOffsetMs = offset,
                     )
                 }
                 startTicker()
@@ -797,9 +822,14 @@ class PlayerViewModel @Inject constructor(
         )
     }
 
-    fun openTracks(kind: TrackKind) = _state.update { it.copy(trackPanel = kind, chaptersOpen = false) }
+    fun openTracks(kind: TrackKind) = _state.update {
+        it.copy(trackPanel = kind, trackPanelFocusOffset = false, chaptersOpen = false)
+    }
 
-    fun closeTracks() = _state.update { it.copy(trackPanel = null) }
+    fun closeTracks() {
+        saveSubtitleOffset()
+        _state.update { it.copy(trackPanel = null, trackPanelFocusOffset = false) }
+    }
 
     fun openChapters() = _state.update { it.copy(chaptersOpen = true, trackPanel = null) }
 
@@ -841,6 +871,8 @@ class PlayerViewModel @Inject constructor(
 
     fun pickSubtitle(index: Int?) {
         val current = source ?: return
+        // The old track's timing goes under the old key, before the key switches.
+        saveSubtitleOffset()
         val from = current.subtitles.firstOrNull { it.track.index == _state.value.subtitleIndex }?.delivery
         val to = current.subtitles.firstOrNull { it.track.index == index }?.delivery
         _state.update { it.copy(trackPanel = null, subtitleIndex = index) }
@@ -851,8 +883,94 @@ class PlayerViewModel @Inject constructor(
         } else {
             source = current.copy(subtitleIndex = index)
             applyTracks()
+            switchSubtitleOffset(current, index)
             playback.reportProgress(current.copy(subtitleIndex = index), position())
         }
+    }
+
+    /** The key of the subtitle [index] of [from]. Null when it is off, burned in or the file has no source id. */
+    private fun offsetKeyOf(from: PlaybackSource, index: Int?): SubtitleOffsetKey? {
+        val sourceId = from.mediaSourceId ?: return null
+        val subtitle = from.subtitles.firstOrNull { it.track.index == index } ?: return null
+        if (subtitle.delivery == SubtitleDelivery.BurnIn) return null
+        return SubtitleOffsetKey(sourceId, subtitle.track.index)
+    }
+
+    /**
+     * The timing for a stream just opened. The same file and track keep the current value, as after a reopen
+     * for quality or a retry. Anything else gets its own remembered value or 0, never the last title's.
+     */
+    private suspend fun offsetFor(opened: PlaybackSource): Long {
+        val key = offsetKeyOf(opened, opened.subtitleIndex)
+        val offset = if (key == offsetKey) _state.value.subtitleOffsetMs else key?.let { subtitleOffsets.get(it) } ?: 0L
+        offsetKey = key
+        offsetDirty = false
+        return offset
+    }
+
+    /** Another subtitle track in the same player: its remembered timing applies, 0 when it is off. Nothing is deleted. */
+    private fun switchSubtitleOffset(from: PlaybackSource, index: Int?) {
+        val key = offsetKeyOf(from, index)
+        offsetKey = key
+        offsetDirty = false
+        viewModelScope.launch {
+            val offset = key?.let { subtitleOffsets.get(it) } ?: 0L
+            if (offsetKey == key) applySubtitleOffset(offset)
+        }
+    }
+
+    private fun applySubtitleOffset(offsetMs: Long) {
+        _state.value.playback?.setSubtitleOffset(offsetMs)
+        _state.update { it.copy(subtitleOffsetMs = offsetMs) }
+    }
+
+    /** Closes the track panel and shows the timing pill. */
+    fun openSubtitleOffset() {
+        if (offsetKey == null) return
+        offsetStepper.reset()
+        _state.update { it.copy(trackPanel = null, trackPanelFocusOffset = false, subtitleOffsetOpen = true) }
+    }
+
+    /** One Left (later) or Right (earlier) event of the pill: [direction] is -1 for earlier and 1 for later. */
+    fun stepSubtitleOffset(
+        direction: Int,
+        repeat: Boolean,
+        eventTimeMs: Long,
+    ) {
+        val current = _state.value.subtitleOffsetMs
+        val next = offsetStepper.step(direction, repeat, eventTimeMs, current)
+        if (next != current) {
+            offsetDirty = true
+            applySubtitleOffset(next)
+        }
+    }
+
+    /**
+     * Closes the pill and remembers the timing for this file and track. With [backToPanel] the subtitle panel
+     * opens again with focus on its timing row. A second call while the pill is closed does nothing, since
+     * Back can arrive as a key and as a back event.
+     */
+    fun closeSubtitleOffset(backToPanel: Boolean = false) {
+        if (!_state.value.subtitleOffsetOpen) return
+        saveSubtitleOffset()
+        _state.update {
+            it.copy(
+                subtitleOffsetOpen = false,
+                trackPanel = if (backToPanel) TrackKind.Subtitles else it.trackPanel,
+                trackPanelFocusOffset = backToPanel,
+            )
+        }
+    }
+
+    /**
+     * Saved when the pill or the track panel closes, the track changes or the player is released, not on every
+     * step. Not on the view model's scope, which may already be going away.
+     */
+    private fun saveSubtitleOffset() {
+        val key = offsetKey?.takeIf { offsetDirty } ?: return
+        offsetDirty = false
+        val offset = _state.value.subtitleOffsetMs
+        saveScope.launch { subtitleOffsets.set(key, offset) }
     }
 
     /**
@@ -1703,6 +1821,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun releasePlayer() {
+        saveSubtitleOffset()
         ticker?.cancel()
         stallWatch?.cancel()
         recovery?.cancel()
@@ -1729,6 +1848,7 @@ class PlayerViewModel @Inject constructor(
                 audioDecoder = null,
                 audioOutput = null,
                 switch = null,
+                subtitleOffsetOpen = false,
             )
         }
         started = false

@@ -50,6 +50,9 @@ object GlacierIcons {
     /** Moves something up or down, e.g. a home row. */
     val Move = icon("m21 16-4 4-4-4", "M17 20V4", "m3 8 4-4 4 4", "M7 4v16")
     val Plus = icon("M5 12h14", "M12 5v14")
+
+    /** Lucide timer: a stopwatch, for timing adjustments. */
+    val Timer = icon("M10 2h4", "M12 14l3-3", "M12 6a8 8 0 1 1 0 16 8 8 0 0 1 0-16z")
     val Globe = icon(
         "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z",
         "M3 12h18",
