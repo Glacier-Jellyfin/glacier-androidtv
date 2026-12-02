@@ -61,6 +61,7 @@ private const val CAP_HEIGHT = 0.72f
  * The line above a page title: a back chevron, then the levels from the top down, split by dots.
  * A level with an action takes focus (Left and Right move between them); the page's own level stays plain text.
  * [lowestFocus] is attached to the last level that takes focus, so the page can send Up from its buttons there.
+ * With [focusable] false no level takes focus yet (a page lets focus settle on its buttons first).
  * Too long, the last level gives up its end; with [startEllipsis] the first levels give way instead
  * (a folder path keeps its nearest folders), shown as a dot-split "…".
  */
@@ -69,11 +70,12 @@ fun Breadcrumb(
     levels: List<BreadcrumbLevel>,
     modifier: Modifier = Modifier,
     lowestFocus: FocusRequester? = null,
+    focusable: Boolean = true,
     startEllipsis: Boolean = false,
 ) {
     if (levels.isEmpty()) return
     if (!startEllipsis) {
-        BreadcrumbRow(levels, from = 0, lowestFocus = lowestFocus, modifier = modifier)
+        BreadcrumbRow(levels, from = 0, lowestFocus = lowestFocus, focusable = focusable, modifier = modifier)
         return
     }
     BoxWithConstraints(modifier) {
@@ -97,7 +99,7 @@ fun Breadcrumb(
                 available = available,
             )
         }
-        BreadcrumbRow(levels, from, lowestFocus)
+        BreadcrumbRow(levels, from, lowestFocus, focusable)
     }
 }
 
@@ -130,6 +132,7 @@ private fun BreadcrumbRow(
     levels: List<BreadcrumbLevel>,
     from: Int,
     lowestFocus: FocusRequester?,
+    focusable: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val lowest = levels.indexOfLast { it.onClick != null }
@@ -171,6 +174,7 @@ private fun BreadcrumbRow(
             Level(
                 level = levels[index],
                 focusRequester = lowestFocus.takeIf { index == lowest },
+                focusable = focusable,
                 // Left and Right stay in the breadcrumb: only Up and Down leave it.
                 stopLeft = if (rtl) index == lowest else index == first,
                 stopRight = if (rtl) index == first else index == lowest,
@@ -198,6 +202,7 @@ private fun Separator(shift: Int) {
 private fun Level(
     level: BreadcrumbLevel,
     focusRequester: FocusRequester?,
+    focusable: Boolean,
     stopLeft: Boolean,
     stopRight: Boolean,
     modifier: Modifier,
@@ -223,6 +228,7 @@ private fun Level(
         box = box
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties {
+                canFocus = focusable
                 if (stopLeft) left = FocusRequester.Cancel
                 if (stopRight) right = FocusRequester.Cancel
             }

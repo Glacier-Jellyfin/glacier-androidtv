@@ -15,6 +15,8 @@ only in English.
 - Los detalles del episodio muestran primero la fecha de emisión, luego la duración y la hora de finalización
 
 ### Correcciones
+- Al abrir un título, el foco vuelve a los botones de reproducción y no a la ruta sobre el título
+- Al volver a la página de un título, el foco vuelve al episodio, la persona o el título desde el que se salió
 - En una carpeta de fotos y vídeos desplazada hacia abajo, la ruta, el título y la barra de herramientas ya no se ven a través de la barra de navegación
 - Los episodios sin metadatos ya no repiten el nombre de la serie y el número del episodio en su título
 - En idiomas de derecha a izquierda, la línea de datos bajo los títulos ahora se lee de derecha a izquierda

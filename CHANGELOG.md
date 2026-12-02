@@ -29,6 +29,8 @@ collapsed block, and the app shows it when its language is German or Spanish.
 - Episode details show the air date first, then the runtime and the end time
 
 ### Fixed
+- Opening a title puts the focus on its play buttons again, not on the breadcrumb above the title
+- Going back to a title's page puts the focus back on the episode, person or title it was left from
 - In a scrolled photo and video folder, the breadcrumb, title and toolbar no longer show through the navigation bar
 - Episodes without metadata no longer repeat the series name and episode number in their title
 - In right-to-left languages, the facts line under titles now reads from right to left

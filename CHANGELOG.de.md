@@ -14,6 +14,8 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 - Die Folgendetails zeigen zuerst das Ausstrahlungsdatum, dann die Laufzeit und die Endzeit
 
 ### Behoben
+- Beim Öffnen eines Titels liegt der Fokus wieder auf den Abspielknöpfen statt auf dem Pfad über dem Titel
+- Zurück auf der Seite eines Titels liegt der Fokus wieder auf der Folge, Person oder dem Titel, von dem es weiterging
 - In einem weitergescrollten Foto- und Videoordner scheinen Pfad, Titel und Werkzeugleiste nicht mehr durch die Navigationsleiste
 - Folgen ohne Metadaten wiederholen in ihrem Titel nicht mehr den Seriennamen und die Folgennummer
 - In Sprachen mit Schreibrichtung von rechts nach links läuft die Faktenzeile unter Titeln jetzt von rechts nach links

@@ -194,6 +194,7 @@ fun MusicDetail(
                             crumb,
                             modifier = Modifier.aroundCrumb(LocalMiniPlayerFocus.current, playFocus),
                             lowestFocus = crumbFocus,
+                            focusable = LocalCrumbFocusable.current,
                         )
                         Title(item.title, size = 84, maxWidth = 1180)
                         // Age ratings are a film thing: the design leaves them off music.

@@ -346,7 +346,7 @@ fun PersonScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: PersonViewMo
                             LaunchedEffect(person.id, person.name) {
                                 if (initialFocusDone) return@LaunchedEffect
                                 withFrameNanos { }
-                                initialFocusDone = runCatching { favoriteFocus.requestFocus() }.isSuccess
+                                initialFocusDone = runCatching { favoriteFocus.requestFocus() }.getOrDefault(false)
                             }
                         }
                         if (person.credits.isNotEmpty() || state.seerrCredits.isNotEmpty()) {
