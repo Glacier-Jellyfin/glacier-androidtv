@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
 ### Novedades
 - Sincronización de subtítulos en el reproductor: mueve los subtítulos antes o después en pasos de 0,1 s. Glacier recuerda el ajuste para cada archivo y cada pista de subtítulos. Los subtítulos incrustados no se pueden mover
 - Un botón aleatorio en las páginas de series reproduce todos los episodios de todas las temporadas en orden aleatorio y sigue sin parar. Los especiales quedan fuera

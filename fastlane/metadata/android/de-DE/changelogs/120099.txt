@@ -1,0 +1,1 @@
+Ganze Serien im Zufallsmodus: Ein neuer Knopf auf Serienseiten spielt alle Folgen in zufälliger Reihenfolge. Untertitel lassen sich im Player früher oder später setzen, gemerkt pro Datei. Hintergrundbilder zeigen jetzt das ganze Bild, es gibt weniger Meldungen und der Fokus liegt wieder auf den Abspielknöpfen. Dazu Fehlerbehebungen für Rechts-nach-links-Sprachen und Fotoordner.

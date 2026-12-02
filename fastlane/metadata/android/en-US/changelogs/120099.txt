@@ -1,0 +1,1 @@
+Shuffle a whole show: a new button on series pages plays every episode in random order. Move subtitles earlier or later in the player, remembered per file. Backdrops now show the whole picture, fewer notices, and focus lands on the play buttons again. Plus fixes for right-to-left languages and photo folders.
