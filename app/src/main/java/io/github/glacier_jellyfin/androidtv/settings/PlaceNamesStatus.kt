@@ -8,13 +8,13 @@ import java.util.Locale
 
 /** What Settings says about the "Place names" setting; see [placeNamesStatus]. */
 internal sealed interface PlaceNamesStatus {
-    data object Off : PlaceNamesStatus
+    object Off : PlaceNamesStatus
 
     /** The built-in places work. */
-    data object Builtin : PlaceNamesStatus
+    object Builtin : PlaceNamesStatus
 
     /** The files are being made ready; nothing is downloaded. */
-    data object Preparing : PlaceNamesStatus
+    object Preparing : PlaceNamesStatus
 
     data class Downloading(val bytes: Long, val total: Long) : PlaceNamesStatus {
         /** Whole percent, 0..100. */

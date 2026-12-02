@@ -117,7 +117,7 @@ fun BackdropArtwork(
                 url = url,
                 contentScale = ContentScale.FillHeight,
                 alignment = Alignment.CenterEnd,
-                imageModifier = Modifier.fillMaxSize().fadeStart(aspect),
+                modifier = Modifier.fillMaxSize().fadeStart(aspect),
                 onSuccess = { state ->
                     val picture = state.painter.intrinsicSize
                     if (picture.isSpecified && picture.height > 0f) aspect = picture.width / picture.height

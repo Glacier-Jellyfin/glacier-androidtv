@@ -82,7 +82,11 @@ class HttpPackSource(private val baseUrl: () -> String) : PackSource {
 @Singleton
 class GeoDataDebug @Inject constructor(@ApplicationContext private val context: Context) {
 
-    private val debuggable get() = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+    private val debuggable: Boolean
+        get() {
+            val debugFlag = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE
+            return debugFlag != 0
+        }
 
     private val prefs get() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

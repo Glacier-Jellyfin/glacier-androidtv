@@ -44,10 +44,13 @@ internal class SubtitleOffsetStepper {
         } else if (eventTimeMs < swallowUntilMs) {
             return current
         }
-        val coarse = repeat && eventTimeMs - pressedAtMs >= COARSE_AFTER_MS
+        val heldMs = eventTimeMs - pressedAtMs
+        val coarse = repeat && heldMs >= COARSE_AFTER_MS
         val moved = if (coarse) snapped(current, direction) else current + direction * FINE_STEP_MS
         // Stop on 0 when the step reaches or crosses it.
-        val crossed = current != 0L && (moved == 0L || (moved < 0) != (current < 0))
+        val movedNegative = moved < 0
+        val currentNegative = current < 0
+        val crossed = current != 0L && (moved == 0L || movedNegative != currentNegative)
         if (crossed) {
             swallowUntilMs = eventTimeMs + ZERO_HOLD_MS
             return 0L

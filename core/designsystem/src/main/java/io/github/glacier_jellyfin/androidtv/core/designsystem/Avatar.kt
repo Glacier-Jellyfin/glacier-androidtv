@@ -72,7 +72,7 @@ fun AvatarStack(
         horizontalArrangement = Arrangement.spacedBy(-(size * OVERLAP)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        people.take(slots.avatars).forEach { Avatar(it, size) }
+        people.take(slots.avatars).forEach { Avatar(it, size = size) }
         if (slots.more > 0) {
             Box(
                 Modifier
@@ -95,8 +95,8 @@ fun AvatarStack(
 @Composable
 fun Avatar(
     person: AvatarPerson,
-    size: Dp = 30.dp,
     modifier: Modifier = Modifier,
+    size: Dp = 30.dp,
 ) {
     var loaded by remember(person.imageUrl) { mutableStateOf(false) }
     Box(

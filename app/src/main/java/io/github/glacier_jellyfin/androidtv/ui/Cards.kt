@@ -115,7 +115,7 @@ fun Artwork(
                 url = url,
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.Center,
-                imageModifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
@@ -127,7 +127,7 @@ internal fun RetryingImage(
     url: String,
     contentScale: ContentScale,
     alignment: Alignment,
-    imageModifier: Modifier,
+    modifier: Modifier = Modifier,
     onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null,
 ) {
     var attempt by remember(url) { mutableIntStateOf(0) }
@@ -147,7 +147,7 @@ internal fun RetryingImage(
             alignment = alignment,
             onSuccess = onSuccess,
             onError = { failed = true },
-            modifier = imageModifier,
+            modifier = modifier,
         )
     }
 }

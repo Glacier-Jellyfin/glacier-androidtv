@@ -21,10 +21,10 @@ interface ActivitySource {
 /** The answer of an [ActivitySource]. */
 sealed interface SourceResult {
     /** There is no feed: the plugin is missing or the feed is switched off or not allowed. */
-    data object Unavailable : SourceResult
+    object Unavailable : SourceResult
 
     /** The feed could not be read this time: the server was not reached or sent something unreadable. */
-    data object Failed : SourceResult
+    object Failed : SourceResult
 
     data class Entries(val entries: List<RawActivity>) : SourceResult
 }

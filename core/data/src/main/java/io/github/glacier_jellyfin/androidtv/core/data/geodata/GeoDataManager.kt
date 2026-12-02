@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -44,7 +45,7 @@ enum class GeoFailure {
 /** What the "Place names" setting is doing. */
 sealed interface GeoDataState {
     /** The setting is off; nothing is stored. */
-    data object Off : GeoDataState
+    object Off : GeoDataState
 
     /**
      * The pack of [level] is being fetched: [bytes] of [total] so far ([total] is the size the table promises). For a
@@ -387,11 +388,7 @@ class GeoDataManager internal constructor(
                 var reported = 0L
                 while (true) {
                     context.ensureActive()
-                    val read = try {
-                        input.read(buffer)
-                    } catch (e: IOException) {
-                        throw GeoException(GeoFailure.Network, "Download of ${pack.file} interrupted", e)
-                    }
+                    val read = readChunk(input, buffer, pack.file)
                     if (read < 0) break
                     try {
                         output.write(buffer, 0, read)
@@ -408,6 +405,17 @@ class GeoDataManager internal constructor(
             }
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** The number of bytes read into [buffer], or -1 at the end of [input]. */
+    private fun readChunk(
+        input: InputStream,
+        buffer: ByteArray,
+        file: String,
+    ): Int = try {
+        input.read(buffer)
+    } catch (e: IOException) {
+        throw GeoException(GeoFailure.Network, "Download of $file interrupted", e)
     }
 
     @Suppress("NestedBlockDepth")

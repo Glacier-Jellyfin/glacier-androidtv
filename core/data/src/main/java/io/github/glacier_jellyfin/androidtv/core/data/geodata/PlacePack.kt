@@ -109,35 +109,47 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
         // Columns that can hold something within MAX_KM, with one to spare.
         val colSpan = if (reach > POLE_LAT) COLS else ceil(MAX_KM / (KM_PER_DEGREE * cosReach)).toInt() + 1
 
-        var best = Double.MAX_VALUE
-        var bestIndex = -1
-        fun scan(r: Int, c: Int) {
-            val first = cellIndex(r * COLS + c)
-            val end = cellIndex(r * COLS + c + 1)
-            for (i in first until end) {
-                val d = haversineKm(qLat, qLon, entryLat(i), entryLon(i))
-                if (d < best || (d == best && i < bestIndex)) {
-                    best = d
-                    bestIndex = i
-                }
-            }
-        }
+        val found = Nearest()
         val rows = max(0, row - 1)..min(ROWS - 1, row + 1)
         if (colSpan >= COLS / 2) {
-            for (r in rows) for (c in 0 until COLS) scan(r, c)
+            for (r in rows) for (c in 0 until COLS) scan(found, qLat, qLon, r, c)
         } else {
             for (k in 0..colSpan) {
                 for (r in rows) {
-                    scan(r, Math.floorMod(col + k, COLS))
-                    if (k > 0) scan(r, Math.floorMod(col - k, COLS))
+                    scan(found, qLat, qLon, r, Math.floorMod(col + k, COLS))
+                    if (k > 0) scan(found, qLat, qLon, r, Math.floorMod(col - k, COLS))
                 }
                 // Cells k + 1 columns away are at least k degrees of longitude away.
                 val nearestNext = k * KM_PER_DEGREE * cosReach * SAFETY
-                if (nearestNext > min(best, MAX_KM)) break
+                if (nearestNext > min(found.distance, MAX_KM)) break
             }
         }
-        if (bestIndex < 0 || best > MAX_KM) return null
-        return place(bestIndex, language)
+        if (found.index < 0 || found.distance > MAX_KM) return null
+        return place(found.index, language)
+    }
+
+    /** The best entry found so far in one [nearest] call; [index] is -1 while there is none. */
+    private class Nearest {
+        var distance = Double.MAX_VALUE
+        var index = -1
+    }
+
+    private fun scan(
+        found: Nearest,
+        qLat: Double,
+        qLon: Double,
+        r: Int,
+        c: Int,
+    ) {
+        val first = cellIndex(r * COLS + c)
+        val end = cellIndex(r * COLS + c + 1)
+        for (i in first until end) {
+            val d = haversineKm(qLat, qLon, entryLat(i), entryLon(i))
+            if (d < found.distance || (d == found.distance && i < found.index)) {
+                found.distance = d
+                found.index = i
+            }
+        }
     }
 
     private fun place(index: Int, language: String): Place {

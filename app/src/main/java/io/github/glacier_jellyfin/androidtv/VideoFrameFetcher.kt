@@ -150,7 +150,9 @@ internal class VideoFrameFetcher(
          */
         fun upright(bitmap: Bitmap): Bitmap {
             if (!quarterTurn || !known || shownWidth == shownHeight) return bitmap
-            if ((shownHeight > shownWidth) == (bitmap.height > bitmap.width)) return bitmap
+            val shownPortrait = shownHeight > shownWidth
+            val framePortrait = bitmap.height > bitmap.width
+            if (shownPortrait == framePortrait) return bitmap
             val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
             return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         }

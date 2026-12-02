@@ -18,9 +18,9 @@ data class PersonActivity(
 
 /** The status line of a person's card. */
 sealed interface PersonStatus {
-    data object Favorite : PersonStatus
+    object Favorite : PersonStatus
 
-    data object Watched : PersonStatus
+    object Watched : PersonStatus
 
     data class Percent(val percent: Int) : PersonStatus
 }
