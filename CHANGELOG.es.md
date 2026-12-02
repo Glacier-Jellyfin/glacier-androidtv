@@ -19,6 +19,7 @@ only in English.
 
 ### Correcciones
 - Al abrir un título, el foco vuelve a los botones de reproducción y no a la ruta sobre el título
+- La tarjeta «A continuación» ya no tapa una escena después de los créditos. Los créditos que un servidor marca hasta el final del archivo ahora terminan en el siguiente capítulo
 - Al volver a la página de un título, el foco vuelve al episodio, la persona o el título desde el que se salió
 - En una carpeta de fotos y vídeos desplazada hacia abajo, la ruta, el título y la barra de herramientas ya no se ven a través de la barra de navegación
 - Los episodios sin metadatos ya no repiten el nombre de la serie y el número del episodio en su título

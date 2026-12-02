@@ -48,6 +48,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.playback.SourceFile
 import io.github.glacier_jellyfin.androidtv.core.data.playback.StreamBudget
 import io.github.glacier_jellyfin.androidtv.core.data.playback.SubtitleDelivery
 import io.github.glacier_jellyfin.androidtv.core.data.playback.TranscodeStatus
+import io.github.glacier_jellyfin.androidtv.core.data.playback.endOutrosAtChapters
 import io.github.glacier_jellyfin.androidtv.core.data.settings.LastTracks
 import io.github.glacier_jellyfin.androidtv.core.data.settings.MaxBitrate
 import io.github.glacier_jellyfin.androidtv.core.data.settings.ServerPreferencesRepository
@@ -705,7 +706,11 @@ class PlayerViewModel @Inject constructor(
     private fun loadExtras(item: ItemDetails) {
         val id = item.item.id
         viewModelScope.launch {
-            val segments = playback.segments(id)
+            val segments = endOutrosAtChapters(
+                playback.segments(id),
+                item.chapters.map { it.startMs },
+                item.item.runtimeMs ?: 0,
+            )
             if (id == itemId) _state.update { it.copy(segments = segments) }
         }
         val showId = item.seriesId

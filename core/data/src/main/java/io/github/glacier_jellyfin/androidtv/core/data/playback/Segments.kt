@@ -33,6 +33,36 @@ fun mergeOverlapping(segments: List<MediaSegment>): List<MediaSegment> =
         }
     }.sortedBy { it.startMs }
 
+/** Credits shorter than this are not trusted to end at a chapter. */
+private const val MIN_CREDITS_MS = 30_000L
+
+/** An outro that ends this close to the end of the file counts as running to the end. */
+private const val END_OF_FILE_TOLERANCE_MS = 2_000L
+
+/**
+ * Ends credits where the credits really end.
+ * Some servers mark an outro up to the end of the file, so it also covers a scene after the credits.
+ * For such an outro, the last chapter start that leaves at least [MIN_CREDITS_MS] of credits
+ * and at least [UpNextMode.TRAILING_SCENE_MS] before the outro's end becomes its new end.
+ * Other segments, and outros without such a chapter, stay as they are.
+ */
+fun endOutrosAtChapters(
+    segments: List<MediaSegment>,
+    chapterStartsMs: List<Long>,
+    durationMs: Long,
+): List<MediaSegment> {
+    if (durationMs <= 0 || chapterStartsMs.isEmpty()) return segments
+    return segments.map { segment ->
+        if (segment.kind != SegmentKind.Outro || segment.endMs < durationMs - END_OF_FILE_TOLERANCE_MS) {
+            return@map segment
+        }
+        val chapterEnd = chapterStartsMs
+            .filter { it >= segment.startMs + MIN_CREDITS_MS && it <= segment.endMs - UpNextMode.TRAILING_SCENE_MS }
+            .maxOrNull()
+        if (chapterEnd == null) segment else segment.copy(endMs = chapterEnd)
+    }
+}
+
 /** What the player does when playback enters a segment. */
 @Serializable
 enum class SegmentAction { None, Ask, Skip }
@@ -43,7 +73,7 @@ sealed interface UpNextMode {
 
     /**
      * When the last credits start (episodes with a scene between two credits have two outro segments);
-     * when something follows the last credits, once they end;
+     * when a scene follows the last credits, only in the last [TRAILING_SCENE_CARD_MS] of the file;
      * without an outro segment [FALLBACK_MS] before the end.
      */
     data object WithCredits : UpNextMode
@@ -54,6 +84,9 @@ sealed interface UpNextMode {
 
         /** More than this left after the last credits counts as a scene after them. */
         const val TRAILING_SCENE_MS = 15_000L
+
+        /** With a scene after the credits, the card only shows in its last seconds. */
+        const val TRAILING_SCENE_CARD_MS = 10_000L
     }
 }
 
@@ -93,8 +126,9 @@ data class SegmentPolicy(
                 when {
                     outro == null -> durationMs - UpNextMode.FALLBACK_MS
 
-                    // A scene after the credits: the card waits until the credits are over.
-                    durationMs - outro.endMs > UpNextMode.TRAILING_SCENE_MS -> outro.endMs
+                    // A scene after the credits: the card waits for the last seconds of the file.
+                    durationMs - outro.endMs > UpNextMode.TRAILING_SCENE_MS ->
+                        maxOf(outro.endMs, durationMs - UpNextMode.TRAILING_SCENE_CARD_MS)
 
                     else -> outro.startMs
                 }
