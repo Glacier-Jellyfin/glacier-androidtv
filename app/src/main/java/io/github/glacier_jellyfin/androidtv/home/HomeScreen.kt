@@ -86,6 +86,7 @@ import io.github.glacier_jellyfin.androidtv.ui.MediaRow
 import io.github.glacier_jellyfin.androidtv.ui.PosterCard
 import io.github.glacier_jellyfin.androidtv.ui.RecordingCard
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
 import io.github.glacier_jellyfin.androidtv.ui.yearText
 import io.github.glacier_jellyfin.androidtv.update.UpdateDialog
 import io.github.glacier_jellyfin.androidtv.update.UpdateViewModel
@@ -150,9 +151,19 @@ fun HomeScreen(
     // user left from (the lists keep their scroll), not to the nav on top.
     var lastFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val requesters = remember { mutableMapOf<String, FocusRequester>() }
+    // The card that holds the focus right now, and whether the way back to the page has landed. Until it has,
+    // a card the focus system picks on its own (the first one composed) is not where the user left from, and
+    // must not overwrite the place to return to.
+    var focusedNow by remember { mutableStateOf<String?>(null) }
+    var landed by remember { mutableStateOf(false) }
     fun Modifier.remembered(key: String, restoreTo: String = key): Modifier = this
         .focusRequester(requesters.getOrPut(key) { FocusRequester() })
-        .onFocusChanged { if (it.isFocused) lastFocus = restoreTo }
+        .onFocusChanged {
+            if (it.isFocused) {
+                focusedNow = restoreTo
+                if (landed) lastFocus = restoreTo
+            }
+        }
     // "Continue watching" changed (back from the player, marked watched): the row starts at its
     // left end again, where the title just watched now sits, and a focus in it goes along.
     val continueRow = rememberLazyListState()
@@ -177,18 +188,29 @@ fun HomeScreen(
     val hasContent = state.content != null
     LaunchedEffect(hasContent) {
         if (!hasContent) return@LaunchedEffect
-        if (navArrival) {
-            // The loader's key block is gone with the content; the focus goes to the bar's entry for this page.
-            withFrameNanos { }
-            runCatching { navFocus.requestFocus() }
-            return@LaunchedEffect
+        try {
+            if (navArrival) {
+                // The loader's key block is gone with the content; the focus goes to the bar's entry for this page.
+                withFrameNanos { }
+                runCatching { navFocus.requestFocus() }
+                return@LaunchedEffect
+            }
+            if (!initialFocusDone) return@LaunchedEffect
+            // Back from another page: the cards exist a few frames late, so ask until the card holds the focus.
+            val target = lastFocus
+            val restored = if (target == null) {
+                withFrameNanos { }
+                false
+            } else {
+                requestFocusUntilHeld(
+                    holds = { focusedNow == target },
+                    request = { requesters[target]?.let { runCatching { it.requestFocus() } } },
+                )
+            }
+            if (!restored) runCatching { listFocus.requestFocus() }
+        } finally {
+            landed = true
         }
-        if (!initialFocusDone) return@LaunchedEffect
-        withFrameNanos { }
-        val restored = lastFocus?.let { requesters[it] }?.let {
-            runCatching { it.requestFocus() }.getOrDefault(false)
-        } == true
-        if (!restored) runCatching { listFocus.requestFocus() }
     }
     // A dismissed PIN dialog gives focus back to the card that asked for it.
     var pinWasOpen by remember { mutableStateOf(false) }
