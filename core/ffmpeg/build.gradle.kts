@@ -6,7 +6,9 @@ plugins {
 android {
     // Kept from Media3: DefaultRenderersFactory finds FfmpegAudioRenderer by this class name.
     namespace = "androidx.media3.decoder.ffmpeg"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
