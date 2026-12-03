@@ -75,6 +75,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayback
 import io.github.glacier_jellyfin.androidtv.detail.TrackKind
 import io.github.glacier_jellyfin.androidtv.detail.TrackPanel
@@ -187,7 +188,7 @@ fun ChapterSheet(
     }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { focus.requestFocus() }
+        ignoreErrors { focus.requestFocus() }
     }
 }
 

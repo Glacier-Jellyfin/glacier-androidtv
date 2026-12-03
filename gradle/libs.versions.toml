@@ -2,11 +2,11 @@
 agp = "9.5.3"
 # AGP 9 compiles Kotlin itself (built-in Kotlin). Declaring the Kotlin Gradle
 # plugin in the root build lifts the compiler above AGP's bundled default.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.14"
-hilt = "2.60.1"
+hilt = "2.61"
 hilt-viewmodel-compose = "1.4.0"
-compose-bom = "2026.11.01"
+compose-bom = "2026.12.00"
 tv-material = "1.1.0"
 activity-compose = "1.13.0"
 core-ktx = "1.19.1"
@@ -32,14 +32,14 @@ junit = "4.13.2"
 junit-jupiter = "6.1.3"
 jazzer = "0.30.0"
 # detekt 1.23 stops at Kotlin 2.0; the 2.0 line is built against Kotlin 2.4.
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 kover = "0.9.11"
 androidx-test-runner = "1.7.0"
 androidx-test-junit = "1.3.0"
 
 [libraries]
 # Nullness annotations the vendored Media3 FFmpeg sources use (compile time only).
-checker-qual = { module = "org.checkerframework:checker-qual", version = "4.4.0" }
+checker-qual = { module = "org.checkerframework:checker-qual", version = "4.5.0" }
 androidx-annotation = { module = "androidx.annotation:annotation", version = "1.11.0" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }

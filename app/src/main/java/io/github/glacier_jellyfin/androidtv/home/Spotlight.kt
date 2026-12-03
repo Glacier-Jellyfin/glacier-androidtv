@@ -68,7 +68,8 @@ import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 import io.github.glacier_jellyfin.androidtv.ui.episodeText
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import io.github.glacier_jellyfin.androidtv.ui.yearText
-const val SpotlightHeight = 680
+
+const val SPOTLIGHT_HEIGHT = 680
 
 /**
  * The home screen's hero ("Spotlight"): backdrop, title, facts, actions and position dots.
@@ -102,7 +103,7 @@ fun Spotlight(
     Box(
         modifier
             .fillMaxWidth()
-            .height(SpotlightHeight.dp)
+            .height(SPOTLIGHT_HEIGHT.dp)
             .clipToBounds()
             .focusProperties { onEnter = { playFocus.requestFocus() } }
             .focusGroup(),

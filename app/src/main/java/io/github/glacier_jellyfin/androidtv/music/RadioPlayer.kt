@@ -57,6 +57,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.onMenuKey
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.livetv.ChannelLogo
 import io.github.glacier_jellyfin.androidtv.livetv.ChannelSheet
 import io.github.glacier_jellyfin.androidtv.livetv.ProgramProgress
@@ -263,7 +264,7 @@ private fun StationsPanel(
         menuFrom = null
         withFrameNanos { }
         val row = stationFocus[from]
-        if (row == null || runCatching { row.requestFocus() }.isFailure) runCatching { currentFocus.requestFocus() }
+        if (row == null || runCatching { row.requestFocus() }.isFailure) ignoreErrors { currentFocus.requestFocus() }
     }
     LaunchedEffect(index, focusedInside) {
         if (!focusedInside && index >= 0) listState.animateScrollToItem((index - 1).coerceAtLeast(0))

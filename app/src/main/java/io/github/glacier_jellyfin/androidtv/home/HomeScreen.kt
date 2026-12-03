@@ -66,6 +66,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowFocus
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.updater.UpdateCandidate
 import io.github.glacier_jellyfin.androidtv.core.updater.WhatsNewPrompt
 import io.github.glacier_jellyfin.androidtv.library.libraryTitle
@@ -182,7 +183,7 @@ fun HomeScreen(
         continueRow.scrollToItem(0)
         if (inContinue && first != null) {
             withFrameNanos { }
-            requesters[first]?.let { runCatching { it.requestFocus() } }
+            requesters[first]?.let { ignoreErrors { it.requestFocus() } }
         }
     }
     val hasContent = state.content != null
@@ -192,7 +193,7 @@ fun HomeScreen(
             if (navArrival) {
                 // The loader's key block is gone with the content; the focus goes to the bar's entry for this page.
                 withFrameNanos { }
-                runCatching { navFocus.requestFocus() }
+                ignoreErrors { navFocus.requestFocus() }
                 return@LaunchedEffect
             }
             if (!initialFocusDone) return@LaunchedEffect
@@ -204,10 +205,10 @@ fun HomeScreen(
             } else {
                 requestFocusUntilHeld(
                     holds = { focusedNow == target },
-                    request = { requesters[target]?.let { runCatching { it.requestFocus() } } },
+                    request = { requesters[target]?.let { ignoreErrors { it.requestFocus() } } },
                 )
             }
-            if (!restored) runCatching { listFocus.requestFocus() }
+            if (!restored) ignoreErrors { listFocus.requestFocus() }
         } finally {
             landed = true
         }
@@ -217,7 +218,7 @@ fun HomeScreen(
     LaunchedEffect(pinPrompt == null) {
         if (pinPrompt == null && pinWasOpen) {
             withFrameNanos { }
-            lastFocus?.let { requesters[it] }?.let { runCatching { it.requestFocus() } }
+            lastFocus?.let { requesters[it] }?.let { ignoreErrors { it.requestFocus() } }
         }
         pinWasOpen = pinPrompt != null
     }
@@ -256,7 +257,7 @@ fun HomeScreen(
             val restored = lastFocus?.let { requesters[it] }?.let {
                 runCatching { it.requestFocus() }.getOrDefault(false)
             } == true
-            if (!restored) runCatching { listFocus.requestFocus() }
+            if (!restored) ignoreErrors { listFocus.requestFocus() }
         }
         updateWasOpen = dialogOpen
     }
@@ -271,7 +272,7 @@ fun HomeScreen(
     BackHandler(enabled = !exitAsked && inList) {
         toTop = true
         continueFocus.reset()
-        runCatching { navFocus.requestFocus() }
+        ignoreErrors { navFocus.requestFocus() }
         scope.launch {
             listState.scrollToItem(0)
             // The first row would stay shifted sideways otherwise.
@@ -286,7 +287,7 @@ fun HomeScreen(
                 !toTop && lastFocus?.let { requesters[it] }?.let {
                     runCatching { it.requestFocus() }.getOrDefault(false)
                 } == true
-            if (!restored) runCatching { navFocus.requestFocus() }
+            if (!restored) ignoreErrors { navFocus.requestFocus() }
         }
         exitWasOpen = exitAsked
     }
@@ -310,7 +311,7 @@ fun HomeScreen(
 
             content != null -> {
                 CompositionLocalProvider(
-                    LocalBringIntoViewSpec provides rememberRowPivotSpec(listState, SpotlightHeight),
+                    LocalBringIntoViewSpec provides rememberRowPivotSpec(listState, SPOTLIGHT_HEIGHT),
                 ) {
                     LazyColumn(
                         state = listState,
@@ -585,7 +586,10 @@ fun HomeScreen(
                         // Room below the last row, whichever it is.
                         item(key = "end") {
                             Spacer(
-                                Modifier.height((LastRowBottom - LocalCardSizes.current.rowBottom).coerceAtLeast(0).dp),
+                                Modifier.height(
+                                    (LAST_ROW_BOTTOM - LocalCardSizes.current.rowBottom)
+                                        .coerceAtLeast(0).dp,
+                                ),
                             )
                         }
                     }
@@ -638,7 +642,7 @@ fun HomeScreen(
 private const val SWITCH_GRACE_MS = 700L
 
 /** Space below the last row, as the bottom padding of a [MediaRow]. */
-private const val LastRowBottom = 90
+private const val LAST_ROW_BOTTOM = 90
 
 private val ConfirmKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
@@ -703,7 +707,7 @@ private fun libraryCount(library: Library): String? {
 @Composable
 private fun ErrorState(onRetry: () -> Unit) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -742,7 +746,7 @@ private fun ExitDialog(onCancel: () -> Unit, onQuit: () -> Unit) {
         }
         LaunchedEffect(Unit) {
             withFrameNanos { }
-            runCatching { quitFocus.requestFocus() }
+            ignoreErrors { quitFocus.requestFocus() }
         }
     }
 }

@@ -89,7 +89,15 @@ class ReleaseNotesTest {
     @Test
     fun `lines before any heading get the fallback heading, empty sections are dropped`() {
         val notes = ReleaseNotes.parse(
-            "Intro text\n- First\n\n## Known issues\n\n## Fixed\n- Crash (#9)\n",
+            listOf(
+                "Intro text",
+                "- First",
+                "",
+                "## Known issues",
+                "",
+                "## Fixed",
+                "- Crash (#9)",
+            ).joinToString(separator = "\n", postfix = "\n"),
             fallbackHeading = "Changes",
         )
         assertEquals(listOf("Changes", "Fixed"), notes.map { it.heading })
@@ -105,7 +113,14 @@ class ReleaseNotesTest {
     @Test
     fun `indented lines continue a wrapped item, also with its reference`() {
         val notes = ReleaseNotes.parse(
-            "### Fixed\n- The first update no longer stops\n  on the installing screen (#7)\n- Short\n\n  Not part of it\n",
+            listOf(
+                "### Fixed",
+                "- The first update no longer stops",
+                "  on the installing screen (#7)",
+                "- Short",
+                "",
+                "  Not part of it",
+            ).joinToString(separator = "\n", postfix = "\n"),
             "Changes",
         )
         assertEquals(

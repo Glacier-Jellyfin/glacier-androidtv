@@ -95,6 +95,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalReduceMotion
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.player.subtitleTypeface
 import io.github.glacier_jellyfin.androidtv.player.usesNative
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
@@ -391,7 +392,7 @@ internal fun ChoicesDialog(
     val reduceMotion = LocalReduceMotion.current
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { first.requestFocus() }
+        ignoreErrors { first.requestFocus() }
     }
     // The lifted card stays in sight while it moves.
     LaunchedEffect(cards.map { it.third }) {
@@ -784,7 +785,7 @@ internal fun LanguagePicker(
     }
     LaunchedEffect(entries.size) {
         listState.scrollToItem((selectedIndex - 5).coerceAtLeast(0))
-        runCatching { focus.requestFocus() }
+        ignoreErrors { focus.requestFocus() }
     }
 }
 

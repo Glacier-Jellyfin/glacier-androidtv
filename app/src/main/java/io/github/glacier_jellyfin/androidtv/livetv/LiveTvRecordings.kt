@@ -61,6 +61,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.OptionsPanel
 import io.github.glacier_jellyfin.androidtv.core.designsystem.OptionsPanelScope
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.ConfirmDeleteDialog
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
@@ -143,7 +144,7 @@ fun RecordingsView(
                 if (!hadEntries) return@LaunchedEffect
                 hadEntries = false
                 withFrameNanos { }
-                runCatching { up.requestFocus() }
+                ignoreErrors { up.requestFocus() }
             }
             Column(
                 modifier.width(LIST_WIDTH.dp).padding(top = 40.dp),
@@ -194,7 +195,7 @@ fun RecordingsView(
         keyAtSheet = null
         val target = wanted.takeIf { it in keys } ?: keys[indexAtSheet.coerceAtMost(keys.lastIndex)]
         withFrameNanos { }
-        runCatching { requesters[target]?.requestFocus() }
+        ignoreErrors { requesters[target]?.requestFocus() }
     }
 
     // Back from playing a recording: the remembered entry takes the focus again. Opening
@@ -205,7 +206,7 @@ fun RecordingsView(
         val row = sections.flatMap { (title, list) -> listOf("h$title") + list.map { it.key } }.indexOf(restored)
         listState.scrollToItem((row - 1).coerceAtLeast(0))
         withFrameNanos { }
-        runCatching { requesters[restored]?.requestFocus() }
+        ignoreErrors { requesters[restored]?.requestFocus() }
     }
 
     Row(modifier.fillMaxSize()) {
@@ -776,7 +777,7 @@ fun LiveTvSheetHost(
 private fun FocusOnStart(requester: FocusRequester) {
     LaunchedEffect(requester) {
         withFrameNanos { }
-        runCatching { requester.requestFocus() }
+        ignoreErrors { requester.requestFocus() }
     }
 }
 

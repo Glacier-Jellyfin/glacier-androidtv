@@ -72,6 +72,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.runSuspendCatching
 import io.github.glacier_jellyfin.androidtv.core.log.Log
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.navigation.PersonRoute
 import io.github.glacier_jellyfin.androidtv.navigation.SearchRoute
 import io.github.glacier_jellyfin.androidtv.navigation.SeerrRoute
@@ -86,7 +87,7 @@ import io.github.glacier_jellyfin.androidtv.ui.FactsLine
 import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.PosterCard
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.yearText
@@ -230,7 +231,7 @@ fun PersonScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: PersonViewMo
     LaunchedEffect(Unit) {
         if (!initialFocusDone || lastOpened == null) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { titleFocus.requestFocus() }
+        ignoreErrors { titleFocus.requestFocus() }
     }
 
     // A loader covers the page: the remote must not reach the navigation or anything else behind it.
@@ -263,7 +264,7 @@ fun PersonScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: PersonViewMo
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                         item(key = "header") {
                             Row(
-                                Modifier.padding(start = PageEdge.dp, end = PageEdge.dp, top = 132.dp),
+                                Modifier.padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 132.dp),
                                 horizontalArrangement = Arrangement.spacedBy(64.dp),
                             ) {
                                 Portrait(person)

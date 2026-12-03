@@ -30,7 +30,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberingFocus
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rowFocus
 
 /** Left and right page margin of rows. */
-const val PageEdge = 80
+const val PAGE_EDGE = 80
 
 /** Attaches [requester] when there is one. */
 private fun Modifier.focusRequesterIfAny(requester: FocusRequester?): Modifier =
@@ -65,7 +65,7 @@ fun MediaRow(
     ) {
         if (title != null) {
             Row(
-                Modifier.padding(start = PageEdge.dp, end = PageEdge.dp),
+                Modifier.padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp),
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -88,7 +88,7 @@ fun MediaRow(
         }
         CompositionLocalProvider(LocalBringIntoViewSpec provides rememberCardPivotSpec()) {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = PageEdge.dp, vertical = 26.dp),
+                contentPadding = PaddingValues(horizontal = PAGE_EDGE.dp, vertical = 26.dp),
                 horizontalArrangement = Arrangement.spacedBy(gap.dp),
                 state = state,
                 modifier = Modifier.offset(y = (-8).dp).focusRequesterIfAny(groupFocus).rowFocus(focus, entry),

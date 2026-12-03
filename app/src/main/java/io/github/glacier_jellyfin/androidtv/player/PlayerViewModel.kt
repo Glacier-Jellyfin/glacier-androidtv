@@ -175,7 +175,6 @@ data class PlayerUiState(
     val switch: StreamSwitch? = null,
     /** The next test of the link while a stream that was lowered waits to go back, for the info sheet; null otherwise. */
     val linkCheck: LinkCheck? = null,
-    /** The last completed changes of stream of this title (hand overs and moves between tiers), newest last. */
 ) {
     val chapters: List<Chapter> get() = details?.chapters.orEmpty()
     val isEpisode: Boolean get() = details?.item?.kind == ItemKind.Episode
@@ -1946,7 +1945,6 @@ class PlayerViewModel @Inject constructor(
         const val PROBE_COUNT = 6
         const val PROBE_OLD_BEHIND = 6
         const val OPEN_RETRY_DELAY_MS = 3_000L
-        /** A ladder's buffer is judged from this long after the start. */
 
         /** A new stream must show a picture within this time. */
         const val STARTUP_MS = 20_000L

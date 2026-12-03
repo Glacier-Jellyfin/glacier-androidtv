@@ -100,6 +100,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.ToggleChip
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_GAP
 import io.github.glacier_jellyfin.androidtv.music.SongRow
@@ -176,7 +177,7 @@ fun LibraryScreen(
         } else if (sortMenuWasOpen) {
             sortMenuWasOpen = false
             withFrameNanos { }
-            runCatching { sortButtonFocus.requestFocus() }
+            ignoreErrors { sortButtonFocus.requestFocus() }
         }
     }
     var viewAnchor by remember { mutableStateOf<Rect?>(null) }
@@ -188,7 +189,7 @@ fun LibraryScreen(
         } else if (viewMenuWasOpen) {
             viewMenuWasOpen = false
             withFrameNanos { }
-            runCatching { viewButtonFocus.requestFocus() }
+            ignoreErrors { viewButtonFocus.requestFocus() }
         }
     }
     // A song's options sheet takes the focus with it when it closes; it goes back to the song.
@@ -203,7 +204,7 @@ fun LibraryScreen(
         } else if (sheetWasOpen) {
             sheetWasOpen = false
             withFrameNanos { }
-            runCatching { (if (sheetFromToolbar) optionsButtonFocus else restoreFocus).requestFocus() }
+            ignoreErrors { (if (sheetFromToolbar) optionsButtonFocus else restoreFocus).requestFocus() }
             sheetFromToolbar = false
         }
     }
@@ -243,7 +244,7 @@ fun LibraryScreen(
             // The toolbar is a grid item and not composed while the grid is scrolled down.
             gridState.scrollToItem(0)
             withFrameNanos { }
-            runCatching { activeChip.requestFocus() }.onFailure { runCatching { sortButtonFocus.requestFocus() } }
+            runCatching { activeChip.requestFocus() }.onFailure { ignoreErrors { sortButtonFocus.requestFocus() } }
         }
     }
     // In a music video folder, Back on the toolbar goes up a folder before it goes to the bar.
@@ -349,14 +350,14 @@ fun LibraryScreen(
         }
         val index = state.items.indexOfFirst { it.id.toString() == lastFocusId }
         if (index < 0) {
-            runCatching { firstCardFocus.requestFocus() }
+            ignoreErrors { firstCardFocus.requestFocus() }
             return@LaunchedEffect
         }
         if (gridState.layoutInfo.visibleItemsInfo.none { it.index == currentPositions[index] }) {
             gridState.scrollToItem(currentPositions[index])
             withFrameNanos { }
         }
-        runCatching { restoreFocus.requestFocus() }
+        ignoreErrors { restoreFocus.requestFocus() }
     }
     LaunchedEffect(state.jumpTo) {
         val index = state.jumpTo ?: return@LaunchedEffect
@@ -422,7 +423,7 @@ fun LibraryScreen(
                             onEnter =
                                 {
                                     if (requestedFocusDirection != FocusDirection.Enter) {
-                                        runCatching { restoreFocus.requestFocus() }
+                                        ignoreErrors { restoreFocus.requestFocus() }
                                     }
                                 }
                         }
@@ -1035,7 +1036,7 @@ internal fun AlphabetRail(
         // Coming in from any side lands on the current letter, not the nearest one. Before the
         // caller's modifier, so its focus properties still reach the letters.
         Modifier
-            .focusProperties { onEnter = { runCatching { focus.requestFocus() } } }
+            .focusProperties { onEnter = { ignoreErrors { focus.requestFocus() } } }
             .focusGroup()
             .onPreviewKeyEvent { event ->
                 event.type == KeyEventType.KeyDown && event.key == direction.startKey && onLeft?.invoke() == true

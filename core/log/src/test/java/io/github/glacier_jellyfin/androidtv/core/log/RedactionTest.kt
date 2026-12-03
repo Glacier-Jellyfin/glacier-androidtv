@@ -26,7 +26,7 @@ class RedactionTest {
 
     @Test
     fun `hides passwords and Quick Connect secrets`() {
-        assertEquals("{\"Pw\":\"<hidden>\"}", Redaction.apply("{\"Pw\":\"hunter2\"}"))
+        assertEquals("""{"Pw":"<hidden>"}""", Redaction.apply("""{"Pw":"hunter2"}"""))
         assertEquals("secret=<hidden>", Redaction.apply("secret=0a1b2c"))
     }
 

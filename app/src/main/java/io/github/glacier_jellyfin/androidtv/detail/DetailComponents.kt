@@ -76,6 +76,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.MarqueeText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.player.SectionLabel
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
@@ -326,7 +327,7 @@ fun TrackPanel(
                                 scope.launch {
                                     list.scrollToItem(selected)
                                     withFrameNanos { }
-                                    runCatching { focus.requestFocus() }
+                                    ignoreErrors { focus.requestFocus() }
                                 }
                             }
                             true
@@ -339,7 +340,7 @@ fun TrackPanel(
     LaunchedEffect(Unit) {
         // The list builds its rows while measuring, after this effect starts.
         withFrameNanos { }
-        runCatching { if (focusFooter && footerFocus != null) footerFocus.requestFocus() else focus.requestFocus() }
+        ignoreErrors { if (focusFooter && footerFocus != null) footerFocus.requestFocus() else focus.requestFocus() }
     }
 }
 

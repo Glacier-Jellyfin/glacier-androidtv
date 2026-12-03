@@ -102,6 +102,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startGradient
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.detail.TrackPanel
 import io.github.glacier_jellyfin.androidtv.detail.TrackRow
 import io.github.glacier_jellyfin.androidtv.player.ControlButton
@@ -206,7 +207,7 @@ fun TrailerScreen(
     LaunchedEffect(osdShown, state.attempt) {
         if (stopped) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { (if (osdShown) playFocus else rootFocus).requestFocus() }
+        ignoreErrors { (if (osdShown) playFocus else rootFocus).requestFocus() }
     }
 
     Box(
@@ -326,7 +327,7 @@ fun TrailerScreen(
             SubtitlePanel(state, onPick = viewModel::pickSubtitle, onDismiss = viewModel::closeSubtitles)
         }
         LaunchedEffect(state.subtitlesOpen) {
-            if (!state.subtitlesOpen) runCatching { subtitleFocus.requestFocus() }
+            if (!state.subtitlesOpen) ignoreErrors { subtitleFocus.requestFocus() }
         }
 
         if (state.ended) {
@@ -341,7 +342,7 @@ fun TrailerScreen(
             LaunchedEffect(state.attempt) {
                 // Presses meant for the skip button that ended the trailer must not start the title.
                 delay(END_FOCUS_DELAY_MS)
-                runCatching { endFocus.requestFocus() }
+                ignoreErrors { endFocus.requestFocus() }
             }
         }
 
@@ -359,7 +360,7 @@ fun TrailerScreen(
             )
             LaunchedEffect(state.failed, state.empty) {
                 withFrameNanos { }
-                runCatching { errorFocus.requestFocus() }
+                ignoreErrors { errorFocus.requestFocus() }
             }
         }
     }

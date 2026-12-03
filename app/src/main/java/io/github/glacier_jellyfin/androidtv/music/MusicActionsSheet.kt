@@ -33,6 +33,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.OptionsPanelScope
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SystemTextInput
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.setup.InputField
 
 /** The panel of [MusicActions], over whatever page opened it. */
@@ -233,6 +234,6 @@ private fun NewPlaylist(sheet: MusicSheet.NewPlaylist, actions: MusicActions) {
 private fun FocusOnStart(requester: FocusRequester) {
     LaunchedEffect(requester) {
         withFrameNanos { }
-        runCatching { requester.requestFocus() }
+        ignoreErrors { requester.requestFocus() }
     }
 }

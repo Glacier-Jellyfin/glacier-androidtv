@@ -5,9 +5,9 @@ private const val SEPARATORS = "\\s._:|·–—-"
 
 private val SeparatorChars = setOf(' ', '\t', '-', '–', '—', '.', '_', ':', '|', '·')
 
-private val EpisodeCode = "(?:S\\d{1,4}[$SEPARATORS]*E\\d{1,4}(?:[$SEPARATORS]*E\\d{1,4})*|\\d{1,2}x\\d{1,3})"
+private val EpisodeCode = """(?:S\d{1,4}[$SEPARATORS]*E\d{1,4}(?:[$SEPARATORS]*E\d{1,4})*|\d{1,2}x\d{1,3})"""
 
-private val TrailingYear = Regex("\\s*\\(\\d{4}\\)\\s*$")
+private val TrailingYear = Regex("""\s*\(\d{4}\)\s*$""")
 
 private fun String.trimSeparators() = trim { it in SeparatorChars }
 
@@ -18,7 +18,7 @@ private fun seriesPattern(seriesName: String): String {
     val words = seriesName.replace(TrailingYear, "").split(Regex("[$SEPARATORS]+")).filter { it.isNotEmpty() }
     if (words.isEmpty()) return ""
     val name = words.joinToString("[$SEPARATORS]+") { Regex.escape(it) }
-    return "(?:$name(?:\\s*\\(\\d{4}\\))?[$SEPARATORS]*)?"
+    return """(?:$name(?:\s*\(\d{4}\))?[$SEPARATORS]*)?"""
 }
 
 /**

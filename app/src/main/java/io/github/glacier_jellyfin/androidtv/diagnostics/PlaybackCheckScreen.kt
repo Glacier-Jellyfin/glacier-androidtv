@@ -46,6 +46,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.player.CheckResult
 import io.github.glacier_jellyfin.androidtv.core.player.CheckSample
 import io.github.glacier_jellyfin.androidtv.core.player.PlaybackCheck
@@ -159,7 +160,7 @@ fun PlaybackCheckScreen(viewModel: PlaybackCheckViewModel, onClose: () -> Unit) 
     // The button changes with each stage, and each sample's surface would take the focus: keep it on the button.
     LaunchedEffect(state.running, state.done, state.current) {
         withFrameNanos { }
-        runCatching { buttonFocus.requestFocus() }
+        ignoreErrors { buttonFocus.requestFocus() }
     }
 }
 

@@ -1,6 +1,7 @@
 package io.github.glacier_jellyfin.androidtv.diagnostics
 
 import io.github.glacier_jellyfin.androidtv.core.log.Log
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
@@ -32,7 +33,7 @@ class LogServer(
     }
 
     override fun close() {
-        runCatching { socket.close() }
+        ignoreErrors { socket.close() }
     }
 
     private fun serve() {
@@ -79,7 +80,10 @@ class LogServer(
         val head = buildString {
             append(if (found) "HTTP/1.1 200 OK\r\n" else "HTTP/1.1 404 Not Found\r\n")
             append("Content-Type: text/plain; charset=utf-8\r\n")
-            if (found) append("Content-Disposition: attachment; filename=\"$fileName\"\r\n")
+            if (found) {
+                append("Content-Disposition: attachment; filename=\"$fileName\"")
+                append("\r\n")
+            }
             append("Content-Length: ${body.size}\r\n")
             append("Cache-Control: no-store\r\n")
             append("Connection: close\r\n\r\n")

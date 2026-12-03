@@ -78,6 +78,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.ToggleChip
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.designsystem.onMenuKey
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.library.SortButton
 import io.github.glacier_jellyfin.androidtv.library.SortMenu
 import io.github.glacier_jellyfin.androidtv.navigation.BackFromTop
@@ -88,7 +89,7 @@ import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.FilterChip
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 
 private val RowShape = RoundedCornerShape(18.dp)
@@ -129,7 +130,7 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
     val contentFocus = Modifier.onFocusChanged { contentFocused = it.hasFocus }
     val activeChip = remember { FocusRequester() }
     BackHandler(enabled = contentFocused && state.sheet == null) {
-        runCatching { activeChip.requestFocus() }.onFailure { runCatching { chipsFocus.requestFocus() } }
+        runCatching { activeChip.requestFocus() }.onFailure { ignoreErrors { chipsFocus.requestFocus() } }
     }
     val navFocus = remember { FocusRequester() }
     var chipsFocused by remember { mutableStateOf(false) }
@@ -150,7 +151,7 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
         if (!sortMenuWasOpen) return@LaunchedEffect
         sortMenuWasOpen = false
         withFrameNanos { }
-        runCatching { sortButtonFocus.requestFocus() }
+        ignoreErrors { sortButtonFocus.requestFocus() }
         if (sortPicked) {
             sortPicked = false
             state.shown?.firstOrNull()?.let { lastFocus = it.id.toString() }
@@ -180,7 +181,7 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
         when (state.view) {
             LiveTvView.Guide -> {
                 withFrameNanos { }
-                runCatching { gridFocus.requestFocus() }
+                ignoreErrors { gridFocus.requestFocus() }
             }
 
             // Back on the row the sheet came from; the list's first one when it moved to the other list.
@@ -190,7 +191,7 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
                 if (row == null || runCatching { row.requestFocus() }.isFailure ||
                     focusedRow != lastFocus
                 ) {
-                    runCatching { listFocus.requestFocus() }
+                    ignoreErrors { listFocus.requestFocus() }
                 }
             }
 
@@ -224,17 +225,17 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
             // Opened on the recordings (the view comes back from the session): the list places the
             // focus itself when it comes back from playing one. Otherwise the view's chip takes it.
             repeat(3) { withFrameNanos { } }
-            if (!contentFocused && !keyPressed) runCatching { activeChip.requestFocus() }
+            if (!contentFocused && !keyPressed) ignoreErrors { activeChip.requestFocus() }
             return@LaunchedEffect
         }
         if (shown.isEmpty()) {
             withFrameNanos { }
-            runCatching { chipsFocus.requestFocus() }
+            ignoreErrors { chipsFocus.requestFocus() }
             return@LaunchedEffect
         }
         if (state.view == LiveTvView.Guide) {
             withFrameNanos { }
-            runCatching { gridFocus.requestFocus() }
+            ignoreErrors { gridFocus.requestFocus() }
             return@LaunchedEffect
         }
         val index = shown.indexOfFirst { it.id.toString() == lastFocus }.coerceAtLeast(0)
@@ -248,11 +249,11 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
             withFrameNanos { }
             // The user already moved on (to another row, say): that focus stays.
             if (keyPressed) return@LaunchedEffect
-            requesters[key]?.let { runCatching { it.requestFocus() } }
+            requesters[key]?.let { ignoreErrors { it.requestFocus() } }
             restored = focusedRow == key
             if (restored) break
         }
-        if (!restored) runCatching { listFocus.requestFocus() }
+        if (!restored) ignoreErrors { listFocus.requestFocus() }
     }
 
     // A loader covers the page: the remote must not reach the navigation or anything else behind it.
@@ -285,7 +286,7 @@ fun LiveTvScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: LiveTvViewMo
                 body = stringResource(R.string.livetv_empty_body),
             )
 
-            else -> Column(Modifier.fillMaxSize().padding(start = PageEdge.dp, end = PageEdge.dp, top = 150.dp)) {
+            else -> Column(Modifier.fillMaxSize().padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 150.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         stringResource(R.string.nav_live_tv),
@@ -781,7 +782,7 @@ private fun Message(
     onClick: () -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
-    if (button != null) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    if (button != null) LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,

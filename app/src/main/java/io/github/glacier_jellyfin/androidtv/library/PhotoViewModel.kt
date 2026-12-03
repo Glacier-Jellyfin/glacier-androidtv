@@ -74,7 +74,7 @@ data class PhotoInfoState(
 @HiltViewModel
 class PhotoViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    @param:ApplicationContext context: Context,
+    @ApplicationContext context: Context,
     private val repository: FolderRepository,
     private val settings: SettingsRepository,
     playback: PlaybackRepository,

@@ -2,6 +2,7 @@ package io.github.glacier_jellyfin.androidtv.core.data.geodata
 
 import android.annotation.SuppressLint
 import io.github.glacier_jellyfin.androidtv.core.log.Log
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -172,7 +173,7 @@ class GeoDataManager internal constructor(
         }
         synchronized(cache) { cache[key] = place }
         // Lets the lookup time be measured on a device: adb logcat -s GeoData
-        runCatching { Log.d(TAG, "Lookup in level $level took ${(System.nanoTime() - started) / 1000} us") }
+        ignoreErrors { Log.d(TAG, "Lookup in level $level took ${(System.nanoTime() - started) / 1000} us") }
         place
     }
 
@@ -446,7 +447,7 @@ class GeoDataManager internal constructor(
 
     // android.util.Log is not available in plain unit tests.
     private fun warn(message: String, error: Throwable?) {
-        runCatching { Log.w(TAG, message, error) }
+        ignoreErrors { Log.w(TAG, message, error) }
     }
 
     private companion object {

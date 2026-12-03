@@ -68,6 +68,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.endKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
 import java.util.UUID
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -236,7 +237,7 @@ fun GuideGrid(
 
                                 Key.DirectionUp -> {
                                     if (row == 0) {
-                                        runCatching { up.requestFocus() }
+                                        ignoreErrors { up.requestFocus() }
                                     } else {
                                         keepColumn(cell, windowStart)?.let { focusMs = it }
                                         moveRow(row - 1)

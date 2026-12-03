@@ -52,6 +52,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.KeyCap
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SystemTextInput
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.TopNav
@@ -66,10 +67,10 @@ import io.github.glacier_jellyfin.androidtv.ui.yearText
 
 /** Design keypad: six columns of letters and digits, then keyboard, space and delete. */
 private val KeypadRows = listOf("ABCDEF", "GHIJKL", "MNOPQR", "STUVWX", "YZ0123", "456789")
-private const val KeyWidth = 94
-private const val KeyHeight = 76
-private const val KeyGap = 12
-private const val Columns = 4
+private const val KEY_WIDTH = 94
+private const val KEY_HEIGHT = 76
+private const val KEY_GAP = 12
+private const val COLUMNS = 4
 
 @Composable
 fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewModel = hiltViewModel()) {
@@ -98,15 +99,15 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
             gridState.scrollToItem(index)
             withFrameNanos { }
         }
-        runCatching { restoreFocus.requestFocus() }
+        ignoreErrors { restoreFocus.requestFocus() }
     }
 
     // Back among the results first goes to the keypad, from there to the navigation bar.
     val navFocus = remember { FocusRequester() }
     var inResults by remember { mutableStateOf(false) }
     var inInput by remember { mutableStateOf(false) }
-    BackHandler(enabled = inResults) { runCatching { keyFocus.requestFocus() } }
-    BackHandler(enabled = inInput) { runCatching { navFocus.requestFocus() } }
+    BackHandler(enabled = inResults) { ignoreErrors { keyFocus.requestFocus() } }
+    BackHandler(enabled = inInput) { ignoreErrors { navFocus.requestFocus() } }
 
     Box(Modifier.fillMaxSize()) {
         Row(
@@ -189,14 +190,14 @@ private fun Keypad(
     onSystemKeyboard: () -> Unit,
     firstKeyFocus: FocusRequester,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(KeyGap.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(KEY_GAP.dp)) {
         KeypadRows.forEachIndexed { rowIndex, row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(KeyGap.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP.dp)) {
                 row.forEachIndexed { index, char ->
                     KeyCap(
                         onClick = { onQueryChange(typeChar(query, char)) },
-                        width = KeyWidth,
-                        height = KeyHeight,
+                        width = KEY_WIDTH,
+                        height = KEY_HEIGHT,
                         modifier = if (rowIndex == 0 && index == 0) {
                             Modifier.focusRequester(firstKeyFocus)
                         } else {
@@ -206,8 +207,8 @@ private fun Keypad(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(KeyGap.dp)) {
-            KeyCap(onClick = onSystemKeyboard, width = span(2), height = KeyHeight) { color ->
+        Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP.dp)) {
+            KeyCap(onClick = onSystemKeyboard, width = span(2), height = KEY_HEIGHT) { color ->
                 Icon(
                     GlacierIcons.Keyboard,
                     contentDescription = stringResource(R.string.keyboard_system),
@@ -218,7 +219,7 @@ private fun Keypad(
             KeyCap(
                 onClick = { if (query.isNotEmpty() && !query.endsWith(' ')) onQueryChange("$query ") },
                 width = span(3),
-                height = KeyHeight,
+                height = KEY_HEIGHT,
             ) { color ->
                 Text(
                     stringResource(R.string.keyboard_space),
@@ -226,7 +227,7 @@ private fun Keypad(
                     color = color,
                 )
             }
-            KeyCap(onClick = { onQueryChange(query.dropLast(1)) }, width = KeyWidth, height = KeyHeight) { color ->
+            KeyCap(onClick = { onQueryChange(query.dropLast(1)) }, width = KEY_WIDTH, height = KEY_HEIGHT) { color ->
                 Icon(
                     GlacierIcons.Backspace,
                     contentDescription = stringResource(R.string.keyboard_delete),
@@ -238,7 +239,7 @@ private fun Keypad(
     }
 }
 
-private fun span(keys: Int) = KeyWidth * keys + KeyGap * (keys - 1)
+private fun span(keys: Int) = KEY_WIDTH * keys + KEY_GAP * (keys - 1)
 
 /** Keys show capitals; typed text is capitalised per word so it reads like a title. */
 internal fun typeChar(query: String, char: Char): String {
@@ -290,12 +291,12 @@ private fun Results(
 
             else -> LazyVerticalGrid(
                 state = gridState,
-                columns = GridCells.Fixed(Columns),
+                columns = GridCells.Fixed(COLUMNS),
                 horizontalArrangement = Arrangement.spacedBy(26.dp),
                 verticalArrangement = Arrangement.spacedBy(32.dp),
                 // Room for the focus ring and scale on the edges.
                 contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 60.dp),
-                modifier = Modifier.width((LocalCardSizes.current.posterWidth * Columns + 26 * (Columns - 1) + 24).dp),
+                modifier = Modifier.width((LocalCardSizes.current.posterWidth * COLUMNS + 26 * (COLUMNS - 1) + 24).dp),
             ) {
                 fun Modifier.restoring(key: String) = if (key == lastOpened) focusRequester(restoreFocus) else this
                 items(state.results, key = { it.resultKey }) { item ->

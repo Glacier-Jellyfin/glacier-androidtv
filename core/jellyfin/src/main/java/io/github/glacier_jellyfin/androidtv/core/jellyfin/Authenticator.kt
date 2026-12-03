@@ -88,13 +88,6 @@ class Authenticator @Inject constructor(private val jellyfin: Jellyfin) {
         SignInResult.Failed(e)
     }
 
-    /**
-     * Runs a Quick Connect session. A code expires on the server after a few
-     * minutes; a fresh one is requested and emitted when that happens. The
-     * flow completes after [QuickConnectState.Authorized], [QuickConnectState.Unavailable]
-     * or [QuickConnectState.Failed].
-     */
-
     /** Whether the server allows Quick Connect; false when it cannot be asked. */
     suspend fun isQuickConnectEnabled(server: ServerInfo): Boolean = withContext(Dispatchers.IO) {
         try {
@@ -106,6 +99,12 @@ class Authenticator @Inject constructor(private val jellyfin: Jellyfin) {
         }
     }
 
+    /**
+     * Runs a Quick Connect session. A code expires on the server after a few
+     * minutes; a fresh one is requested and emitted when that happens. The
+     * flow completes after [QuickConnectState.Authorized], [QuickConnectState.Unavailable]
+     * or [QuickConnectState.Failed].
+     */
     fun quickConnect(server: ServerInfo): Flow<QuickConnectState> = flow {
         val api = jellyfin.createApi(baseUrl = server.address).authenticationApi
         try {

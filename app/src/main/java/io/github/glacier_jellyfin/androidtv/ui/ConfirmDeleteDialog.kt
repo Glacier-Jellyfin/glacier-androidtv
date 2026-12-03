@@ -25,6 +25,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.ModalSheet
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.ignoreHeldOk
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 
 /**
  * The confirmation before something is deleted, a dialog in the middle that forces a decision.
@@ -80,6 +81,6 @@ fun ConfirmDeleteDialog(
     }
     LaunchedEffect(first) {
         withFrameNanos { }
-        runCatching { first.requestFocus() }
+        ignoreErrors { first.requestFocus() }
     }
 }

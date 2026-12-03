@@ -24,6 +24,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.ModalSheet
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PinDots
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PinKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PinWheel
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.TvPlatform
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import java.util.UUID
@@ -188,7 +189,7 @@ fun PinDialog(
         PinDots(filled = prompt.digits.length)
         val padFocus = remember { FocusRequester() }
         PinEntry(prompt.digits.length, onKey, padFocus)
-        LaunchedEffect(Unit) { runCatching { padFocus.requestFocus() } }
+        LaunchedEffect(Unit) { ignoreErrors { padFocus.requestFocus() } }
     }
 }
 

@@ -45,6 +45,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 
@@ -61,7 +62,7 @@ fun ServerListScreen(
     // Focus the first saved server, or the manual entry, right away. Servers
     // found later never take focus away from where the user already is.
     LaunchedEffect(state.savedLoaded) {
-        if (state.savedLoaded) runCatching { firstFocus.requestFocus() }
+        if (state.savedLoaded) ignoreErrors { firstFocus.requestFocus() }
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {

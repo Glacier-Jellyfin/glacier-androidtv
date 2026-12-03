@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import io.github.glacier_jellyfin.androidtv.core.log.Log
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import java.io.File
 
 /** What the system installer reported back. */
@@ -82,13 +83,13 @@ internal class ApkInstaller(private val context: Context) {
                 session.commit(status.intentSender)
             }
         } catch (e: Exception) {
-            runCatching { installer.abandonSession(sessionId) }
+            ignoreErrors { installer.abandonSession(sessionId) }
             throw UpdateException(UpdateError.Install, "Cannot hand the update to the installer", e)
         }
     }
 
     private fun listen(onResult: (InstallResult) -> Unit) {
-        receiver?.let { runCatching { context.unregisterReceiver(it) } }
+        receiver?.let { ignoreErrors { context.unregisterReceiver(it) } }
         val newReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)

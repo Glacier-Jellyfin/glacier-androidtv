@@ -79,11 +79,12 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberEdgeSpec
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.library.navTitle
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
 import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.TOAST_WIDTH
 
 /** The library kinds the server has (HomeRepository.kinds): one navigation entry each. */
@@ -283,7 +284,7 @@ fun TopNav(
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val edge = PageEdge.dp.roundToPx()
+        val edge = PAGE_EDGE.dp.roundToPx()
         val gap = NAV_MINI_GAP.dp.roundToPx()
         // Where the toast shows, which moves below the mini player meanwhile.
         val miniEnd = width - MINI_PLAYER_END.dp.roundToPx()
@@ -317,7 +318,7 @@ fun BackFromTop(
 ) {
     BackHandler(enabled = enabled) {
         if (handled()) return@BackHandler
-        if (backHome) onSelect(NavTarget.Home) else runCatching { navFocus.requestFocus() }
+        if (backHome) onSelect(NavTarget.Home) else ignoreErrors { navFocus.requestFocus() }
     }
 }
 
@@ -489,9 +490,10 @@ private fun NavLabel(text: String, color: Color) {
     Text(text, style = GlacierText.body(19, FontWeight.SemiBold), color = color)
 }
 
-/** Ids of the entries Settings › Appearance arranges, in their default order; Live TV only when the server has it. */
-
-/** Music videos are a tab of music; they have their own entry only on a server without music. */
+/**
+ * Ids of the entries Settings › Appearance arranges, in their default order; Live TV only when the server has it.
+ * Music videos are a tab of music; they have their own entry only on a server without music.
+ */
 fun navEntryIds(
     kinds: List<LibraryKind>,
     liveTv: Boolean,

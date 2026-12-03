@@ -21,6 +21,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierMark
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 
 /** Stand-in for screens of later development steps, so navigation can already be tried out. */
 @Composable
@@ -31,7 +32,7 @@ fun ComingSoonScreen(
 ) {
     BackHandler(onBack = onBack)
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -34,9 +34,9 @@ object NameOrderFuzzer {
         val ab = NameOrder.compare(a, b).sign
         val bc = NameOrder.compare(b, c).sign
         val ac = NameOrder.compare(a, c).sign
-        check(ab == -NameOrder.compare(b, a).sign) { "\"$a\" and \"$b\" do not compare the same both ways" }
-        check(ab != 0 || a == b) { "\"$a\" and \"$b\" are equal" }
-        check(!(ab <= 0 && bc <= 0) || ac <= 0) { "\"$a\" <= \"$b\" <= \"$c\" but not \"$a\" <= \"$c\"" }
-        check(!(ab >= 0 && bc >= 0) || ac >= 0) { "\"$a\" >= \"$b\" >= \"$c\" but not \"$a\" >= \"$c\"" }
+        check(ab == -NameOrder.compare(b, a).sign) { """"$a" and "$b" do not compare the same both ways""" }
+        check(ab != 0 || a == b) { """"$a" and "$b" are equal""" }
+        check(!(ab <= 0 && bc <= 0) || ac <= 0) { """"$a" <= "$b" <= "$c" but not "$a" <= "$c"""" }
+        check(!(ab >= 0 && bc >= 0) || ac >= 0) { """"$a" >= "$b" >= "$c" but not "$a" >= "$c"""" }
     }
 }

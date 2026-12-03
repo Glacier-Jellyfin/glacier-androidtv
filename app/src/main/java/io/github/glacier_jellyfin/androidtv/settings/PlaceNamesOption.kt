@@ -33,6 +33,7 @@ import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 
 /** One entry of the place names list: its [level] (null: off), the [name] with a short [hint], and an [explanation]. */
 internal data class PlaceNamesOption(
@@ -61,7 +62,7 @@ internal fun PlaceNamesPicker(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { focus.requestFocus() }
+        ignoreErrors { focus.requestFocus() }
     }
     Box(Modifier.fillMaxSize().background(Color(0xA805090F)), contentAlignment = Alignment.Center) {
         val shape = RoundedCornerShape(GlacierShapes.RadiusLg)

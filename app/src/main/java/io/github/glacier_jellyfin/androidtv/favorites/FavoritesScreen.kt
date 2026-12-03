@@ -42,6 +42,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.TopNav
@@ -50,7 +51,7 @@ import io.github.glacier_jellyfin.androidtv.parental.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.ContinueCard
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.PosterCard
 import io.github.glacier_jellyfin.androidtv.ui.RecordingCard
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
@@ -69,7 +70,7 @@ fun FavoritesScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: Favorites
     // Back among the rows first goes up to the navigation bar. The page keeps its place below.
     val navFocus = remember { FocusRequester() }
     var inList by remember { mutableStateOf(false) }
-    BackHandler(enabled = inList) { runCatching { navFocus.requestFocus() } }
+    BackHandler(enabled = inList) { ignoreErrors { navFocus.requestFocus() } }
     // Back from a title lands on its card again; the first time on the first card.
     var lastFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val requesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -98,10 +99,10 @@ fun FavoritesScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: Favorites
             } else {
                 requestFocusUntilHeld(
                     holds = { focusedNow == target },
-                    request = { requesters[target]?.let { runCatching { it.requestFocus() } } },
+                    request = { requesters[target]?.let { ignoreErrors { it.requestFocus() } } },
                 )
             }
-            if (!restored) runCatching { listFocus.requestFocus() }
+            if (!restored) ignoreErrors { listFocus.requestFocus() }
         } finally {
             landed = true
         }
@@ -143,7 +144,7 @@ fun FavoritesScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: Favorites
                             stringResource(R.string.nav_favorites),
                             style = GlacierText.display(50),
                             color = GlacierColors.Ice,
-                            modifier = Modifier.padding(start = PageEdge.dp, top = 150.dp, bottom = 8.dp),
+                            modifier = Modifier.padding(start = PAGE_EDGE.dp, top = 150.dp, bottom = 8.dp),
                         )
                     }
                     rows.filter { favorites.has(it) }.forEach { row ->
@@ -297,7 +298,7 @@ private fun Message(
     onClick: () -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
-    if (button != null) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    if (button != null) LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,

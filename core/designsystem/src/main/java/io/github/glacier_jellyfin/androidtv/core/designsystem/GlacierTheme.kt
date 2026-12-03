@@ -15,7 +15,7 @@ val LocalAccent = staticCompositionLocalOf { Accent.Crevasse }
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** Width of the design's layout grid; see [GlacierTheme]. */
-const val DesignWidth = 1920f
+const val DESIGN_WIDTH = 1920f
 
 /**
  * Maps the Glacier tokens onto the TV Material theme. Dark only: the design
@@ -46,7 +46,7 @@ fun GlacierTheme(
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val density = if (windowWidth > 0) {
         Density(
-            density = windowWidth / DesignWidth,
+            density = windowWidth / DESIGN_WIDTH,
             fontScale = 1f,
         )
     } else {

@@ -124,7 +124,7 @@ private fun ContentTab(info: PhotoInfoState, place: String?) {
     val video = item is FolderMedia.Video
     val folder = details?.folderName
     val taken = longTakenText(details?.taken ?: item.date)
-    val length = if (video) runtimeText(details?.runtimeMs ?: (item as FolderMedia.Video).item.runtimeMs) else null
+    val length = if (video) runtimeText(details?.runtimeMs ?: item.item.runtimeMs) else null
     val location = details?.let { locationText(it.latitude, it.longitude, it.altitude) }
     val facts = listOfNotNull(
         taken?.let { stringResource(R.string.photo_info_date) to it },

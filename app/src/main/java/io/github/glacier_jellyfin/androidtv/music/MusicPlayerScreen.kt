@@ -123,6 +123,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.core.designsystem.onMenuKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.player.formatTime
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
@@ -198,7 +199,7 @@ fun MusicPlayerScreen(onBack: () -> Unit, viewModel: MusicPlayerViewModel = hilt
     LaunchedEffect(waiting, state.failed, sheet == null) {
         if (waiting || state.failed || sheet != null || infoOpen) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { playFocus.requestFocus() }
+        ignoreErrors { playFocus.requestFocus() }
     }
 
     Box(
@@ -391,7 +392,7 @@ fun MusicPlayerScreen(onBack: () -> Unit, viewModel: MusicPlayerViewModel = hilt
             }
             LaunchedEffect(Unit) {
                 withFrameNanos { }
-                runCatching { retryFocus.requestFocus() }
+                ignoreErrors { retryFocus.requestFocus() }
             }
         }
         if (infoOpen) {
@@ -412,7 +413,7 @@ fun MusicPlayerScreen(onBack: () -> Unit, viewModel: MusicPlayerViewModel = hilt
             infoShown = true
         } else if (infoShown) {
             withFrameNanos { }
-            runCatching { infoFocus.requestFocus() }
+            ignoreErrors { infoFocus.requestFocus() }
         }
     }
 }
@@ -1271,7 +1272,7 @@ internal fun MusicButton(
 private fun Modifier.startTo(target: FocusRequester, direction: LayoutDirection): Modifier =
     onPreviewKeyEvent { event ->
         if (event.key != direction.startKey) return@onPreviewKeyEvent false
-        if (event.type == KeyEventType.KeyDown) runCatching { target.requestFocus() }
+        if (event.type == KeyEventType.KeyDown) ignoreErrors { target.requestFocus() }
         true
     }
 

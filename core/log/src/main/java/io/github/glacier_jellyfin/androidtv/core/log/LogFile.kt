@@ -31,16 +31,16 @@ internal class LogFile(private val dir: File) {
         error: Throwable?,
     ) {
         val line = format(level, tag, message, error)
-        runCatching { writer.execute { write(line) } }
+        ignoreErrors { writer.execute { write(line) } }
     }
 
     fun crash(thread: String, error: Throwable) {
         // Lines logged just before the crash belong in front of it.
         writer.shutdown()
-        runCatching { writer.awaitTermination(CRASH_FLUSH_MS, TimeUnit.MILLISECONDS) }
+        ignoreErrors { writer.awaitTermination(CRASH_FLUSH_MS, TimeUnit.MILLISECONDS) }
         write(format('F', "Crash", "Uncaught exception in thread $thread", error))
         synchronized(lock) {
-            runCatching {
+            ignoreErrors {
                 crashMark.writeText(System.currentTimeMillis().toString())
                 crashNotice.createNewFile()
             }
@@ -74,7 +74,7 @@ internal class LogFile(private val dir: File) {
 
     /** Waits for lines still queued, briefly. */
     private fun flush() {
-        runCatching { writer.submit {}.get(FLUSH_MS, TimeUnit.MILLISECONDS) }
+        ignoreErrors { writer.submit {}.get(FLUSH_MS, TimeUnit.MILLISECONDS) }
     }
 
     private fun write(text: String) = synchronized(lock) {

@@ -153,7 +153,7 @@ fun OptionsPanel(
     if (first != null) {
         LaunchedEffect(first) {
             withFrameNanos { }
-            runCatching { first.requestFocus() }
+            val _ = runCatching { first.requestFocus() }
         }
     }
 }

@@ -38,6 +38,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import java.text.DateFormat
 import java.util.Date
 
@@ -140,7 +141,7 @@ fun LogShareScreen(share: LogShare, onClose: () -> Unit) {
             }
         }
     }
-    LaunchedEffect(Unit) { runCatching { closeFocus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { closeFocus.requestFocus() } }
 }
 
 @Composable

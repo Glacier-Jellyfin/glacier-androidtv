@@ -33,7 +33,7 @@ object Log {
         verboseUntil = prefs.getLong(KEY_VERBOSE_UNTIL, 0L)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { log.crash(thread.name, error) }
+            ignoreErrors { log.crash(thread.name, error) }
             previous?.uncaughtException(thread, error)
         }
     }

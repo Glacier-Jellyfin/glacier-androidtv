@@ -92,6 +92,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.endKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.ignoreHeldOk
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startGradient
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.player.OsdGlass
 import io.github.glacier_jellyfin.androidtv.player.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.player.osdScrim
@@ -194,8 +195,6 @@ fun LiveTvPlayerScreen(
         control = TimeControl.Bar
     }
 
-    /** Moves the knob; the buttons -10/+30 do it too, without taking the keys to the bar. */
-
     /** One step back: a list, then the time bar, then the player itself. */
     fun back() {
         when {
@@ -220,6 +219,7 @@ fun LiveTvPlayerScreen(
         back()
     }
 
+    /** Moves the knob; the buttons -10/+30 do it too, without taking the keys to the bar. */
     fun scrub(byMs: Long, fromButton: Boolean = false) {
         val shift = state.timeshift ?: return
         scrubMs = ((scrubMs ?: shift.positionMs) + byMs).coerceIn(0, shift.liveMs)
@@ -313,7 +313,7 @@ fun LiveTvPlayerScreen(
     LaunchedEffect(listOpen, programsOpen, infoOpen) {
         if (listOpen || programsOpen || infoOpen) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { rootFocus.requestFocus() }
+        ignoreErrors { rootFocus.requestFocus() }
     }
 
     Box(
@@ -627,13 +627,13 @@ private fun ProgramList(
     var focusedId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(programs.isEmpty()) {
         withFrameNanos { }
-        runCatching { firstFocus.requestFocus() }
+        ignoreErrors { firstFocus.requestFocus() }
     }
     // The sheet took the focus along: back on the programme it was about.
     LaunchedEffect(sheetOpen) {
         if (sheetOpen) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { (focusedId?.let { requesters[it] } ?: firstFocus).requestFocus() }
+        ignoreErrors { (focusedId?.let { requesters[it] } ?: firstFocus).requestFocus() }
     }
     Box(
         Modifier
@@ -1140,7 +1140,7 @@ private fun ChannelList(
     LaunchedEffect(Unit) {
         listState.scrollToItem((currentIndex - 3).coerceAtLeast(0))
         withFrameNanos { }
-        runCatching { currentFocus.requestFocus() }
+        ignoreErrors { currentFocus.requestFocus() }
     }
     Box(
         Modifier

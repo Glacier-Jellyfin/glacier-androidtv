@@ -104,10 +104,11 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.endKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
 import io.github.glacier_jellyfin.androidtv.core.log.Log
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.BlurHashCache
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.ConfirmDeleteDialog
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.blurHashComponents
 import io.github.glacier_jellyfin.androidtv.ui.blurHashSize
@@ -157,7 +158,7 @@ fun PhotoScreen(
     val focus = remember { FocusRequester() }
     val direction = LocalLayoutDirection.current
     // After the details or the options close the viewer takes the keys back.
-    LaunchedEffect(info == null, state.menu == null) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(info == null, state.menu == null) { ignoreErrors { focus.requestFocus() } }
     // A slideshow or a video runs on its own: the TV must not dim or start its screensaver meanwhile.
     val view = LocalView.current
     val running = state.slideshow || video.player != null
@@ -368,7 +369,7 @@ fun PhotoScreen(
                 Modifier
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD905090F))))
-                    .padding(start = PageEdge.dp, end = PageEdge.dp, top = 120.dp, bottom = 56.dp),
+                    .padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 120.dp, bottom = 56.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
@@ -403,7 +404,7 @@ fun PhotoScreen(
                 Modifier
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
-                    .padding(end = PageEdge.dp, top = 90.dp, bottom = 56.dp),
+                    .padding(end = PAGE_EDGE.dp, top = 90.dp, bottom = 56.dp),
                 contentAlignment = Alignment.BottomEnd,
             ) {
                 ViewerHints(video = item is FolderMedia.Video, slideshow = state.slideshow)
@@ -415,7 +416,7 @@ fun PhotoScreen(
             visible = overlay && state.media.size > 1 && info == null && state.menu == null,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = PageEdge.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = PAGE_EDGE.dp),
         ) {
             // "3 / 7" reads left to right in every language.
             LeftToRight {

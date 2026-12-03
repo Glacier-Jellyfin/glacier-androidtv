@@ -93,6 +93,16 @@ subprojects {
         dependencyConstraints.add(project.dependencies.constraints.create("com.google.guava:guava:33.8.0-$flavour"))
     }
 
+    // Hilt reads the Kotlin metadata of the app's classes with the kotlin-metadata-jvm it was built
+    // with, which refuses a newer Kotlin. Keeps it in step with the compiler. Remove once Hilt's own
+    // version reads the current Kotlin.
+    configurations.matching { it.isCanBeResolved && it.name != "androidLintTool" && !isJvmOnly }.configureEach {
+        val kotlinVersion = rootProject.libs.versions.kotlin.get()
+        dependencyConstraints.add(
+            project.dependencies.constraints.create("org.jetbrains.kotlin:kotlin-metadata-jvm:$kotlinVersion"),
+        )
+    }
+
     // Robolectric brings Bouncy Castle into the unit tests. Raised past known
     // vulnerabilities. Remove once Robolectric brings at least this version.
     configurations.matching { it.isCanBeResolved && it.name != "androidLintTool" && !isJvmOnly }.configureEach {

@@ -66,6 +66,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.updater.AppVersion
 import io.github.glacier_jellyfin.androidtv.core.updater.NotesSection
 import io.github.glacier_jellyfin.androidtv.core.updater.ReleaseNotes
@@ -210,7 +211,7 @@ fun UpdateDialog(
             }
         }
     }
-    LaunchedEffect(Unit) { runCatching { nowFocus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { nowFocus.requestFocus() } }
 }
 
 /**
@@ -315,7 +316,7 @@ fun WhatsNewDialog(prompt: WhatsNewPrompt, onClose: () -> Unit) {
             }
         }
     }
-    LaunchedEffect(Unit) { runCatching { okFocus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { okFocus.requestFocus() } }
 }
 
 @Composable
@@ -636,12 +637,13 @@ fun openStorePage(context: Context, store: String) {
         "play" -> listOf("market://details?id=$pkg", "https://play.google.com/store/apps/details?id=$pkg")
         else -> listOf("amzn://apps/android?p=$pkg", "https://www.amazon.com/gp/mas/dl/android?p=$pkg")
     }
-    pages.firstOrNull { page ->
-        runCatching {
+    for (page in pages) {
+        val opened = runCatching {
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, page.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }.isSuccess
+        if (opened) break
     }
 }
 

@@ -52,6 +52,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.ModalSheet
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.update.DialogMark
 import io.github.glacier_jellyfin.androidtv.update.FactLine
 import java.text.DateFormat
@@ -178,7 +179,7 @@ fun RestoreOfferDialog(offer: RestoreOffer, onAnswer: (DeviceSettings?) -> Unit)
     }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { first.requestFocus() }
+        ignoreErrors { first.requestFocus() }
     }
 }
 
@@ -292,7 +293,7 @@ fun DeviceCopyPicker(
         }
         LaunchedEffect(Unit) {
             withFrameNanos { }
-            runCatching { first.requestFocus() }
+            ignoreErrors { first.requestFocus() }
         }
     }
 }
@@ -349,7 +350,7 @@ fun DeviceCopyActions(
         }
         LaunchedEffect(Unit) {
             withFrameNanos { }
-            runCatching { first.requestFocus() }
+            ignoreErrors { first.requestFocus() }
         }
     }
 }
@@ -403,7 +404,7 @@ fun DeleteCopyDialog(
         }
         LaunchedEffect(Unit) {
             withFrameNanos { }
-            runCatching { cancel.requestFocus() }
+            ignoreErrors { cancel.requestFocus() }
         }
     }
 }
@@ -463,7 +464,7 @@ fun RemoveProfileDialog(
         }
         LaunchedEffect(Unit) {
             withFrameNanos { }
-            runCatching { cancel.requestFocus() }
+            ignoreErrors { cancel.requestFocus() }
         }
     }
 }

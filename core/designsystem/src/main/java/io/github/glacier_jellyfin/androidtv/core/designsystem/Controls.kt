@@ -61,9 +61,9 @@ fun PillButton(
     enabled: Boolean = true,
     /** Stretch to the available width with the label at the start, like the design's list actions. */
     fillWidth: Boolean = false,
-    /** A fixed width with the label centred, like the update dialog's buttons. */
     /** A small count or fact at the end, like a playlist's number of songs. */
     badge: String? = null,
+    /** A fixed width with the label centred, like the update dialog's buttons. */
     width: Int? = null,
     /** A marker in the accent before [badge], like "This device". */
     tag: String? = null,

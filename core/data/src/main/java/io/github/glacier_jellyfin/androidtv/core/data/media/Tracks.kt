@@ -518,7 +518,7 @@ internal fun cleanTrackTitle(title: String?, known: List<String>): String? {
     return text.takeIf { it.isNotEmpty() }
 }
 
-private val EMPTY_BRACKETS = Regex("[(\\[]\\s*[)\\]]")
+private val EMPTY_BRACKETS = Regex("""[(\[]\s*[)\]]""")
 private val BRACKETS = Regex("[()\\[\\]]")
 private val SPACES = Regex("\\s+")
 

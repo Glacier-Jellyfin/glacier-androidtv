@@ -33,6 +33,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.detail.CastCard
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
@@ -41,7 +42,7 @@ import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 
 private const val ROW_WATCHED = "watched"
@@ -60,7 +61,7 @@ fun ActivityScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: ActivityVi
     // Back among the rows first goes up to the navigation bar; on the bar it goes home.
     val navFocus = remember { FocusRequester() }
     var inList by remember { mutableStateOf(false) }
-    BackHandler(enabled = inList) { runCatching { navFocus.requestFocus() } }
+    BackHandler(enabled = inList) { ignoreErrors { navFocus.requestFocus() } }
     // A feed changed on the server shows after coming back to the page.
     LifecycleResumeEffect(Unit) {
         viewModel.resumed()
@@ -110,7 +111,7 @@ fun ActivityScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: ActivityVi
                         stringResource(R.string.activity_title),
                         style = GlacierText.display(50),
                         color = GlacierColors.Ice,
-                        modifier = Modifier.padding(start = PageEdge.dp, top = 150.dp, bottom = 8.dp),
+                        modifier = Modifier.padding(start = PAGE_EDGE.dp, top = 150.dp, bottom = 8.dp),
                     )
                 }
                 titleRow(

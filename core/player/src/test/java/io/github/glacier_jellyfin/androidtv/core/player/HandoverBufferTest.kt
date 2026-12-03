@@ -233,8 +233,12 @@ class HandoverBufferTest {
     /** The converted stream: the playlist of one tier, as the app builds it, with the address of the files. */
     private fun hlsRequest(): StreamRequest {
         val tier = "file:///" + File(hlsDir, "index.m3u8").path.replace(File.separatorChar, '/').trimStart('/')
-        val playlist = "#EXTM3U\n#EXT-X-INDEPENDENT-SEGMENTS\n" +
-            "#EXT-X-STREAM-INF:BANDWIDTH=60000,RESOLUTION=160x90,CODECS=\"avc1.42c01e,mp4a.40.2\"\n$tier\n"
+        val playlist = listOf(
+            "#EXTM3U",
+            "#EXT-X-INDEPENDENT-SEGMENTS",
+            """#EXT-X-STREAM-INF:BANDWIDTH=60000,RESOLUTION=160x90,CODECS="avc1.42c01e,mp4a.40.2"""",
+            tier,
+        ).joinToString(separator = "\n", postfix = "\n")
         return StreamRequest(
             url = tier,
             isHls = true,

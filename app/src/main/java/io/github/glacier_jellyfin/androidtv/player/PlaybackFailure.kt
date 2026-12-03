@@ -41,6 +41,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.diagnostics.ISSUES_URL
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
 import io.github.glacier_jellyfin.androidtv.diagnostics.QrImage
@@ -120,7 +121,7 @@ internal fun PlaybackFailureCard(
     }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { retryFocus.requestFocus() }
+        ignoreErrors { retryFocus.requestFocus() }
     }
 }
 

@@ -97,6 +97,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.hasFocusable
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberEdgeSpec
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowFocus
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
 import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
@@ -113,7 +114,7 @@ import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.isInsertedSpecial
@@ -265,8 +266,8 @@ private suspend fun restoreFocus(
     fallback: FocusRequester,
     fallbackHeld: () -> Boolean,
 ) {
-    if (region != null && requestFocusUntilHeld(regionHeld, { runCatching { region.requestFocus() } })) return
-    requestFocusUntilHeld(fallbackHeld, { runCatching { fallback.requestFocus() } })
+    if (region != null && requestFocusUntilHeld(regionHeld, { ignoreErrors { region.requestFocus() } })) return
+    requestFocusUntilHeld(fallbackHeld, { ignoreErrors { fallback.requestFocus() } })
 }
 
 /**
@@ -371,7 +372,7 @@ private fun MediaDetail(
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 item(key = "header") {
                     Column(
-                        Modifier.padding(start = PageEdge.dp, end = PageEdge.dp, top = 130.dp),
+                        Modifier.padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 130.dp),
                         verticalArrangement = Arrangement.spacedBy(22.dp),
                     ) {
                         Breadcrumb(
@@ -424,7 +425,7 @@ private fun MediaDetail(
                         if (!initialFocusDone && !returning && state.episodeFocus == null) {
                             initialFocusDone = requestFocusUntilHeld(
                                 holds = { focusedRegion.value == "header" },
-                                request = { runCatching { playFocus.requestFocus() } },
+                                request = { ignoreErrors { playFocus.requestFocus() } },
                             )
                         }
                     }
@@ -548,7 +549,7 @@ private fun EpisodeDetail(
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 item(key = "header") {
                     Row(
-                        Modifier.padding(start = PageEdge.dp, end = PageEdge.dp, top = 126.dp),
+                        Modifier.padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 126.dp),
                         horizontalArrangement = Arrangement.spacedBy(56.dp),
                     ) {
                         EpisodeStill(episode)
@@ -609,7 +610,7 @@ private fun EpisodeDetail(
                         if (!initialFocusDone && !returning) {
                             initialFocusDone = requestFocusUntilHeld(
                                 holds = { focusedRegion.value == "header" },
-                                request = { runCatching { playFocus.requestFocus() } },
+                                request = { ignoreErrors { playFocus.requestFocus() } },
                             )
                         }
                     }
@@ -621,7 +622,7 @@ private fun EpisodeDetail(
                             stringResource(R.string.episode_more, seasonLabel(listedSeason)),
                             style = GlacierText.display(28),
                             color = GlacierColors.Ice,
-                            modifier = Modifier.padding(start = PageEdge.dp, top = 44.dp),
+                            modifier = Modifier.padding(start = PAGE_EDGE.dp, top = 44.dp),
                         )
                         EpisodeRow(
                             episodes = state.episodes,
@@ -775,7 +776,7 @@ private fun RowScope.TrackChips(
             TrackKind.Audio -> audioFocus
             TrackKind.Subtitles -> subtitleFocus
         }
-        runCatching { focus.requestFocus() }
+        ignoreErrors { focus.requestFocus() }
     }
     ActionDivider()
     val theatrical = stringResource(R.string.version_theatrical)
@@ -947,7 +948,7 @@ private fun SeasonChips(
     val chips = remember { mutableMapOf<UUID, FocusRequester>() }
     val scroll = rememberScrollState()
     var activeBounds by remember { mutableStateOf<IntRange?>(null) }
-    val edge = with(LocalDensity.current) { PageEdge.dp.roundToPx() }
+    val edge = with(LocalDensity.current) { PAGE_EDGE.dp.roundToPx() }
     // Show the selected season on arrival, even when it sits far to the right.
     LaunchedEffect(activeBounds, scroll.viewportSize) {
         val bounds = activeBounds ?: return@LaunchedEffect
@@ -969,11 +970,11 @@ private fun SeasonChips(
             restoreTarget = sheetWas
             sheetWas = null
             withFrameNanos { }
-            runCatching { chip.requestFocus() }
+            ignoreErrors { chip.requestFocus() }
             restoreTarget = null
         }
     }
-    CompositionLocalProvider(LocalBringIntoViewSpec provides rememberEdgeSpec(PageEdge)) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides rememberEdgeSpec(PAGE_EDGE)) {
         Row(
             modifier
                 .padding(top = 54.dp, bottom = 20.dp)
@@ -984,7 +985,7 @@ private fun SeasonChips(
                 }
                 .focusGroup()
                 .horizontalScroll(scroll)
-                .padding(horizontal = PageEdge.dp),
+                .padding(horizontal = PAGE_EDGE.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             state.seasons.forEach { season ->
@@ -1221,7 +1222,7 @@ private fun techLine(details: ItemDetails): String? = qualityText(details.item.q
 @Composable
 internal fun ErrorState(onRetry: () -> Unit) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,

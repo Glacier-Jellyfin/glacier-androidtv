@@ -1444,11 +1444,11 @@ class PlaybackRepository @Inject constructor(
 
         const val TIER_TIMEOUT_MS = 10_000
 
-        val SUBTITLES_GROUP = Regex(",SUBTITLES=\"[^\"]*\"")
+        val SUBTITLES_GROUP = Regex(""",SUBTITLES="[^"]*"""")
         val BANDWIDTH = Regex("[:,]BANDWIDTH=(\\d+)")
         val RESOLUTION = Regex("RESOLUTION=([0-9x]+)")
         val PLAY_SESSION = Regex("[?&]PlaySessionId=([^&]+)", RegexOption.IGNORE_CASE)
-        val CODECS = Regex("CODECS=\"([^\"]*)\"")
+        val CODECS = Regex("""CODECS="([^"]*)"""")
         val VIDEO_BITRATE = Regex("[?&]VideoBitrate=(\\d+)", RegexOption.IGNORE_CASE)
 
         /** A read of the test download that waits longer than this ends it, with what moved so far. */

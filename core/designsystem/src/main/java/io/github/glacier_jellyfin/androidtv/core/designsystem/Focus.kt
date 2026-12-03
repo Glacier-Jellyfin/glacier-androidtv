@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 /** Focus scale from the design (`focusScale` 1.07). */
-const val FocusScale = 1.07f
+const val FOCUS_SCALE = 1.07f
 
 /**
  * The design's focus treatment (`fx()` in the prototype): scale up, accent
@@ -140,7 +140,7 @@ fun GlacierCard(
 @Composable
 fun Modifier.focusScale(focused: Boolean, maxWidthGrowth: Dp = Dp.Unspecified): Modifier {
     val scale by animateFloatAsState(
-        targetValue = if (focused && !LocalReduceMotion.current) FocusScale else 1f,
+        targetValue = if (focused && !LocalReduceMotion.current) FOCUS_SCALE else 1f,
         animationSpec = tween(200),
         label = "focusScale",
     )
@@ -149,7 +149,7 @@ fun Modifier.focusScale(focused: Boolean, maxWidthGrowth: Dp = Dp.Unspecified): 
         scaleX = if (maxWidthGrowth == Dp.Unspecified || size.width <= 0f) {
             scale
         } else {
-            val growth = ((scale - 1f) / (FocusScale - 1f)) * maxWidthGrowth.toPx()
+            val growth = ((scale - 1f) / (FOCUS_SCALE - 1f)) * maxWidthGrowth.toPx()
             minOf(scale, 1f + growth / size.width)
         }
     }

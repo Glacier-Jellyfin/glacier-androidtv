@@ -62,6 +62,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.OverlayCard
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.detail.TrackKind
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
@@ -157,7 +158,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         viewModel.togglePlay()
         if (!pausing) return showOsd(playFocus)
         // Already showing, the OSD's focus effect does not run again.
-        if (osdVisible) runCatching { seekFocus.requestFocus() }
+        if (osdVisible) ignoreErrors { seekFocus.requestFocus() }
         showOsd(seekFocus)
     }
 
@@ -240,13 +241,13 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         if (!osdVisible && !offsetOpen) {
             // The panel came back from the timing pill with the OSD hidden: the root takes the keys again.
             withFrameNanos { }
-            runCatching { rootFocus.requestFocus() }
+            ignoreErrors { rootFocus.requestFocus() }
             return@LaunchedEffect
         }
         val button = lastOverlay ?: return@LaunchedEffect
         if (!osdVisible) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { buttonFocus.getValue(button).requestFocus() }
+        ignoreErrors { buttonFocus.getValue(button).requestFocus() }
         lastOverlay = null
     }
     // Showing the OSD focuses its target. Keyed here rather than inside the OSD: an OSD shown again while
@@ -254,7 +255,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     LaunchedEffect(osdVisible) {
         if (!osdVisible) return@LaunchedEffect
         withFrameNanos { }
-        runCatching { osdTarget.requestFocus() }
+        ignoreErrors { osdTarget.requestFocus() }
     }
     // The pill hides the OSD and takes the keys on the root. Closing it leaves the OSD hidden.
     LaunchedEffect(offsetOpen) {
@@ -264,7 +265,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         offsetOkDownTime = null
         offsetBackDown = false
         withFrameNanos { }
-        runCatching { rootFocus.requestFocus() }
+        ignoreErrors { rootFocus.requestFocus() }
     }
     // Hidden, a prompt or the root takes the keys.
     LaunchedEffect(osdVisible, prompt) {
@@ -273,13 +274,13 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
             if (prompt == null && promptFocused) {
                 promptFocused = false
                 withFrameNanos { }
-                runCatching { playFocus.requestFocus() }
+                ignoreErrors { playFocus.requestFocus() }
             }
             return@LaunchedEffect
         }
         if (prompt == null) promptFocused = false
         withFrameNanos { }
-        runCatching { (prompt ?: rootFocus).requestFocus() }
+        ignoreErrors { (prompt ?: rootFocus).requestFocus() }
     }
     // A prompt that appears while the OSD rests on the play button takes the focus, e.g. an intro at the start
     // or a recap right after skipping the intro. Runs after the effects above, which may focus the play button first.
@@ -287,7 +288,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         if (prompt == null || !osdVisible) return@LaunchedEffect
         withFrameNanos { }
         withFrameNanos { }
-        if (playFocused) runCatching { prompt.requestFocus() }
+        if (playFocused) ignoreErrors { prompt.requestFocus() }
     }
 
     Box(

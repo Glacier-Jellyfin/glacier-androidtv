@@ -24,8 +24,9 @@ import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityTitle
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 
 /**
  * Where the focus goes on an activity page: the first card, or after Back the card or person that was
@@ -83,9 +84,9 @@ class ActivityFocus(var last: String?) {
             if (holds(key)) return
             // Nothing remembered: the first card of the first row, as the list itself may not pass the focus on.
             val requester = if (key != null) requesters[key] else firstCard(rows.first())
-            if (requester != null) runCatching { requester.requestFocus() }
+            if (requester != null) ignoreErrors { requester.requestFocus() }
         }
-        if (!holds(key)) runCatching { list.requestFocus() }
+        if (!holds(key)) ignoreErrors { list.requestFocus() }
     }
 
     /** The page is left: focus moves from now on until the next [restore] are not the user's. */
@@ -136,7 +137,7 @@ fun LazyListScope.titleRow(
 @Composable
 fun ActivityMessage(text: String, body: String) {
     Column(
-        Modifier.fillMaxSize().padding(horizontal = PageEdge.dp),
+        Modifier.fillMaxSize().padding(horizontal = PAGE_EDGE.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {

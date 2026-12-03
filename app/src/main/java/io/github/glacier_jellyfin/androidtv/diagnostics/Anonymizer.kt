@@ -42,7 +42,7 @@ class Anonymizer(servers: List<Pair<String, String>>, users: List<String>) {
 
         /** Whole words only, so "Jens" leaves "Jensen" alone. */
         private fun word(name: String) = Regex(
-            "(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])",
+            """(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""",
             RegexOption.IGNORE_CASE,
         )
 

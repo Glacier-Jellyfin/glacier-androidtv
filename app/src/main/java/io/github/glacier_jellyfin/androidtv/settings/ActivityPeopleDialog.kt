@@ -42,6 +42,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 
 /**
  * "Show activity from": the people of the feed, each switched on or off, with their avatar.
@@ -59,7 +60,7 @@ internal fun ActivityPeopleDialog(
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { first.requestFocus() }
+        ignoreErrors { first.requestFocus() }
     }
     Box(Modifier.fillMaxSize().background(Color(0xA805090F)), contentAlignment = Alignment.Center) {
         val shape = RoundedCornerShape(GlacierShapes.RadiusLg)

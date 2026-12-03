@@ -57,9 +57,10 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierIcons
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
-import io.github.glacier_jellyfin.androidtv.core.designsystem.RowPivot
+import io.github.glacier_jellyfin.androidtv.core.designsystem.ROW_PIVOT
 import io.github.glacier_jellyfin.androidtv.core.designsystem.hasFocusable
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_GAP
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_HEIGHT
@@ -72,7 +73,7 @@ import io.github.glacier_jellyfin.androidtv.ui.FactsRow
 import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -161,7 +162,7 @@ fun MusicDetail(
             MORE_KEY -> moreFocus
             else -> trackFocus.entries.firstOrNull { it.key.toString() == key }?.value ?: playFocus
         }
-        runCatching { requester.requestFocus() }
+        ignoreErrors { requester.requestFocus() }
     }
 
     // Back among the songs and rows below first goes up to Play. Pressed again, it leaves the page.
@@ -172,7 +173,7 @@ fun MusicDetail(
         scope.launch {
             listState.scrollToItem(0)
             withFrameNanos { }
-            runCatching { playFocus.requestFocus() }
+            ignoreErrors { playFocus.requestFocus() }
         }
     }
 
@@ -186,7 +187,7 @@ fun MusicDetail(
                 item(key = "header") {
                     Column(
                         Modifier
-                            .padding(start = PageEdge.dp, end = PageEdge.dp, top = 130.dp)
+                            .padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 130.dp)
                             .onFocusChanged { headerFocused = it.hasFocus },
                         verticalArrangement = Arrangement.spacedBy(22.dp),
                     ) {
@@ -291,8 +292,8 @@ fun MusicDetail(
                             style = GlacierText.display(28),
                             color = GlacierColors.Ice,
                             modifier = Modifier.padding(
-                                start = PageEdge.dp + songIndent,
-                                end = PageEdge.dp,
+                                start = PAGE_EDGE.dp + songIndent,
+                                end = PAGE_EDGE.dp,
                                 top = 34.dp,
                                 bottom = 20.dp,
                             ),
@@ -310,7 +311,7 @@ fun MusicDetail(
                                     style = GlacierText.body(17, FontWeight.SemiBold),
                                     color = GlacierColors.Mist,
                                     modifier = Modifier.padding(
-                                        start = PageEdge.dp + songIndent + 24.dp,
+                                        start = PAGE_EDGE.dp + songIndent + 24.dp,
                                         top = if (index == 0) 0.dp else 18.dp,
                                         bottom = 10.dp,
                                     ),
@@ -339,8 +340,8 @@ fun MusicDetail(
                                 video = track.isVideo,
                                 modifier = Modifier
                                     .padding(
-                                        start = PageEdge.dp + songIndent,
-                                        end = PageEdge.dp,
+                                        start = PAGE_EDGE.dp + songIndent,
+                                        end = PAGE_EDGE.dp,
                                         bottom = SONG_ROW_GAP.dp,
                                     )
                                     .focusRequester(focus)
@@ -466,7 +467,7 @@ fun MusicDetail(
 }
 
 /**
- * The cover beside the songs: it starts level with the first song, stops at [RowPivot]
+ * The cover beside the songs: it starts level with the first song, stops at [ROW_PIVOT]
  * (where a focused song settles) and leaves with the last song. [firstIndex] is the list item
  * that starts the songs, [endIndex] the spacer after them.
  */
@@ -480,7 +481,7 @@ private fun StickyCover(
 ) {
     Column(
         Modifier
-            .padding(start = PageEdge.dp)
+            .padding(start = PAGE_EDGE.dp)
             .size(COVER_SIZE.dp, height.dp)
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
@@ -497,7 +498,7 @@ private fun StickyCover(
                     val bottom =
                         (end?.offset ?: if (endIndex > lastVisible) Int.MAX_VALUE / 2 else Int.MIN_VALUE / 2) -
                             SONG_ROW_GAP.dp.roundToPx()
-                    val y = maxOf(RowPivot.dp.roundToPx(), top)
+                    val y = maxOf(ROW_PIVOT.dp.roundToPx(), top)
                         .coerceAtMost(maxOf(top, bottom - placeable.height))
                         .coerceIn(-placeable.height, viewport)
                     placeable.placeRelative(0, y)

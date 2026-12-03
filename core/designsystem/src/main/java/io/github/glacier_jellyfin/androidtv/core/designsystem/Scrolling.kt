@@ -10,14 +10,14 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 /** Where a focused row settles vertically, and a focused card horizontally (design `sync()`). */
-const val RowPivot = 330
-const val CardPivot = 120
+const val ROW_PIVOT = 330
+const val CARD_PIVOT = 120
 private const val ROW_TOLERANCE = 48
 
 /**
  * Vertical scrolling of a page made of rows: anything inside the first
  * [topHeight] (spotlight, detail header) scrolls the page back to the top; a
- * focused row settles with its cards [RowPivot] from the top.
+ * focused row settles with its cards [ROW_PIVOT] from the top.
  *
  * Moving sideways within a row also asks the page to bring the new card into
  * view, a few pixels off the pivot; correcting that made the page tremble,
@@ -28,7 +28,7 @@ private const val ROW_TOLERANCE = 48
 fun rememberRowPivotSpec(listState: LazyListState, topHeight: Int): BringIntoViewSpec {
     val density = LocalDensity.current
     return remember(listState, density, topHeight) {
-        val pivot = with(density) { RowPivot.dp.toPx() }
+        val pivot = with(density) { ROW_PIVOT.dp.toPx() }
         val tolerance = with(density) { ROW_TOLERANCE.dp.toPx() }
         val top = with(density) { topHeight.dp.toPx() }
         object : BringIntoViewSpec {
@@ -55,7 +55,7 @@ object NavDirection {
 }
 
 /**
- * Horizontal counterpart: the focused card settles [CardPivot] from the left edge.
+ * Horizontal counterpart: the focused card settles [CARD_PIVOT] from the left edge.
  * Arriving from above or below only scrolls a card that is not fully visible,
  * so a row does not jump while the focus merely passes through.
  */
@@ -64,7 +64,7 @@ object NavDirection {
 fun rememberCardPivotSpec(): BringIntoViewSpec {
     val density = LocalDensity.current
     return remember(density) {
-        val pivot = with(density) { CardPivot.dp.toPx() }
+        val pivot = with(density) { CARD_PIVOT.dp.toPx() }
         object : BringIntoViewSpec {
             override fun calculateScrollDistance(
                 offset: Float,

@@ -12,7 +12,7 @@ class TimelineLayoutTest {
     private fun assertNoOverlap(stations: List<TimelineStation>) {
         for (lane in listOf(true, false)) {
             val labels = stations.filter { it.above == lane && it.labelWidth > 0 }
-            labels.zipWithNext { a, b ->
+            labels.zipWithNext().forEach { (a, b) ->
                 assertTrue("$a overlaps $b", a.labelLeft + a.labelWidth <= b.labelLeft)
             }
         }

@@ -50,6 +50,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 
 /**
  * The sort button at the right of a toolbar: the current sort, its direction when it has
@@ -195,7 +196,7 @@ fun <T> SortMenu(
             )
         }
     }
-    LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreErrors { firstFocus.requestFocus() } }
 }
 
 @Composable

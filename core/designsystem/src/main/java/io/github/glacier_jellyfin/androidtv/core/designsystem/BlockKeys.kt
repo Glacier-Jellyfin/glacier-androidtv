@@ -38,7 +38,13 @@ fun Modifier.blockKeysWhile(
     // Taking focus from a control the user already holds would drop it for good
     // once the loader leaves (a filter chip on a reload), so only grab it when empty.
     var hasFocus by remember { mutableStateOf(false) }
-    if (takeFocus) LaunchedEffect(Unit) { if (!hasFocus) runCatching { requester.requestFocus() } }
+    if (takeFocus) {
+        LaunchedEffect(Unit) {
+            if (!hasFocus) {
+                val _ = runCatching { requester.requestFocus() }
+            }
+        }
+    }
     return this
         .onFocusChanged { hasFocus = it.hasFocus }
         .then(if (takeFocus) Modifier.focusRequester(requester).focusable() else Modifier)

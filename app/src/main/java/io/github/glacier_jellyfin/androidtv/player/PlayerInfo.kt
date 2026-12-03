@@ -84,6 +84,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.horizontalStep
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.detail.CastPortrait
 import io.github.glacier_jellyfin.androidtv.detail.trackLabel
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
@@ -226,7 +227,7 @@ internal fun InfoPanelFrame(
     }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { focus.requestFocus() }
+        ignoreErrors { focus.requestFocus() }
     }
 }
 

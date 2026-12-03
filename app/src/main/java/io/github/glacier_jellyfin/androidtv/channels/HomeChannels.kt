@@ -177,7 +177,7 @@ internal class HomeChannels(context: Context) {
         // The launcher loads plain URLs only: a frame grabbed on the device is no picture for it.
         val wideImage = item.thumbUrl?.takeUnless { VideoFrames.isFrame(it) } ?: item.backdropUrl
         val poster = item.posterUrl
-        if (wide && wideImage != null || poster == null) {
+        if ((wide && wideImage != null) || poster == null) {
             wideImage?.let { setPosterArtUri(it.toUri()) }
             setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_16_9)
         } else {

@@ -37,7 +37,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
-import io.github.glacier_jellyfin.androidtv.ui.PageEdge
+import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import java.util.Date
 
@@ -162,7 +162,7 @@ private fun ProfileHeader(profile: PersonProfile) {
             .takeIf { profile.favoriteCount > 0 },
     ).joinToString(" · ")
     Row(
-        Modifier.padding(start = PageEdge.dp, end = PageEdge.dp, top = 150.dp, bottom = 8.dp),
+        Modifier.padding(start = PAGE_EDGE.dp, end = PAGE_EDGE.dp, top = 150.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(36.dp),
     ) {

@@ -53,6 +53,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PinDots
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.parental.PinEntry
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.TvPlatform
@@ -68,7 +69,7 @@ fun ProfilesScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: ProfilesVi
     val firstFocus = remember { FocusRequester() }
     val ready = !state.loading && !state.starting
     LaunchedEffect(ready) {
-        if (ready) runCatching { firstFocus.requestFocus() }
+        if (ready) ignoreErrors { firstFocus.requestFocus() }
     }
 
     // Until the profiles are there (or the start profile opens) the tiles must not react: the
@@ -170,7 +171,7 @@ fun ProfilesScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: ProfilesVi
             PinDots(filled = state.pin.length)
             val padFocus = remember { FocusRequester() }
             PinEntry(state.pin.length, viewModel::pinKey, padFocus)
-            LaunchedEffect(Unit) { runCatching { padFocus.requestFocus() } }
+            LaunchedEffect(Unit) { ignoreErrors { padFocus.requestFocus() } }
         }
     }
 }

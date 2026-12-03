@@ -113,6 +113,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalReduceMotion
 import io.github.glacier_jellyfin.androidtv.core.designsystem.endKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.playback.SubtitleBurnIn
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.updater.UpdateChannel
 import io.github.glacier_jellyfin.androidtv.core.updater.UpdateState
 import io.github.glacier_jellyfin.androidtv.core.updater.pending
@@ -286,8 +287,8 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
     val navFocus = remember { FocusRequester() }
     var inCards by remember { mutableStateOf(false) }
     var inCategories by remember { mutableStateOf(false) }
-    BackHandler(enabled = inCards) { runCatching { categoryFocus.getValue(state.category).requestFocus() } }
-    BackHandler(enabled = inCategories) { runCatching { navFocus.requestFocus() } }
+    BackHandler(enabled = inCards) { ignoreErrors { categoryFocus.getValue(state.category).requestFocus() } }
+    BackHandler(enabled = inCategories) { ignoreErrors { navFocus.requestFocus() } }
     var initialFocusDone by rememberSaveable { mutableStateOf(false) }
     // Closing the language list returns to the button that opened it.
     val languageFocus = remember { FocusRequester() }
@@ -305,7 +306,7 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
                     state.category == SettingsCategory.Account &&
                         runCatching { languageFocus.requestFocus() }.getOrDefault(false)
                     )
-            if (!restored) runCatching { categoryFocus.getValue(state.category).requestFocus() }
+            if (!restored) ignoreErrors { categoryFocus.getValue(state.category).requestFocus() }
         }
         pinWasOpen = pinPrompt != null
     }
@@ -320,7 +321,7 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
         accountDialogWasOpen = accountDialog
     }
     LaunchedEffect(state.languagePicker) {
-        if (state.languagePicker == null && pickerWasOpen) runCatching { languageFocus.requestFocus() }
+        if (state.languagePicker == null && pickerWasOpen) ignoreErrors { languageFocus.requestFocus() }
         pickerWasOpen = state.languagePicker != null
     }
     // A new interface language recreates the activity; once it runs in that language, focus goes back.
@@ -362,7 +363,7 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
         val closed = lastList
         if (openList == null && closed != null) {
             withFrameNanos { }
-            runCatching { listFocus.getValue(closed).requestFocus() }
+            ignoreErrors { listFocus.getValue(closed).requestFocus() }
         }
         lastList = openList
     }
@@ -388,7 +389,7 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
                                 listState.scrollToItem(0)
                                 withFrameNanos { }
                             }
-                            runCatching { firstCard.requestFocus() }
+                            ignoreErrors { firstCard.requestFocus() }
                         }
                         true
                     },
@@ -426,7 +427,7 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
                         }
                         val start = if (direction == LayoutDirection.Rtl) FocusDirection.Right else FocusDirection.Left
                         if (focusManager.moveFocus(start) && !cardsFocus.value) {
-                            runCatching { categoryFocus.getValue(state.category).requestFocus() }
+                            ignoreErrors { categoryFocus.getValue(state.category).requestFocus() }
                         }
                         true
                     },
@@ -2100,7 +2101,7 @@ private fun diagnosticsGroup(diagnostics: DiagnosticsState, viewModel: SettingsV
         } else if (shareOpened) {
             shareOpened = false
             withFrameNanos { }
-            runCatching { shareFocus.requestFocus() }
+            ignoreErrors { shareFocus.requestFocus() }
         }
     }
     val sub = when {
@@ -2204,7 +2205,7 @@ private fun updateRow(state: SettingsUiState, viewModel: SettingsViewModel): Set
         } else if (dialogOpened) {
             dialogOpened = false
             withFrameNanos { }
-            runCatching { showFocus.requestFocus() }
+            ignoreErrors { showFocus.requestFocus() }
         }
     }
     // Busy states keep a button that does nothing: disabling it would drop the focus.

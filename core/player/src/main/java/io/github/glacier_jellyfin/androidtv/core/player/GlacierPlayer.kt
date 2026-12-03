@@ -942,6 +942,7 @@ object GlacierPlayer {
                 eventTime: AnalyticsListener.EventTime,
                 loadEventInfo: LoadEventInfo,
                 mediaLoadData: MediaLoadData,
+                retryCount: Int,
             ) {
                 if (!DebugOptions.segmentLog || mediaLoadData.dataType != C.DATA_TYPE_MEDIA) return
                 Log.i(

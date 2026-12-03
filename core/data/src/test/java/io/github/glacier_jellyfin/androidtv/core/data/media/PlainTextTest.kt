@@ -33,7 +33,8 @@ class PlainTextTest {
 
     @Test
     fun `line breaks and blank lines are tidied`() {
-        assertEquals("One\nTwo\n\nThree", plainText("One<br>Two<br/><br />\n\n\nThree"))
+        val html = "One<br>Two<br/><br />" + "\n".repeat(3) + "Three"
+        assertEquals(listOf("One", "Two", "", "Three").joinToString("\n"), plainText(html))
     }
 
     @Test

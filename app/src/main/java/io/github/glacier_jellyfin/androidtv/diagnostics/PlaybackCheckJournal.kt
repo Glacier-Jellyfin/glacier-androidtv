@@ -1,6 +1,7 @@
 package io.github.glacier_jellyfin.androidtv.diagnostics
 
 import android.content.Context
+import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.player.CheckResult
 import io.github.glacier_jellyfin.androidtv.core.player.PlaybackCheck
 import java.io.File
@@ -79,6 +80,6 @@ class PlaybackCheckJournal(context: Context) {
 
     // The journal only helps the check; failing to write it must not stop the check.
     private fun write(block: () -> Unit) {
-        runCatching(block)
+        ignoreErrors(block)
     }
 }
