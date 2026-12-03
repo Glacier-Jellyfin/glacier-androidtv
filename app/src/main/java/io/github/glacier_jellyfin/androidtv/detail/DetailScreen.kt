@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -117,6 +118,7 @@ import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.isInsertedSpecial
 import io.github.glacier_jellyfin.androidtv.ui.qualityText
+import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import io.github.glacier_jellyfin.androidtv.ui.seasonLabel
 import io.github.glacier_jellyfin.androidtv.ui.yearText
@@ -253,25 +255,38 @@ internal val LocalMiniPlayerFocus = compositionLocalOf<FocusRequester?> { null }
 /** Whether the breadcrumb may take focus: not before the page has held focus, so Play is the default. */
 internal val LocalCrumbFocusable = compositionLocalOf { true }
 
-/** Focuses [region], else [fallback]: at once, and once more a frame later while the page is still being built. */
-private suspend fun restoreFocus(region: FocusRequester?, fallback: FocusRequester) {
-    fun focus(requester: FocusRequester?) =
-        requester != null && runCatching { requester.requestFocus() }.getOrDefault(false)
-    if (focus(region)) return
-    withFrameNanos { }
-    if (!focus(region)) focus(fallback)
+/**
+ * Focuses [region] until [regionHeld] says it has the focus, else [fallback] until [fallbackHeld] does.
+ * The page may be still being built, so the requests go on for a few frames.
+ */
+private suspend fun restoreFocus(
+    region: FocusRequester?,
+    regionHeld: () -> Boolean,
+    fallback: FocusRequester,
+    fallbackHeld: () -> Boolean,
+) {
+    if (region != null && requestFocusUntilHeld(regionHeld, { runCatching { region.requestFocus() } })) return
+    requestFocusUntilHeld(fallbackHeld, { runCatching { fallback.requestFocus() } })
 }
 
 /**
  * Records [name] through [onRegion] when the focus enters this region while the page is the one shown.
  * A page being left loses its focused card, and the focus moving on from there is not the user's.
+ * [focused] always tells the region that holds the focus now.
  */
 private fun Modifier.focusRegion(
     name: String,
     lifecycle: Lifecycle,
+    focused: MutableState<String?>,
     onRegion: (String) -> Unit,
-): Modifier =
-    onFocusChanged { if (it.hasFocus && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onRegion(name) }
+): Modifier = onFocusChanged {
+    if (it.hasFocus) {
+        focused.value = name
+    } else if (focused.value == name) {
+        focused.value = null
+    }
+    if (it.hasFocus && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onRegion(name)
+}
 
 /** Up from the buttons in this row goes to the [mini] player; focus search does not get there out of the page's list. */
 internal fun Modifier.upTo(mini: FocusRequester?): Modifier = if (mini == null) this else focusProperties { up = mini }
@@ -310,6 +325,7 @@ private fun MediaDetail(
     // A page that is already focused once and is built again comes back from the back stack.
     val returning = remember(item.id) { initialFocusDone }
     var lastRegion by rememberSaveable(item.id) { mutableStateOf<String?>(null) }
+    val focusedRegion = remember { mutableStateOf<String?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val seasonsFocus = remember { FocusRequester() }
     val episodesFocus = remember { FocusRequester() }
@@ -333,14 +349,20 @@ private fun MediaDetail(
     // Not in the header item, which may be scrolled out of the list.
     LaunchedEffect(item.id) {
         if (returning) {
-            val region = when (lastRegion) {
+            val name = lastRegion
+            val region = when (name) {
                 "seasons" -> seasonsFocus
                 "episodes" -> episodesFocus
                 "cast" -> castFocus
                 "similar" -> similarFocus
                 else -> null
             }
-            restoreFocus(region, playFocus)
+            restoreFocus(
+                region,
+                { focusedRegion.value == name },
+                playFocus,
+                { focusedRegion.value == "header" },
+            )
         }
     }
     Box(Modifier.fillMaxSize().background(ImagePageGround)) {
@@ -365,7 +387,7 @@ private fun MediaDetail(
                         Row(
                             Modifier.padding(top = 10.dp)
                                 .upTo(crumbFocus.takeIf { crumb.hasFocusable }, LocalMiniPlayerFocus.current)
-                                .focusRegion("header", lifecycle) { lastRegion = it },
+                                .focusRegion("header", lifecycle, focusedRegion) { lastRegion = it },
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
@@ -400,8 +422,10 @@ private fun MediaDetail(
                     // Not while an episode is to take the focus: the first frame must not show Play focused.
                     LaunchedEffect(item.id, state.episodeFocus == null) {
                         if (!initialFocusDone && !returning && state.episodeFocus == null) {
-                            withFrameNanos { }
-                            initialFocusDone = runCatching { playFocus.requestFocus() }.getOrDefault(false)
+                            initialFocusDone = requestFocusUntilHeld(
+                                holds = { focusedRegion.value == "header" },
+                                request = { runCatching { playFocus.requestFocus() } },
+                            )
                         }
                     }
                 }
@@ -411,7 +435,7 @@ private fun MediaDetail(
                             state,
                             viewModel,
                             groupFocus = seasonsFocus,
-                            modifier = Modifier.focusRegion("seasons", lifecycle) { lastRegion = it },
+                            modifier = Modifier.focusRegion("seasons", lifecycle, focusedRegion) { lastRegion = it },
                         )
                     }
                     item(key = "episodes") {
@@ -428,7 +452,7 @@ private fun MediaDetail(
                             },
                             groupFocus = episodesFocus,
                             modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
-                                .focusRegion("episodes", lifecycle) { lastRegion = it },
+                                .focusRegion("episodes", lifecycle, focusedRegion) { lastRegion = it },
                         )
                     }
                 }
@@ -439,7 +463,7 @@ private fun MediaDetail(
                             gap = LocalCardSizes.current.castGap,
                             groupFocus = castFocus,
                             modifier = Modifier.padding(top = FIRST_ROW_TOP.dp)
-                                .focusRegion("cast", lifecycle) { lastRegion = it },
+                                .focusRegion("cast", lifecycle, focusedRegion) { lastRegion = it },
                         ) {
                             items(
                                 details.cast,
@@ -456,7 +480,7 @@ private fun MediaDetail(
                             bottomPadding = LAST_ROW_BOTTOM,
                             groupFocus = similarFocus,
                             modifier = Modifier.padding(top = if (details.cast.isEmpty()) FIRST_ROW_TOP.dp else 0.dp)
-                                .focusRegion("similar", lifecycle) { lastRegion = it },
+                                .focusRegion("similar", lifecycle, focusedRegion) { lastRegion = it },
                         ) {
                             items(state.similar, key = { it.id }) { similar ->
                                 GridCard(
@@ -493,6 +517,7 @@ private fun EpisodeDetail(
     // A page that is already focused once and is built again comes back from the back stack.
     val returning = remember(episode.id) { initialFocusDone }
     var lastRegion by rememberSaveable(episode.id) { mutableStateOf<String?>(null) }
+    val focusedRegion = remember { mutableStateOf<String?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val moreFocus = remember { FocusRequester() }
     val showOpens = viewModel::openShow.takeIf { details.seriesId != null }
@@ -507,7 +532,14 @@ private fun EpisodeDetail(
 
     // Back on the page: focus goes to the region it was left from.
     LaunchedEffect(episode.id) {
-        if (returning) restoreFocus(moreFocus.takeIf { lastRegion == "more" }, playFocus)
+        if (returning) {
+            restoreFocus(
+                moreFocus.takeIf { lastRegion == "more" },
+                { focusedRegion.value == "more" },
+                playFocus,
+                { focusedRegion.value == "header" },
+            )
+        }
     }
 
     Box(Modifier.fillMaxSize().background(ImagePageGround)) {
@@ -555,7 +587,7 @@ private fun EpisodeDetail(
                             Row(
                                 Modifier.padding(top = 6.dp)
                                     .upTo(crumbFocus.takeIf { crumb.hasFocusable }, LocalMiniPlayerFocus.current)
-                                    .focusRegion("header", lifecycle) { lastRegion = it },
+                                    .focusRegion("header", lifecycle, focusedRegion) { lastRegion = it },
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
@@ -575,8 +607,10 @@ private fun EpisodeDetail(
                     }
                     LaunchedEffect(episode.id) {
                         if (!initialFocusDone && !returning) {
-                            withFrameNanos { }
-                            initialFocusDone = runCatching { playFocus.requestFocus() }.getOrDefault(false)
+                            initialFocusDone = requestFocusUntilHeld(
+                                holds = { focusedRegion.value == "header" },
+                                request = { runCatching { playFocus.requestFocus() } },
+                            )
                         }
                     }
                 }
@@ -597,7 +631,7 @@ private fun EpisodeDetail(
                             onClick = viewModel::showEpisode,
                             groupFocus = moreFocus,
                             modifier = Modifier.padding(bottom = 70.dp)
-                                .focusRegion("more", lifecycle) { lastRegion = it },
+                                .focusRegion("more", lifecycle, focusedRegion) { lastRegion = it },
                         )
                     }
                 }

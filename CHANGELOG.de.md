@@ -27,6 +27,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 - Bei Schreibrichtung von rechts nach links stehen die Jahre einer Serie auf ihrer Seite jetzt in derselben Reihenfolge wie überall sonst
 - Die Karte „Als Nächstes“ verdeckt keine Szene nach dem Abspann mehr. Ein Abspann, den der Server bis zum Dateiende markiert, endet jetzt am nächsten Kapitel
 - Nach unten auf der Karte „Als Nächstes“ oder einem Überspringen-Knopf im Player springt jetzt auf die Zeitleiste statt auf den Play-Button
+- Zurück nach dem erneuten Abspielen einer gesehenen Folge zeigt nicht mehr eine andere Folge der Serie
 
 ## [0.11.0] - 2026-11-28
 

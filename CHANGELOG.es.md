@@ -28,6 +28,7 @@ only in English.
 - Con escritura de derecha a izquierda, los años de una serie aparecen ahora en su página en el mismo orden que en el resto de la app
 - La tarjeta «A continuación» ya no tapa una escena después de los créditos. Los créditos que un servidor marca hasta el final del archivo ahora terminan en el siguiente capítulo
 - Abajo en la tarjeta «A continuación» o en un botón de saltar del reproductor ahora va a la línea de tiempo en lugar del botón de reproducir
+- Al volver tras reproducir de nuevo un episodio visto, ya no se muestra otro episodio de la serie
 
 ## [0.11.0] - 2026-11-28
 
