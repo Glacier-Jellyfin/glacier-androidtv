@@ -18,6 +18,7 @@ only in English.
 - Los detalles del episodio muestran primero la fecha de emisión, luego la duración y la hora de finalización
 - Los fondos de las páginas de detalle y del destacado ahora muestran la imagen completa. Se ajusta a la altura y se desvanece suavemente hacia el texto
 - Menos avisos: elegir audio o subtítulos, los favoritos, las marcas de visto y otras acciones con resultado visible ya no muestran ningún aviso
+- Los puntos entre los niveles sobre un título ahora tienen el mismo color que los niveles
 
 ### Correcciones
 - Al abrir un título, el foco vuelve a los botones de reproducción y no a la ruta sobre el título

@@ -193,7 +193,7 @@ private fun Separator(shift: Int) {
             .offset { IntOffset(0, shift) }
             .padding(horizontal = DOT_SPACE.dp)
             .size(DOT.dp)
-            .background(GlacierColors.Ice.copy(alpha = 0.85f), CircleShape),
+            .background(GlacierColors.Mist, CircleShape),
     )
 }
 
