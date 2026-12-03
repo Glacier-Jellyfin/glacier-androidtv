@@ -7,7 +7,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
-## [0.12.0] - 2026-12-02
+## [0.12.0] - 2026-12-03
 
 ### Neu
 - Untertitel-Zeitversatz im Player: Untertitel lassen sich in Schritten von 0,1 s früher oder später setzen. Glacier merkt sich den Versatz für jede Datei und jede Untertitelspur. Eingebrannte Untertitel lassen sich nicht verschieben

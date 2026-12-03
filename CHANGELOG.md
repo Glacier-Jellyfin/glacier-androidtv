@@ -22,7 +22,7 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ## [Unreleased]
 
-## [0.12.0] - 2026-12-02
+## [0.12.0] - 2026-12-03
 
 ### New
 - Subtitle timing in the player: move subtitles earlier or later in steps of 0.1 s. Glacier remembers the timing for each file and subtitle track. Burned-in subtitles cannot be moved
