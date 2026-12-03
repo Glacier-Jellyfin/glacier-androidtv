@@ -41,7 +41,7 @@ fun Modifier.blockKeysWhile(
     if (takeFocus) {
         LaunchedEffect(Unit) {
             if (!hasFocus) {
-                val _ = runCatching { requester.requestFocus() }
+                runCatching { requester.requestFocus() }
             }
         }
     }

@@ -5,5 +5,5 @@ package io.github.glacier_jellyfin.androidtv.core.log
  * consequence, like asking for focus on a view that is gone or writing a log line.
  */
 inline fun <T> ignoreErrors(block: () -> T) {
-    val _ = runCatching(block)
+    runCatching(block)
 }
