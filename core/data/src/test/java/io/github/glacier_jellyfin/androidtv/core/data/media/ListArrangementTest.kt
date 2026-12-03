@@ -43,7 +43,7 @@ class ListArrangementTest {
         val list = ListArrangement.arrange(entries, movies(LibrarySort.Year))
         assertEquals(listOf("Bravo", "Mike", "Zulu", "Alpha", "None"), list.entries.map { it.name })
         assertEquals(ListGroup.Year(2020), list.groups!![0])
-        assertEquals(ListGroup.Unknown, list.groups!!.last())
+        assertEquals(ListGroup.Unknown, list.groups.last())
     }
 
     @Test

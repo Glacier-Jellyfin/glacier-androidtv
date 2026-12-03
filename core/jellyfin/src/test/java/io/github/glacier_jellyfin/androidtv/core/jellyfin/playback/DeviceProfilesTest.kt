@@ -46,7 +46,7 @@ class DeviceProfilesTest {
         // The server converts to the bitstream the receiver takes.
         assertEquals(
             "eac3",
-            profile.transcodingProfiles.single { it.type == DlnaProfileType.VIDEO }.audioCodec!!.split(",").first(),
+            profile.transcodingProfiles.single { it.type == DlnaProfileType.VIDEO }.audioCodec.split(",").first(),
         )
     }
 

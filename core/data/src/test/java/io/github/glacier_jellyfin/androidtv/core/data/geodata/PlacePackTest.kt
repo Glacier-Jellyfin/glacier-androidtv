@@ -128,7 +128,7 @@ class PlacePackTest {
         )
         assertEquals(
             "Madrid, España",
-            PlaceFormatter.format(Place("Madrid", "Comunidad de Madrid", "ES"), Locale("es")),
+            PlaceFormatter.format(Place("Madrid", "Comunidad de Madrid", "ES"), Locale.forLanguageTag("es")),
         )
         assertEquals("Wien, Österreich", PlaceFormatter.format(Place("Wien", "Wien", "AT"), de))
     }

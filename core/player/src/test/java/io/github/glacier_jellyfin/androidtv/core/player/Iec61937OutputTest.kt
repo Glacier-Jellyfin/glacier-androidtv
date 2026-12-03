@@ -69,7 +69,9 @@ class Iec61937OutputTest {
         dtsFrames().take(4).forEach { frame ->
             packer.pack(ByteBuffer.wrap(frame), expected)
             val buffer = ByteBuffer.wrap(frame)
-            while (!output.write(buffer, 1, 0)) Unit
+            do {
+                val written = output.write(buffer, 1, 0)
+            } while (!written)
         }
         track.chunk = Int.MAX_VALUE
         output.write(ByteBuffer.allocate(0), 0, 0)
