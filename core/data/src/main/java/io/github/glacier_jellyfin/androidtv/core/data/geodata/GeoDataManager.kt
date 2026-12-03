@@ -408,13 +408,22 @@ class GeoDataManager internal constructor(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** The number of bytes read into [buffer], or -1 at the end of [input]. */
+    /**
+     * Fills [buffer] from [input], looping over short reads. Returns the number of bytes read, which is less than
+     * the buffer size only at the end of the stream, or -1 if the stream was already at its end.
+     */
     private fun readChunk(
         input: InputStream,
         buffer: ByteArray,
         file: String,
     ): Int = try {
-        input.read(buffer)
+        var filled = 0
+        while (filled < buffer.size) {
+            val n = input.read(buffer, filled, buffer.size - filled)
+            if (n < 0) break
+            filled += n
+        }
+        if (filled == 0) -1 else filled
     } catch (e: IOException) {
         throw GeoException(GeoFailure.Network, "Download of $file interrupted", e)
     }
