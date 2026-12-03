@@ -354,9 +354,12 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
                         val up = event.key == Key.DirectionUp
                         when {
                             up && upNextCollapsed && upNext != null -> upNextWake++
+
                             up && skipHidden && progress.skip != null && prompt == null -> skipWake++
+
                             // Down from the "Up next" card or a skip button lands on the timeline right below it.
                             !up && prompt != null -> showOsd(seekFocus)
+
                             else -> showOsd(playFocus)
                         }
                         true
