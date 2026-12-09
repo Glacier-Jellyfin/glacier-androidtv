@@ -10,3 +10,6 @@ only in English.
 
 ### Nouveautés
 - Glacier parle maintenant français, néerlandais, portugais et italien
+
+### Corrections
+- Un titre sur deux lignes dans la mise en avant ne pousse plus l’étiquette « Continuer à regarder » dans la barre de navigation. La description affiche alors deux lignes

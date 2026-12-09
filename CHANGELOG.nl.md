@@ -10,3 +10,6 @@ only in English.
 
 ### Nieuw
 - Glacier spreekt nu Frans, Nederlands, Portugees en Italiaans
+
+### Opgelost
+- Een titel van twee regels in de spotlight duwt het label ‘Verder kijken’ niet meer tegen de navigatiebalk. De beschrijving toont dan twee regels

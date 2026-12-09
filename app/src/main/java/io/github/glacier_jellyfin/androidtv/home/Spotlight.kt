@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -166,6 +169,8 @@ private fun SpotlightInfo(
 ) {
     val resuming = item.progress != null
     val isEpisode = item.kind == ItemKind.Episode
+    // A title on two lines takes one line from the overview, so the block keeps its height below the navigation.
+    var titleWraps by remember(item.id) { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (resuming) ResumeChip()
         Text(
@@ -175,6 +180,7 @@ private fun SpotlightInfo(
             color = GlacierColors.Ice,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { titleWraps = it.lineCount > 1 },
         )
         if (isEpisode) {
             val episode = episodeText(item)
@@ -197,7 +203,7 @@ private fun SpotlightInfo(
                 it,
                 style = GlacierText.body(21).copy(lineHeight = 34.sp),
                 color = GlacierColors.Ice,
-                maxLines = 3,
+                maxLines = if (titleWraps) 2 else 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.width(820.dp),
             )

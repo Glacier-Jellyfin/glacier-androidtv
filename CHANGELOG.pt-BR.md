@@ -12,3 +12,6 @@ only in English.
 
 ### Novidades
 - O Glacier agora fala francês, holandês, português e italiano
+
+### Correções
+- Um título em duas linhas no destaque não empurra mais a etiqueta “Continuar assistindo” até a barra de navegação. A descrição mostra então duas linhas

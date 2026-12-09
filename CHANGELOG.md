@@ -34,6 +34,7 @@ its language is one of them.
 - The seek preview in the player shows the right picture again instead of a cut across several pictures
 - Videos in MKV files with zlib-compressed tracks play again instead of failing at once (#65)
 - A playback failure no longer lowers the quality of the next start (#65)
+- A spotlight title on two lines no longer pushes the "Continue watching" label into the navigation bar. The description then shows two lines
 
 ## [0.12.0] - 2026-12-03
 

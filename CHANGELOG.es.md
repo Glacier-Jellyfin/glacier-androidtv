@@ -16,6 +16,7 @@ only in English.
 - La vista previa al avanzar en el reproductor vuelve a mostrar la imagen correcta en lugar de un recorte de varias imágenes
 - Los vídeos en archivos MKV con pistas comprimidas con zlib vuelven a reproducirse en lugar de fallar al instante (#65)
 - Un fallo de reproducción ya no reduce la calidad del siguiente inicio (#65)
+- Un título de dos líneas en el destacado ya no empuja la etiqueta «Seguir viendo» hasta la barra de navegación. La descripción muestra entonces dos líneas
 
 ## [0.12.0] - 2026-12-03
 
