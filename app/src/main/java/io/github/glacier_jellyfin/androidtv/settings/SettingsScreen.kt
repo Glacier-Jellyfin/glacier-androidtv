@@ -142,7 +142,6 @@ import io.github.glacier_jellyfin.androidtv.update.publishedDate
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -2462,7 +2461,7 @@ private fun placeNamesOptions(): List<PlaceNamesOption> {
     val integers = NumberFormat.getIntegerInstance(locale)
     return placeNamesChoices().map { level ->
         // The size of the pack of the UI language: the manager downloads only that one.
-        val pack = level?.let { GeoPacks.packFor(it, Locale.getDefault().language) }
+        val pack = level?.let { GeoPacks.packFor(it, locale.language) }
         val raw = pack?.let { stringResource(R.string.place_names_size, megabytesNumber(it.rawSize, locale)) }.orEmpty()
         PlaceNamesOption(
             level = level,

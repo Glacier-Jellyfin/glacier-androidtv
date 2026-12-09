@@ -30,10 +30,7 @@ class GeoDataManagerTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val level = MutableStateFlow<Int?>(15_000)
 
-    private class Blob(
-        val raw: ByteArray,
-        val gz: ByteArray = TestPack.gzip(raw),
-    )
+    private class Blob(val raw: ByteArray, val gz: ByteArray = TestPack.gzip(raw))
 
     // The bundled pack knows Munich, the downloaded ones Oslo, named after the language of the pack. A test can swap
     // the bytes (a new data release).
@@ -78,15 +75,10 @@ class GeoDataManagerTest {
         scope.cancel()
     }
 
-    private fun oslo(
-        language: String,
-        name: String,
-    ) = Blob(TestPack.build(listOf(TestPlace(name, 59.91273, 10.74609, "NO")), level = 1_000, only = listOf(language)))
+    private fun oslo(language: String, name: String) =
+        Blob(TestPack.build(listOf(TestPlace(name, 59.91273, 10.74609, "NO")), level = 1_000, only = listOf(language)))
 
-    private fun finerPack(
-        level: Int,
-        language: String,
-    ): GeoPack {
+    private fun finerPack(level: Int, language: String): GeoPack {
         val blob = finer.getValue(language)
         val sha = if (badChecksum) "0".repeat(64) else sha(blob.gz)
         val multi = language == MULTI
@@ -138,10 +130,7 @@ class GeoDataManagerTest {
 
     private fun bundledFile() = "places-15000-${sha(bundledGz).take(8)}.bin"
 
-    private fun finerFile(
-        level: Int = 1_000,
-        language: String = "en",
-    ) = if (language == MULTI) {
+    private fun finerFile(level: Int = 1_000, language: String = "en") = if (language == MULTI) {
         "places-$level-${sha(finer.getValue(MULTI).gz).take(8)}.bin"
     } else {
         "places-$level-$language-${sha(finer.getValue(language).gz).take(8)}.bin"
@@ -386,6 +375,8 @@ class GeoDataManagerTest {
         dir.mkdirs()
         File(dir, finerFile(language = MULTI)).writeBytes(finer.getValue(MULTI).raw)
         uiLanguage = "de"
+        // The setting is on level 1000 (the test default is the bundled level); no download may happen.
+        level.value = 1_000
         ensure()
         assertTrue(networkOpened.isEmpty())
         assertEquals(GeoDataState.Ready(1_000, finerSize(MULTI)), manager.state.value)

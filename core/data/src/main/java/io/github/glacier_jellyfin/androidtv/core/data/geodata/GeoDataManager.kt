@@ -192,10 +192,7 @@ class GeoDataManager internal constructor(
     }
 
     /** Publishes [state] and the pack that answers lookups with it: the chosen one when ready, else a fallback. */
-    private fun publish(
-        state: GeoDataState,
-        usablePack: GeoPack?,
-    ) {
+    private fun publish(state: GeoDataState, usablePack: GeoPack?) {
         usable = usablePack
         _state.value = state
     }
@@ -220,10 +217,7 @@ class GeoDataManager internal constructor(
     }
 
     /** The file is no pack: drop it and fetch it again. */
-    private fun broken(
-        pack: GeoPack,
-        error: Exception,
-    ) {
+    private fun broken(pack: GeoPack, error: Exception) {
         warn("Place pack ${pack.file} is broken, fetching it again", error)
         dropReader()
         fileOf(pack).delete()
@@ -324,10 +318,9 @@ class GeoDataManager internal constructor(
         }
         // Lookups use the fallback while the pack of the UI language comes in.
         val fallbackFile = fallback?.let(::fileOf)
-        if (fallback != null && fallbackFile != null && fallback.level == GeoPacks.BUNDLED_LEVEL &&
-            !isComplete(fallbackFile)
-        ) {
-            install(fallback, fallbackFile, bundled) {}
+        if (fallback != null && fallbackFile != null) {
+            val needsUnpacking = fallback.level == GeoPacks.BUNDLED_LEVEL && !isComplete(fallbackFile)
+            if (needsUnpacking) install(fallback, fallbackFile, bundled) {}
         }
         val fallbackReady = fallbackFile != null && isComplete(fallbackFile)
         val usableFallback = fallback.takeIf { fallbackReady }

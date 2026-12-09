@@ -44,9 +44,6 @@
 
     <!-- Profiles -->
     <string name="profiles_title">Qui regarde ?</string>
-    <string name="platform_android_tv" translatable="false">Android TV</string>
-    <string name="platform_google_tv" translatable="false">Google TV</string>
-    <string name="platform_fire_tv" translatable="false">Fire TV</string>
     <string name="profiles_other_user">Autre utilisateur</string>
     <string name="profiles_server_line">%1$s · Jellyfin %2$s · Glacier %3$s</string>
     <string name="pin_title">Code PIN de %1$s</string>
@@ -361,7 +358,6 @@
     <string name="track_off">Désactivés</string>
     <string name="track_forced">Forcés</string>
     <string name="track_sdh">SDH</string>
-    <string name="track_cc" translatable="false">CC</string>
     <string name="track_sing_along">Karaoké</string>
     <string name="track_commentary">Commentaire</string>
     <string name="track_audio_description">Audiodescription</string>
