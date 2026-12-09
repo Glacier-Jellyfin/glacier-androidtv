@@ -19,7 +19,7 @@ workflow, so both run as part of a release.
 
 | Script | What it does | Run by |
 |---|---|---|
-| `release-notes.sh` | Prints the changelog section of one version, with the German and Spanish sections below it, for the in-app update dialog. | `release.yml` |
+| `release-notes.sh` | Prints the changelog section of one version, with the translated sections (German, Spanish, French, Dutch, Brazilian and European Portuguese, Italian) below it, for the in-app update dialog. | `release.yml` |
 | `store-notes.sh` | Copies the short store release notes of a stable version to an output folder, and fails if one is missing or longer than 500 characters. | `release.yml` and `stores.yml` |
 | `play-listing.sh` | Updates the Google Play store listing of each language from `fastlane/metadata/android`. | `stores.yml` |
 | `amazon-submit.sh` | Submits the Amazon APK with its store texts, graphics, screenshots and video through the Amazon App Submission API. | `stores.yml` |
@@ -43,10 +43,11 @@ workflow, so both run as part of a release.
 
 ## geodata
 
+The packs are built in the repository [glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata) (`scripts/build-places.py` and the `Geodata` workflow there). Only the pin script is here.
+
 | Script | What it does | Run by |
 |---|---|---|
-| `build-places.py` | Builds the offline place packs (`places-<level>.bin.gz`, populated places of GeoNames with region names in English, German and Spanish) and prints the Kotlin lines for the app's table of pinned packs; `--stats` also writes the size statistics. | The `Geodata` workflow; by hand only for development (downloads about 600 MB from GeoNames into a cache folder) |
-| `pin-release.py` | Pins the app to a release of the `Geodata` workflow: verifies its attestation and checksums, then rewrites `GeoPacks.kt` and the bundled asset `places-15000.pack`. | By hand after the `Geodata` workflow (needs `gh` for the attestation check) |
+| `pin-release.py` | Pins the app to a release of the `Geodata` workflow of [glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata): verifies its attestation and checksums (the manifest lists all 29 packs), then rewrites `GeoPacks.kt` and the bundled asset `places-15000.pack`. | By hand after the `Geodata` workflow (needs `gh` for the attestation check) |
 
 ## website
 

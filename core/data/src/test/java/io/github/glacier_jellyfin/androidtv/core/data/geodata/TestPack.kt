@@ -23,13 +23,24 @@ data class TestPlace(
     val localized: Map<String, String> = emptyMap(),
 )
 
-/** Writes binary format v1 (see [PlacePack]) for tests. */
+/** Writes binary format v2 or v1 (see [PlacePack]) for tests. */
 object TestPack {
-    val LANGUAGES = listOf("en", "de", "es")
+    val LANGUAGES = listOf("en", "de", "es", "fr", "it", "nl", "pt")
+
+    /** The languages a v1 pack holds. */
+    val LANGUAGES_V1 = LANGUAGES.take(3)
 
     private const val CELLS = 180 * 360
 
-    fun build(places: List<TestPlace>, level: Int = 15_000): ByteArray {
+    fun build(
+        places: List<TestPlace>,
+        level: Int = 15_000,
+        version: Int = 2,
+        /** The language table; null: all languages of the version. A downloaded pack holds one language. */
+        only: List<String>? = null,
+    ): ByteArray {
+        val languages = only ?: if (version == 1) LANGUAGES_V1 else LANGUAGES
+        val shift = if (version == 1) 2 else 3
         val sorted = places.sortedWith(compareBy({ cell(it.lat, it.lon) }, { micro(it.lat) }, { micro(it.lon) }))
         val admins = sorted.mapNotNull { it.admin1 }.distinct().sortedWith(compareBy({ it.country }, { it.name }))
 
@@ -47,12 +58,12 @@ object TestPack {
         val localized = ArrayList<Pair<Long, Int>>()
         sorted.forEachIndexed { i, p ->
             p.localized.forEach { (lang, text) ->
-                localized += ((i.toLong() shl 2) or index(lang).toLong()) to name(text)
+                localized += ((i.toLong() shl shift) or index(languages, lang).toLong()) to name(text)
             }
         }
         admins.forEachIndexed { a, admin ->
             admin.localized.forEach { (lang, text) ->
-                localized += (((sorted.size + a).toLong() shl 2) or index(lang).toLong()) to name(text)
+                localized += (((sorted.size + a).toLong() shl shift) or index(languages, lang).toLong()) to name(text)
             }
         }
         localized.sortBy { it.first }
@@ -65,7 +76,7 @@ object TestPack {
         for (c in 1..CELLS) cellIndex[c] += cellIndex[c - 1]
 
         val languagesOffset = 64
-        val cellOffset = languagesOffset + LANGUAGES.size * 4
+        val cellOffset = languagesOffset + languages.size * 4
         val entriesOffset = cellOffset + (CELLS + 1) * 4
         val adminOffset = entriesOffset + sorted.size * 16
         val localizedOffset = adminOffset + admins.size * 8
@@ -73,11 +84,11 @@ object TestPack {
         val nameBytes = names.toByteArray()
         val buf = ByteBuffer.allocate((namesOffset + nameBytes.size + 3) and 3.inv()).order(ByteOrder.LITTLE_ENDIAN)
         buf.put("GLPL".toByteArray())
-        buf.putShort(1).putShort(0).putInt(level).putInt(20_261_127)
-        buf.putInt(sorted.size).putInt(admins.size).putInt(localized.size).putInt(LANGUAGES.size)
+        buf.putShort(version.toShort()).putShort(0).putInt(level).putInt(20_261_127)
+        buf.putInt(sorted.size).putInt(admins.size).putInt(localized.size).putInt(languages.size)
         buf.putInt(languagesOffset).putInt(cellOffset).putInt(entriesOffset).putInt(adminOffset)
         buf.putInt(localizedOffset).putInt(namesOffset).putInt(nameBytes.size).putInt(0)
-        LANGUAGES.forEach { buf.put(it.toByteArray()).put(0).put(0) }
+        languages.forEach { buf.put(it.toByteArray()).put(0).put(0) }
         cellIndex.forEach { buf.putInt(it) }
         sorted.forEachIndexed { i, p ->
             buf.putInt(micro(p.lat)).putInt(micro(p.lon))
@@ -95,7 +106,7 @@ object TestPack {
         GZIPOutputStream(out).use { it.write(bytes) }
     }.toByteArray()
 
-    private fun index(lang: String) = LANGUAGES.indexOf(lang).also { require(it >= 0) }
+    private fun index(languages: List<String>, lang: String) = languages.indexOf(lang).also { require(it >= 0) }
 
     private fun micro(degrees: Double) = (degrees * 100_000).roundToInt()
 

@@ -1,0 +1,35 @@
+A TV volta a ser sua.
+
+O Glacier leva o seu servidor Jellyfin para a sala. Ele foi feito para o controle remoto desde o primeiro dia, então o caminho até o seu próximo filme continua curto.
+
+O Glacier precisa do seu próprio servidor Jellyfin, versão 12.0 ou mais recente. Ele não traz filmes, séries nem músicas.
+
+PARA O SISTEMA DE SOM
+TrueHD e DTS-HD chegam ao seu receiver exatamente como estão no disco, mesmo onde o Android só repassa o núcleo DTS ou desiste do TrueHD. Se nada passar, o servidor converte para E-AC-3 e o som surround é mantido.
+
+PARA A PRÓPRIA TV
+O Dolby Vision é reproduzido até em UHD Blu-rays com perfil 7, convertido no próprio dispositivo. A TV muda para a taxa de quadros do filme. Antes disso, o Glacier verifica com arquivos de teste reais o que a sua TV consegue reproduzir.
+
+PARA TODOS NO SOFÁ
+Cada pessoa tem um perfil com imagem, cor e progresso próprios. O perfil infantil mostra só o que combina com a idade, e o PIN é digitado com o direcional. Quando chega uma TV nova, as configurações vão junto.
+
+O QUE O CONTROLE REMOTO FAZ
+• OK pula a abertura. Os resumos se pulam sozinhos.
+• Ao avançar, aparecem miniaturas, para você parar na cena certa.
+• O próximo episódio fica pronto antes de os créditos terminarem.
+• A barra de A a Z salta direto para a letra, mesmo em bibliotecas grandes.
+
+A ESTANTE AO LADO
+• Música com letras grandes em tela cheia, videoclipes na fila e um mini player que fica enquanto você navega
+• Fotos e vídeos caseiros por pasta, como galeria ou apresentação
+• TV ao vivo com prévia em andamento, guia de programação, gravações, pausa e retrocesso
+
+AS LETRAS MIÚDAS
+• A busca também encontra títulos que ainda não estão no seu servidor. Solicite-os pelo Seerr com o plugin Jellyfin Enhanced.
+• Várias versões de um título, como 4K e 1080p ou a versão do diretor, com a certa escolhida para a sua TV
+• Continuar assistindo e canais na tela inicial do Android TV (não no Fire TV)
+• Inglês, alemão, espanhol, francês, holandês, italiano e português, nove cores de destaque e um layout compacto
+
+O Glacier é gratuito e de código aberto sob a GPL-3.0. Ele não mostra anúncios e não exige conta.
+
+O Glacier não é afiliado ao projeto Jellyfin.

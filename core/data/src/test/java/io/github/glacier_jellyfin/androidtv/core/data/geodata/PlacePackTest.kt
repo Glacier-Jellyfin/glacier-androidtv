@@ -46,6 +46,70 @@ class PlacePackTest {
     }
 
     @Test
+    fun `reads the languages added in v2 and falls back to the stored name`() {
+        val turin = TestAdmin("IT", "Piedmont", mapOf("it" to "Piemonte", "fr" to "Piemont"))
+        val list = listOf(
+            TestPlace(
+                "Turin",
+                45.07049,
+                7.68682,
+                "IT",
+                turin,
+                mapOf("it" to "Torino", "pt" to "Turim", "nl" to "Turijn"),
+            ),
+        )
+        assertEquals(Place("Torino", "Piemonte", "IT", "Turin", "Piedmont"), pack(list).nearest(45.07, 7.69, "it"))
+        assertEquals("Turim", pack(list).nearest(45.07, 7.69, "pt")?.name)
+        assertEquals("Turijn", pack(list).nearest(45.07, 7.69, "nl")?.name)
+        // The language code is the plain language: a region suffix is ignored.
+        assertEquals("Turim", pack(list).nearest(45.07, 7.69, "pt-BR")?.name)
+        assertEquals("Turim", pack(list).nearest(45.07, 7.69, "pt_PT")?.name)
+        // French has a region record but no place record: the stored place name, the localized region.
+        assertEquals(Place("Turin", "Piemont", "IT", "Turin", "Piedmont"), pack(list).nearest(45.07, 7.69, "fr"))
+        // No record at all in German, none for a language the pack does not know.
+        assertEquals(Place("Turin", "Piedmont", "IT"), pack(list).nearest(45.07, 7.69, "de"))
+        assertEquals(Place("Turin", "Piedmont", "IT"), pack(list).nearest(45.07, 7.69, "ja"))
+    }
+
+    @Test
+    fun `reads a downloaded pack that holds a single language`() {
+        val list = listOf(TestPlace("Munich", 48.13743, 11.57549, "DE", bavaria, mapOf("de" to "München")))
+        val single = PlacePack.of(ByteBuffer.wrap(TestPack.build(list, only = listOf("de"))))
+        assertEquals(Place("München", "Bayern", "DE", "Munich", "Bavaria"), single.nearest(48.14, 11.58, "de"))
+        // Any other language, known to the app or not, gets the stored names.
+        assertEquals(Place("Munich", "Bavaria", "DE"), single.nearest(48.14, 11.58, "en"))
+        assertEquals(Place("Munich", "Bavaria", "DE"), single.nearest(48.14, 11.58, "ja"))
+        val file = folder.newFile("de.bin").also { it.writeBytes(TestPack.build(list, only = listOf("de"))) }
+        PlacePack.check(file)
+    }
+
+    @Test
+    fun `still reads a v1 pack with its three languages`() {
+        val v1 = TestPack.build(places, version = 1)
+        assertEquals(1, v1[4].toInt())
+        val old = PlacePack.of(ByteBuffer.wrap(v1))
+        assertEquals(Place("München", "Bayern", "DE", "Munich", "Bavaria"), old.nearest(48.14, 11.58, "de"))
+        assertEquals(Place("Munich", "Bavaria", "DE"), old.nearest(48.14, 11.58, "en"))
+        // A language v1 does not hold.
+        assertEquals(Place("Munich", "Bavaria", "DE"), old.nearest(48.14, 11.58, "it"))
+        val file = folder.newFile("old.bin").also { it.writeBytes(v1) }
+        PlacePack.check(file)
+    }
+
+    @Test
+    fun `rejects a pack with more languages than its version allows`() {
+        val v2 = TestPack.build(places)
+        // languageCount (offset 28) of 9 is more than 8.
+        assertThrows(BrokenPackException::class.java) {
+            PlacePack.of(ByteBuffer.wrap(v2.copyOf().also { it[28] = 9 }))
+        }
+        // A v1 header with 7 languages is more than 4.
+        assertThrows(BrokenPackException::class.java) {
+            PlacePack.of(ByteBuffer.wrap(v2.copyOf().also { it[4] = 1 }))
+        }
+    }
+
+    @Test
     fun `finds a place across a cell border`() {
         val east = listOf(TestPlace("Neighbour", 50.5, 12.004, "DE"))
         assertEquals("Neighbour", pack(east).nearest(50.5, 11.9995, "en")?.name)
@@ -95,7 +159,7 @@ class PlacePackTest {
             good.copyOf(40),
             good.copyOf(good.size - 100),
             good.copyOf().also { it[0] = 'X'.code.toByte() },
-            good.copyOf().also { it[4] = 2 },
+            good.copyOf().also { it[4] = 3 },
             good.copyOf().also { it[40] = 0x03 },
         )
         broken.forEach { bytes ->

@@ -30,19 +30,23 @@ data class Place(
     val plainAdmin1: String? = admin1,
 )
 
-/** The pack file is not a valid pack of format v1; the manager deletes it and downloads it again. */
+/** The pack file is not a valid pack of format v1 or v2; the manager deletes it and downloads it again. */
 class BrokenPackException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 /**
- * A place pack of binary format v1 (`places-<level>.bin`, the unpacked `.gz` release asset), read in place from a
- * memory-mapped file. All integers are little-endian and every section starts at a 4-byte aligned offset.
+ * A place pack of binary format v2 or v1 (the unpacked `.gz` release asset), read in place from a memory-mapped file.
+ * The bundled pack holds all languages, a downloaded one only one (languageCount 1, language index 0). v2 holds up to
+ * 8 languages (`en`, `de`, `es`, `fr`, `it`, `nl`, `pt`), v1 up to 4 (`en`, `de`,
+ * `es`) and differs only in the key of the localized names. All integers are little-endian and every section
+ * starts at a 4-byte aligned offset. The format is specified in `docs/FORMAT.md` of the repository
+ * Glacier-Jellyfin/glacier-geodata (the summary below is for reading the code).
  *
  * Header, 64 bytes at offset 0:
  *
  * | off | type | field |
  * |---|---|---|
  * | 0 | 4 bytes | magic `GLPL` |
- * | 4 | u16 | version = 1 |
+ * | 4 | u16 | version = 2 (1 is read as well) |
  * | 6 | u16 | flags = 0 |
  * | 8 | u32 | minPopulation (the level) |
  * | 12 | u32 | dataDate, yyyymmdd |
@@ -60,8 +64,8 @@ class BrokenPackException(message: String, cause: Throwable? = null) : IOExcepti
  * | 60 | u32 | reserved = 0 |
  *
  * Sections:
- * - Languages, languageCount x 4 bytes: 2 ASCII bytes ISO 639-1 code and 2 zero bytes (`en`, `de`, `es`). A language
- *   index is a position in this table.
+ * - Languages, languageCount x 4 bytes: 2 ASCII bytes ISO 639-1 code and 2 zero bytes (`en`, `de`, `es`, `fr`, `it`,
+ *   `nl`, `pt` in v2). A language index is a position in this table.
  * - Cell index, (180 * 360 + 1) x u32, a grid of 1 degree cells with
  *   `cell(lat, lon) = (floor(lat) + 90) * 360 + (floor(lon) + 180)`, lat clamped to [-90, 89.99999] and lon
  *   normalised to [-180, 180). `cellIndex[c]` is the index of the first entry of cell c, `cellIndex[64800]` is
@@ -70,9 +74,9 @@ class BrokenPackException(message: String, cause: Throwable? = null) : IOExcepti
  *   degrees, 2 bytes ASCII country code (zero bytes if missing), u16 admin1 index (0xFFFF = none), u32 offset of the
  *   name in the name blob.
  * - Admin1 table, admin1Count x 8 bytes: 2 bytes country code, u16 reserved, u32 name offset.
- * - Localized names, localizedCount x 8 bytes sorted by key: u32 key = `(target shl 2) or languageIndex` with target
- *   the entry index for a place and `entryCount + admin1 index` for an admin1 region; u32 name offset. A record
- *   exists only where the localized name differs from the stored GeoNames name.
+ * - Localized names, localizedCount x 8 bytes sorted by key: u32 key = `(target shl 3) or languageIndex` (v1: `shl 2`)
+ *   with target the entry index for a place and `entryCount + admin1 index` for an admin1 region; u32 name offset.
+ *   A record exists only where the localized name differs from the stored GeoNames name.
  * - Name blob: strings of a u16 byte length and UTF-8 bytes; offsets point at the length prefix.
  *
  * Lookup: nearest entry by haversine (radius 6371.0088 km) over the cell of the query and its neighbours, widening
@@ -88,8 +92,8 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
 
     /**
      * The place nearest to the point, or null when none is within [MAX_KM]. [language] is an ISO 639-1 code such as
-     * `de`; the GeoNames names are used where the pack has no name in it. Throws [BrokenPackException] when the data
-     * contradicts itself.
+     * `de`; a region suffix (`pt-BR`) is ignored. The GeoNames names are used where the pack has no name in it.
+     * Throws [BrokenPackException] when the data contradicts itself.
      */
     @Suppress("CyclomaticComplexMethod") // one pass over the cells, split up it would only be harder to follow
     fun nearest(
@@ -172,7 +176,8 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
         return "${a.toChar()}${b.toChar()}"
     }
 
-    private fun languageIndex(language: String): Int {
+    private fun languageIndex(requested: String): Int {
+        val language = requested.substringBefore('-').substringBefore('_')
         if (language.length != 2) return -1
         for (i in 0 until layout.languageCount) {
             val at = layout.languages + i * 4
@@ -188,7 +193,7 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
     /** The localized name of [target] in language index [lang], or null. */
     private fun localized(target: Long, lang: Int): String? {
         if (lang < 0) return null
-        val key = (target shl 2) or lang.toLong()
+        val key = (target shl layout.languageBits) or lang.toLong()
         var low = 0
         var high = layout.localizedCount - 1
         while (low <= high) {
@@ -237,6 +242,8 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
         val admin1Count: Int,
         val localizedCount: Int,
         val languageCount: Int,
+        /** Bits of a localized key that hold the language index: 2 in v1, 3 in v2. */
+        val languageBits: Int,
         val languages: Int,
         val cellIndex: Int,
         val entries: Int,
@@ -251,14 +258,15 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
         const val MAX_KM = 50.0
 
         private const val HEADER_SIZE = 64
-        private const val VERSION = 1
+        private const val VERSION_1 = 1
+        private const val VERSION_2 = 2
         private const val ROWS = 180
         private const val COLS = 360
         private const val ENTRY_SIZE = 16
         private const val ADMIN_SIZE = 8
         private const val LOCALIZED_SIZE = 8
         private const val NO_ADMIN = 0xFFFF
-        private const val MAX_LANGUAGES = 64
+        private const val MAX_LANGUAGES = 8
         private const val SCALE = 100_000.0
         private const val MAX_LAT = 89.99999
         private const val POLE_LAT = 89.0
@@ -303,7 +311,7 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
             if (size < HEADER_SIZE || header.limit() < HEADER_SIZE) throw BrokenPackException("Pack is too short")
             for (i in MAGIC.indices) if (header.get(i) != MAGIC[i]) throw BrokenPackException("Bad magic")
             val version = header.getShort(4).toInt() and 0xFFFF
-            if (version != VERSION) throw BrokenPackException("Unsupported version $version")
+            if (version != VERSION_1 && version != VERSION_2) throw BrokenPackException("Unsupported version $version")
 
             fun u32(at: Int) = header.getInt(at).toLong() and 0xFFFFFFFFL
             val entryCount = u32(16)
@@ -317,7 +325,9 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
             val localized = u32(48)
             val names = u32(52)
             val namesSize = u32(56)
-            if (admin1Count > NO_ADMIN || languageCount > MAX_LANGUAGES || entryCount > Int.MAX_VALUE / ENTRY_SIZE) {
+            val languageBits = if (version == VERSION_1) 2 else 3
+            val tooManyLanguages = languageCount > MAX_LANGUAGES || languageCount > (1L shl languageBits)
+            if (admin1Count > NO_ADMIN || tooManyLanguages || entryCount > Int.MAX_VALUE / ENTRY_SIZE) {
                 throw BrokenPackException("Implausible counts")
             }
             val sections = listOf(
@@ -340,6 +350,7 @@ class PlacePack private constructor(private val buf: ByteBuffer, private val lay
                 admin1Count = admin1Count.toInt(),
                 localizedCount = localizedCount.toInt(),
                 languageCount = languageCount.toInt(),
+                languageBits = languageBits,
                 languages = languages.toInt(),
                 cellIndex = cellIndex.toInt(),
                 entries = entries.toInt(),

@@ -79,4 +79,4 @@ internal fun progressMegabytes(bytes: Long, locale: Locale): String {
 
 /** The levels the setting offers: off first (null), then the packs coarsest first, all places last. */
 internal fun placeNamesChoices(): List<Int?> = listOf<Int?>(null) +
-    GeoPacks.ALL.map { it.level }.filter { it != 0 }.sortedDescending() + 0
+    GeoPacks.LEVELS.filter { it != 0 }.sortedDescending() + 0

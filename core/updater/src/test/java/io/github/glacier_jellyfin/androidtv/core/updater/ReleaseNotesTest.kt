@@ -53,6 +53,73 @@ class ReleaseNotesTest {
         )
     }
 
+    private val portuguese = """
+        ### Improved
+        - Faster libraries (#12)
+
+        <details lang="pt-BR">
+        <summary>Português (Brasil)</summary>
+
+        <h3>Melhorado</h3>
+        <ul>
+        <li>Bibliotecas mais rápidas (#12)</li>
+        </ul>
+        </details>
+
+        <details lang="pt-PT">
+        <summary>Português (Portugal)</summary>
+
+        <h3>Melhorado</h3>
+        <ul>
+        <li>Bibliotecas mais rápidas, a sério (#12)</li>
+        </ul>
+        </details>
+    """.trimIndent()
+
+    private fun first(body: String, tag: String) =
+        ReleaseNotes.parse(ReleaseNotes.localized(body, tag), "Changes").single().items.single().text
+
+    @Test
+    fun `European Portuguese gets its own translation`() {
+        assertEquals("Bibliotecas mais rápidas, a sério", first(portuguese, "pt-PT"))
+    }
+
+    @Test
+    fun `Brazilian Portuguese gets its own translation`() {
+        assertEquals("Bibliotecas mais rápidas", first(portuguese, "pt-BR"))
+    }
+
+    @Test
+    fun `other Portuguese regions and plain pt fall back to the Brazilian translation`() {
+        assertEquals("Bibliotecas mais rápidas", first(portuguese, "pt"))
+        assertEquals("Bibliotecas mais rápidas", first(portuguese, "pt-AO"))
+    }
+
+    @Test
+    fun `European Portuguese without its translation falls back to the Brazilian one`() {
+        val brazilianOnly = portuguese.substringBefore("<details lang=\"pt-PT\">")
+        assertEquals("Bibliotecas mais rápidas", first(brazilianOnly, "pt-PT"))
+    }
+
+    @Test
+    fun `a region without a translation falls back to the language`() {
+        assertEquals("Schnellere Bibliotheken & <Suche>", first(bilingual, "de-AT"))
+    }
+
+    @Test
+    fun `Portuguese does not leak into other languages`() {
+        assertEquals("Faster libraries", first(portuguese, "es-ES"))
+    }
+
+    @Test
+    fun `candidates go from the region to the language`() {
+        assertEquals(listOf("pt-PT", "pt", "pt-BR"), ReleaseNotes.candidates("pt-PT"))
+        assertEquals(listOf("pt-BR", "pt"), ReleaseNotes.candidates("pt-BR"))
+        assertEquals(listOf("pt", "pt-BR"), ReleaseNotes.candidates("pt"))
+        assertEquals(listOf("de-AT", "de"), ReleaseNotes.candidates("de-AT"))
+        assertEquals(listOf("de"), ReleaseNotes.candidates("de"))
+    }
+
     @Test
     fun `older apps read only the English notes`() {
         assertEquals(

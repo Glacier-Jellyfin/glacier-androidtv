@@ -129,7 +129,7 @@ New TV? The settings come along.
 - Audio and subtitle preferences synced with your Jellyfin account
 - On the Android TV home screen itself, before you open Glacier: "Watch next"
   and up to three rows of your choice
-- English, German and Spanish user interface, accent colours and a compact layout
+- English, German, Spanish, French, Dutch, Italian and Portuguese (Brazil and Portugal) user interface, accent colours and a compact layout
 - When playback fails, the message names the error and shows a QR code to
   download the log for a bug report. Settings › System also sends a cleaned
   log to your server

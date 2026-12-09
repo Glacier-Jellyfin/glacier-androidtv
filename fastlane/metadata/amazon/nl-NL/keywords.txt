@@ -1,0 +1,1 @@
+jellyfin, mediaserver, mediaspeler, thuisbioscoop, zelfhosten, films, series, muziek, liveTV, opensource

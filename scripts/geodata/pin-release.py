@@ -1,30 +1,36 @@
 #!/usr/bin/env python3
-"""Pins the app to a geodata release made by the Geodata workflow.
+"""Pins the app to a geodata release made by the Geodata workflow of Glacier-Jellyfin/glacier-geodata.
 
 GeoNames changes daily, so a local build never equals the published packs. The app has to
 pin exactly what the workflow published: this script takes the release, verifies it and
 writes the result into the repository.
 
     python3 -I scripts/geodata/pin-release.py geodata-2026-11
-        [--repo Glacier-Jellyfin/glacier-androidtv] [--skip-attestation]
+        [--repo Glacier-Jellyfin/glacier-geodata] [--skip-attestation]
 
 Steps:
-  1. Reads the release from the GitHub API (not draft, not pre-release, the five
-     places-<level>.bin.gz and manifest.json present).
+  1. Reads the release from the GitHub API (not draft, not pre-release, manifest.json and all 29
+     packs present: places-15000.bin.gz with all languages, and places-<level>-<language>.bin.gz
+     for the levels 5000, 1000, 500, all and the languages en, de, es, fr, it, nl, pt).
   2. Downloads manifest.json and places-15000.bin.gz into a fresh temporary folder. Only
      https://api.github.com and https://github.com are asked; redirects are followed only to
      github.com, api.github.com and *.githubusercontent.com (where GitHub keeps the assets).
   3. Verifies the build provenance attestation of both files with `gh attestation verify`
-     (signer workflow .github/workflows/geodata.yml, ref refs/heads/main). Without `gh` the
+     (--repo <repo>, signer workflow <repo>/.github/workflows/geodata.yml, ref refs/heads/main). Without `gh` the
      commands are printed and the script stops, unless --skip-attestation is given.
-  4. Checks the manifest and the downloaded pack (sha256, sizes, header of the format).
-  5. Rewrites BASE_URL and the table ALL in GeoPacks.kt and writes the verified pack as
-     app/src/main/assets/geodata/places-15000.pack (same bytes as the .gz; the Android build
-     would gunzip an asset ending in .gz).
+  4. Checks the manifest (exactly the 29 files in order, sizes against the release assets, all
+     languages of a level hold the same places) and the downloaded pack (sha256, sizes, header
+     of the format, seven languages). The other 28 packs are not downloaded: their checksums
+     come from the attested manifest, which the app then pins.
+  5. Rewrites BASE_URL and the table ALL in GeoPacks.kt (one entry per file, with its language)
+     and writes the verified pack as app/src/main/assets/geodata/places-15000.pack (same bytes
+     as the .gz; the Android build would gunzip an asset ending in .gz).
 
 Afterwards run ./gradlew :core:data:testDebugUnitTest and commit GeoPacks.kt and
 places-15000.pack together. GITHUB_TOKEN or GH_TOKEN is used for the API if set (optional).
-Python 3 standard library only.
+Python 3 standard library only. The packs are built by scripts/build-places.py in the geodata repository
+(https://github.com/Glacier-Jellyfin/glacier-geodata), which also specifies the format (docs/FORMAT.md). The release
+geodata-2026-11 was made in this repository (--repo Glacier-Jellyfin/glacier-androidtv) before that move.
 """
 from __future__ import annotations
 
@@ -48,13 +54,15 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file_
 GEOPACKS_KT = os.path.join(REPO_ROOT, "core", "data", "src", "main", "java", "io", "github", "glacier_jellyfin",
                            "androidtv", "core", "data", "geodata", "GeoPacks.kt")
 ASSET = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "geodata", "places-15000.pack")
-DEFAULT_REPO = "Glacier-Jellyfin/glacier-androidtv"
+DEFAULT_REPO = "Glacier-Jellyfin/glacier-geodata"
 USER_AGENT = "glacier-geodata-pin/1.0"
 TAG_RE = re.compile(r"^geodata-[0-9]{4}-(0[1-9]|1[0-2])(\.[0-9]+)?$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 DATE_RE = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 LEVELS = (15000, 5000, 1000, 500, "all")
+LANGS = ("en", "de", "es", "fr", "it", "nl", "pt")
+MANIFEST_VERSION = 2
 MANIFEST = "manifest.json"
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_RAW = 512 * 1024 * 1024
@@ -70,8 +78,13 @@ def log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def pack_file(level) -> str:
-    return f"places-{level}.bin.gz"
+def pack_file(level, language: str | None = None) -> str:
+    return f"places-{level}.bin.gz" if language is None else f"places-{level}-{language}.bin.gz"
+
+
+def expected_packs() -> list[tuple]:
+    """(level, language) of every file in manifest order: 15000 once with all languages, the others per language."""
+    return [(15000, None)] + [(level, lang) for level in LEVELS[1:] for lang in LANGS]
 
 
 def host_allowed(url: str) -> bool:
@@ -132,7 +145,7 @@ def check_release(release: dict, tag: str) -> dict[str, int]:
     if release.get("prerelease"):
         raise PinError("the release is marked as pre-release")
     sizes = {a.get("name"): a.get("size") for a in release.get("assets") or [] if isinstance(a, dict)}
-    missing = [n for n in [pack_file(lv) for lv in LEVELS] + [MANIFEST] if n not in sizes]
+    missing = [n for n in [pack_file(lv, lang) for lv, lang in expected_packs()] + [MANIFEST] if n not in sizes]
     if missing:
         raise PinError("assets missing in the release: " + ", ".join(missing))
     return sizes
@@ -181,30 +194,39 @@ def is_int(value) -> bool:
 
 
 def check_manifest(manifest, sizes: dict[str, int]) -> list[dict]:
-    if not isinstance(manifest, dict) or manifest.get("formatVersion") != 1:
-        raise PinError("manifest: formatVersion is not 1")
+    if not isinstance(manifest, dict) or manifest.get("formatVersion") != MANIFEST_VERSION:
+        raise PinError(f"manifest: formatVersion is not {MANIFEST_VERSION}")
     date = manifest.get("dataDate")
     if not isinstance(date, str) or not DATE_RE.match(date):
         raise PinError(f"manifest: bad dataDate {date!r}")
     packs = manifest.get("packs")
-    if not isinstance(packs, list) or len(packs) != len(LEVELS):
-        raise PinError("manifest: packs must list exactly the levels " + ", ".join(map(str, LEVELS)))
-    for pack, level in zip(packs, LEVELS):
+    expected = expected_packs()
+    if not isinstance(packs, list) or len(packs) != len(expected):
+        raise PinError(f"manifest: packs must list exactly the {len(expected)} files of the levels "
+                       + ", ".join(map(str, LEVELS)) + " (15000 once, the others per language)")
+    entries_of_level: dict = {}
+    for pack, (level, language) in zip(packs, expected):
         if not isinstance(pack, dict):
             raise PinError("manifest: a pack is not an object")
+        what = f"level {level}" + (f", language {language}" if language else "")
         if pack.get("level") != level or type(pack.get("level")) is not type(level):
-            raise PinError(f"manifest: expected level {level!r}, found {pack.get('level')!r}")
-        if pack.get("file") != pack_file(level):
-            raise PinError(f"manifest: level {level}: file is {pack.get('file')!r}")
+            raise PinError(f"manifest: expected level {level!r}, found {pack.get('level')!r} ({what})")
+        if pack.get("language") != language:
+            raise PinError(f"manifest: {what}: language is {pack.get('language')!r}")
+        if pack.get("file") != pack_file(level, language):
+            raise PinError(f"manifest: {what}: file is {pack.get('file')!r}")
         sha = pack.get("sha256")
         if not isinstance(sha, str) or not SHA_RE.match(sha):
-            raise PinError(f"manifest: level {level}: bad sha256")
+            raise PinError(f"manifest: {what}: bad sha256")
         for key in ("entries", "rawSize", "gzSize"):
             if not is_int(pack.get(key)) or pack[key] <= 0:
-                raise PinError(f"manifest: level {level}: {key} is not a positive integer")
+                raise PinError(f"manifest: {what}: {key} is not a positive integer")
         if sizes.get(pack["file"]) != pack["gzSize"]:
-            raise PinError(f"manifest: level {level}: gzSize {pack['gzSize']} differs from the asset size "
+            raise PinError(f"manifest: {what}: gzSize {pack['gzSize']} differs from the asset size "
                            f"{sizes.get(pack['file'])}")
+        if entries_of_level.setdefault(level, pack["entries"]) != pack["entries"]:
+            raise PinError(f"manifest: {what}: {pack['entries']} entries, the other languages of the level have "
+                           f"{entries_of_level[level]}")
     return packs
 
 
@@ -228,12 +250,15 @@ def check_pack(path: str, pack: dict) -> bytes:
     version = struct.unpack_from("<H", raw, 4)[0]
     min_population = struct.unpack_from("<I", raw, 8)[0]
     entry_count = struct.unpack_from("<I", raw, 16)[0]
-    if version != 1:
-        raise PinError(f"places-15000.bin.gz: format version {version}, expected 1")
+    if version not in (1, 2):
+        raise PinError(f"places-15000.bin.gz: format version {version}, expected 1 or 2")
     if min_population != 15000:
         raise PinError(f"places-15000.bin.gz: minPopulation {min_population}, expected 15000")
     if entry_count != pack["entries"]:
         raise PinError(f"places-15000.bin.gz: {entry_count} entries, the manifest says {pack['entries']}")
+    language_count = struct.unpack_from("<I", raw, 28)[0]
+    if language_count != len(LANGS):
+        raise PinError(f"places-15000.bin.gz: {language_count} languages, expected {len(LANGS)}")
     return data
 
 
@@ -246,8 +271,10 @@ def kotlin_table(packs: list[dict]) -> str:
     for p in packs:
         level = 0 if p["level"] == "all" else p["level"]
         lines += ["        GeoPack(",
-                  f"            level = {underscored(level)},",
-                  f"            file = \"{p['file']}\",",
+                  f"            level = {underscored(level)},"]
+        if p["language"] is not None:
+            lines.append(f"            language = \"{p['language']}\",")
+        lines += [f"            file = \"{p['file']}\",",
                   f"            sha256 = \"{p['sha256']}\",",
                   f"            size = {underscored(p['gzSize'])}L,",
                   f"            rawSize = {underscored(p['rawSize'])}L,",
@@ -305,9 +332,10 @@ def pin(repo: str, tag: str, skip_attestation: bool) -> None:
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print(f"pinned {tag}, data date {manifest['dataDate']}")
-    print(f"{'level':>7} {'entries':>10} {'rawSize':>12} {'gzSize':>11}  sha256")
+    print(f"{'level':>7} {'language':>8} {'entries':>10} {'rawSize':>12} {'gzSize':>11}  sha256")
     for p in packs:
-        print(f"{p['level']!s:>7} {p['entries']:>10,} {p['rawSize']:>12,} {p['gzSize']:>11,}  {p['sha256']}")
+        print(f"{p['level']!s:>7} {p['language'] or 'all':>8} {p['entries']:>10,} {p['rawSize']:>12,} "
+              f"{p['gzSize']:>11,}  {p['sha256']}")
     print("\nNext: ./gradlew :core:data:testDebugUnitTest, then commit GeoPacks.kt and "
           "app/src/main/assets/geodata/places-15000.pack together.")
 

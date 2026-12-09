@@ -1,0 +1,35 @@
+La TV torna a essere tua.
+
+Glacier porta il tuo server Jellyfin in salotto. È pensato per il telecomando fin dal primo giorno, così la strada verso il tuo prossimo film resta breve.
+
+Glacier richiede un tuo server Jellyfin, versione 12.0 o successiva. Non include né film, né serie, né musica.
+
+PER L’IMPIANTO SOTTO LA TV
+TrueHD e DTS-HD arrivano al tuo ricevitore esattamente come sono sul disco, anche dove Android passa solo il core DTS o rinuncia al TrueHD. Se non passa nulla, il server converte in E-AC-3 e il surround resta.
+
+PER LA TV STESSA
+Dolby Vision si riproduce anche dai Blu-ray UHD con profilo 7, convertito sul dispositivo. La TV passa alla frequenza fotogrammi del film. Prima Glacier verifica con file di prova reali cosa sa riprodurre la tua TV.
+
+PER TUTTI SUL DIVANO
+Ognuno ha un profilo con la sua immagine, il suo colore e i suoi progressi. Il profilo per bambini mostra solo ciò che è adatto alla loro età, e il PIN si inserisce con il D-pad. Quando arriva una nuova TV, le impostazioni vengono con te.
+
+COSA FA IL TELECOMANDO
+• OK salta l’intro. I riassunti si saltano da soli.
+• Lo scorrimento mostra le immagini di anteprima, così arrivi alla scena giusta.
+• L’episodio successivo è pronto prima che finiscano i titoli di coda.
+• La barra da A a Z salta subito alla lettera, anche nelle librerie grandi.
+
+LO SCAFFALE ACCANTO
+• Musica con testi grandi a schermo intero, video musicali in coda e un mini player che resta mentre navighi
+• Foto e video personali per cartella, come galleria o presentazione
+• TV dal vivo con anteprima in corso, guida ai programmi, registrazioni, pausa e riavvolgimento
+
+I DETTAGLI
+• La ricerca trova anche titoli che non sono ancora sul tuo server. Richiedili tramite Seerr con il plugin Jellyfin Enhanced.
+• Più versioni di un titolo, come 4K e 1080p o un director’s cut, con quella giusta scelta per la tua TV
+• Continua a guardare e canali nella schermata Home di Android TV (non su Fire TV)
+• Inglese, tedesco, spagnolo, francese, olandese, portoghese e italiano, nove colori principali e un layout compatto
+
+Glacier è gratuito e open source con licenza GPL-3.0. Non mostra pubblicità e non richiede nessun account.
+
+Glacier non è affiliato al progetto Jellyfin.

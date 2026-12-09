@@ -583,9 +583,9 @@ class VersionNotes(
     val sections: List<NotesSection>,
 )
 
-/** The interface language ("de", "en"), which picks the language of the release notes. */
+/** The interface language tag ("de", "pt-PT"), which picks the language of the release notes. */
 @Composable
-fun notesLanguage(): String = LocalConfiguration.current.locales[0].language
+fun notesLanguage(): String = LocalConfiguration.current.locales[0].toLanguageTag()
 
 /**
  * The notes of every release from the installed version up to [candidate] in [language]
@@ -613,7 +613,9 @@ fun changelogNotes(
     language: String,
 ): List<VersionNotes> = prompt.changes
     .map { english ->
-        val entry = prompt.translations[language]?.firstOrNull { it.version == english.version } ?: english
+        val entry = ReleaseNotes.candidates(language)
+            .firstNotNullOfOrNull { tag -> prompt.translations[tag]?.firstOrNull { it.version == english.version } }
+            ?: english
         VersionNotes(
             entry.version.toString(),
             changelogDate(entry.date),

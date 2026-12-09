@@ -5,7 +5,12 @@
   var TEXT = {
     en: { say: "This page is also available in English.", go: "English", close: "Close" },
     de: { say: "Diese Seite gibt es auch auf Deutsch.", go: "Deutsch", close: "Schließen" },
-    es: { say: "Esta página también está en español.", go: "Español", close: "Cerrar" }
+    es: { say: "Esta página también está en español.", go: "Español", close: "Cerrar" },
+    fr: { say: "Cette page existe aussi en français.", go: "Français", close: "Fermer" },
+    nl: { say: "Deze pagina is ook beschikbaar in het Nederlands.", go: "Nederlands", close: "Sluiten" },
+    "pt-BR": { say: "Esta página também está disponível em português do Brasil.", go: "Português (Brasil)", close: "Fechar" },
+    "pt-PT": { say: "Esta página também está disponível em português de Portugal.", go: "Português (Portugal)", close: "Fechar" },
+    it: { say: "Questa pagina è disponibile anche in italiano.", go: "Italiano", close: "Chiudi" }
   };
   var CHOSEN = "glacier-lang-chosen";
   var CLOSED = "glacier-lang-hint-closed";
@@ -35,10 +40,16 @@
   }
 
   // The hint: the visitor's first language that this site has, if it is not the page's own.
-  var here = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+  // Two letters pick the language, except Portuguese: pt-PT is European, every other pt-* is Brazilian.
+  function codeOf(tag) {
+    var lower = String(tag || "").toLowerCase();
+    if (lower.slice(0, 2) === "pt") return /^pt[-_]pt\b/.test(lower) ? "pt-PT" : "pt-BR";
+    return lower.slice(0, 2);
+  }
+  var here = codeOf(document.documentElement.lang);
   var wanted = null;
   (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).some(function (tag) {
-    var code = String(tag || "").slice(0, 2).toLowerCase();
+    var code = codeOf(tag);
     if (TEXT[code]) { wanted = code; return true; }
     return false;
   });

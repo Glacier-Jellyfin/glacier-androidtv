@@ -142,6 +142,7 @@ import io.github.glacier_jellyfin.androidtv.update.publishedDate
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -1932,7 +1933,16 @@ private val rowTexts = mapOf(
 )
 
 /** Languages of Glacier itself, each named in its own language. */
-private val UiLanguages = listOf(Language("de", "Deutsch"), Language("en", "English"), Language("es", "Español"))
+private val UiLanguages = listOf(
+    Language("de", "Deutsch"),
+    Language("en", "English"),
+    Language("es", "Español"),
+    Language("fr", "Français"),
+    Language("it", "Italiano"),
+    Language("nl", "Nederlands"),
+    Language("pt-BR", "Português (Brasil)"),
+    Language("pt-PT", "Português (Portugal)"),
+)
 
 /** A language code as the server keeps it, named in the device language. */
 private fun languageName(state: SettingsUiState, code: String): String =
@@ -2451,7 +2461,8 @@ private fun placeNamesOptions(): List<PlaceNamesOption> {
     val locale = LocalConfiguration.current.locales[0]
     val integers = NumberFormat.getIntegerInstance(locale)
     return placeNamesChoices().map { level ->
-        val pack = level?.let(GeoPacks::forLevel)
+        // The size of the pack of the UI language: the manager downloads only that one.
+        val pack = level?.let { GeoPacks.packFor(it, Locale.getDefault().language) }
         val raw = pack?.let { stringResource(R.string.place_names_size, megabytesNumber(it.rawSize, locale)) }.orEmpty()
         PlaceNamesOption(
             level = level,

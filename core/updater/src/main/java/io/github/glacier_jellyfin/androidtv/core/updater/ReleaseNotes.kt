@@ -1,5 +1,7 @@
 package io.github.glacier_jellyfin.androidtv.core.updater
 
+import java.util.Locale
+
 /** One subsection of the release notes, e.g. "New" with its lines. */
 data class NotesSection(val heading: String, val items: List<NotesItem>)
 
@@ -19,17 +21,36 @@ object ReleaseNotes {
     private val REF = Regex("""^(.*?)\s*\((#\d+)\)\s*$""")
     private val MARKS = Regex("""\*\*|__|`""")
 
-    private val TRANSLATION = Regex("""<details lang="([a-z]{2})">.*?</details>""", RegexOption.DOT_MATCHES_ALL)
+    private val TRANSLATION = Regex(
+        """<details lang="([a-z]{2}(?:-[A-Z]{2})?)">.*?</details>""",
+        RegexOption.DOT_MATCHES_ALL,
+    )
     private val HTML_HEADING = Regex("""^<h3>(.*)</h3>$""")
     private val HTML_ITEM = Regex("""^<li>(.*)</li>$""")
 
     /**
-     * The notes of a release in [language]: release notes carry a translation
+     * The translations to try for a language tag, best first: with the region ("pt-PT"), then the
+     * language alone ("pt"). Portuguese without a match falls back to the Brazilian one ("pt-BR").
+     */
+    fun candidates(tag: String): List<String> {
+        val locale = Locale.forLanguageTag(tag)
+        val language = locale.language
+        if (language.isEmpty()) return emptyList()
+        return listOfNotNull(
+            "$language-${locale.country}".takeIf { locale.country.isNotEmpty() },
+            language,
+            "pt-BR".takeIf { language == "pt" },
+        ).distinct()
+    }
+
+    /**
+     * The notes of a release in the language [tag] ("de", "pt-PT"): release notes carry a translation
      * as `<details lang="de">` with `<h3>` and `<li>` lines (scripts/release/release-notes.sh),
      * which turns back into Markdown here. Without one, the English notes, never both.
      */
-    fun localized(body: String, language: String): String {
-        val translation = TRANSLATION.findAll(body).firstOrNull { it.groupValues[1] == language }
+    fun localized(body: String, tag: String): String {
+        val translations = TRANSLATION.findAll(body).associateBy { it.groupValues[1] }
+        val translation = candidates(tag).firstNotNullOfOrNull { translations[it] }
             ?: return TRANSLATION.replace(body, "")
         return translation.value.lineSequence().mapNotNull { line ->
             HTML_HEADING.matchEntire(line.trim())?.let { "### ${unescape(it.groupValues[1])}" }

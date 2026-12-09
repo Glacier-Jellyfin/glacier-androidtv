@@ -16,8 +16,8 @@ import javax.inject.Singleton
  * Where the bytes of a pack come from. [open] returns the content of the release asset [name] (for example
  * `places-15000.bin.gz`) and throws [IOException] when it cannot be had; the caller closes the stream.
  *
- * The manager uses [AssetPackSource] for the bundled pack and [HttpPackSource] for finer ones; both go through the same
- * checksum check and unpacking into `filesDir/geodata`.
+ * The manager uses [AssetPackSource] for the bundled pack and [HttpPackSource] for finer ones (one file per language).
+ * Both go through the same checksum check and unpacking into `filesDir/geodata`.
  */
 fun interface PackSource {
     fun open(name: String): InputStream
@@ -71,7 +71,7 @@ class HttpPackSource(private val baseUrl: () -> String) : PackSource {
 /**
  * Debug builds only: points the pack download at a local test server. The adb command
  * (`10.0.2.2` is the host as seen from the emulator; start `python -m http.server 8765` in a folder holding the
- * `places-<level>.bin.gz` files and a `places-<level>.bin.gz.sha256` next to each):
+ * `places-<level>-<language>.bin.gz` files, for example `places-5000-de.bin.gz`, and a `.sha256` file next to each):
  *
  *     adb shell am start -n <package>/io.github.glacier_jellyfin.androidtv.MainActivity \
  *         -a io.github.glacier_jellyfin.androidtv.GEODATA_BASE_URL --es url http://10.0.2.2:8765/

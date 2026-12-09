@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prints the CHANGELOG.md section for one version, without its heading, and
-# below it the section of each translation (CHANGELOG.de.md, CHANGELOG.es.md)
+# below it the section of each translation (CHANGELOG.de.md, CHANGELOG.es.md, CHANGELOG.fr.md, CHANGELOG.nl.md,
+# CHANGELOG.pt-BR.md, CHANGELOG.pt-PT.md, CHANGELOG.it.md)
 # as a collapsed HTML block. The in-app update dialog renders exactly this
 # text, so a release must not be published without a matching English
 # section. The translations are HTML so that app versions before 0.6.3, which
@@ -28,8 +29,8 @@ if [ -z "$(echo "$notes" | tr -d '[:space:]')" ]; then
 fi
 printf '%s\n' "$notes" | sed -e '/./,$!d'
 
-# Each translation with the name its summary shows.
-for translation in "de:Deutsch" "es:Español"; do
+# Each translation, by language tag, with the name its summary shows.
+for translation in "de:Deutsch" "es:Español" "fr:Français" "nl:Nederlands" "pt-BR:Português (Brasil)" "pt-PT:Português (Portugal)" "it:Italiano"; do
   language="${translation%%:*}"
   translated="$(section "$root/CHANGELOG.$language.md")"
   [ -n "$(echo "$translated" | tr -d '[:space:]')" ] || continue

@@ -1,0 +1,7 @@
+Je Jellyfin-server op de tv, gemaakt voor de afstandsbediening
+TrueHD en DTS-HD bereiken je receiver zoals ze op de disc staan
+Dolby Vision, framerate-aanpassing en een afspeelcontrole voor je tv
+OK slaat de intro over, terugblikken slaan zichzelf over, voorbeelden bij het spoelen
+Een profiel voor iedereen, met kinderprofiel en pincode
+Muziek met songteksten, foto’s als diavoorstelling en live-tv met opnamen
+Gratis en open source, zonder advertenties en zonder account

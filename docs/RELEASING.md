@@ -78,17 +78,22 @@ adb shell "run-as $pkg mkdir -p files/updtest && run-as $pkg cp /data/local/tmp/
 
 ## Publishing a release (maintainer only)
 
-1. Move the `[Unreleased]` entries in `CHANGELOG.md`, `CHANGELOG.de.md` and
-   `CHANGELOG.es.md` into a new section `## [0.1.1] - 2026-10-03` in all
-   three. The English section becomes the release notes and the text of the
-   in-app update dialog (`scripts/release/release-notes.sh` extracts it). The German
-   and Spanish ones follow in collapsed `<details lang="de">` and
-   `<details lang="es">` blocks, which the app shows when its language is
-   German or Spanish. App versions before 0.6.3 ignore those blocks.
+1. Move the `[Unreleased]` entries in `CHANGELOG.md`, `CHANGELOG.de.md`,
+   `CHANGELOG.es.md` (and `CHANGELOG.fr.md`, `CHANGELOG.nl.md`,
+   `CHANGELOG.pt-BR.md`, `CHANGELOG.pt-PT.md` and `CHANGELOG.it.md`) into a new section
+   `## [0.1.1] - 2026-10-03` in all of them. The English section becomes the release notes and the text
+   of the in-app update dialog (`scripts/release/release-notes.sh` extracts it). The
+   translations follow in collapsed `<details lang="de">`,
+   `<details lang="es">` (and so on) blocks, which the app shows when its
+   language is that one. Portuguese has two, `<details lang="pt-BR">` and
+   `<details lang="pt-PT">`. For another Portuguese region, or when one of
+   them is missing, the app shows the Brazilian one.
+   App versions before 0.6.3 ignore those blocks.
    For a stable version, also write the short store notes (at most 500
    characters each) to
-   `fastlane/metadata/android/{en-US,de-DE,es-ES}/changelogs/<versionCode>.txt`,
-   for example `60399.txt` for 0.6.3.
+   `fastlane/metadata/android/{en-US,de-DE,es-ES,fr-FR,it-IT,nl-NL,pt-BR,pt-PT}/changelogs/<versionCode>.txt`,
+   for example `60399.txt` for 0.6.3. `store-notes.sh` fails if one of them,
+   `pt-PT` included, is missing.
 2. Commit, then tag and push: `git tag v0.1.1 && git push origin main v0.1.1`.
 3. The `Release` workflow builds the signed APK `glacier-androidtv.apk` and
    publishes the GitHub release; tags containing `-beta.` become
@@ -104,45 +109,67 @@ adb shell "run-as $pkg mkdir -p files/updtest && run-as $pkg cp /data/local/tmp/
 
 ### Refreshing the place names data
 
-The place names come from a fixed GeoNames snapshot. The app never updates
-it on its own. Refresh it about once a year, before a minor release.
-GeoNames changes daily, so the app pins exactly what the `Geodata` workflow
-published. Never pin a local build.
+The place names come from a fixed GeoNames snapshot, with names in English,
+German, Spanish, French, Italian, Dutch and Portuguese (pack format v2). They
+are built and released in their own repository,
+[glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata), so the
+data releases do not appear among the app's releases. The format is specified
+in `docs/FORMAT.md` there.
 
-One-time setup: before the first run, create the environment `geodata` in
-Settings › Environments, with a required reviewer and the deployment branch
-`main` only (like `stores`). Otherwise GitHub creates it unprotected on first
-use.
+The bundled pack `places-15000.bin.gz` holds all seven languages. Every other
+level (5000, 1000, 500, all) exists once per language, as
+`places-<level>-<language>.bin.gz`, so a device downloads only the pack of its
+UI language. A release holds 29 packs and `manifest.json` (format version 2).
+The app reads pack format v2 and the older v1 (three languages). The pinned
+table has either one multilingual entry per level (releases made before this
+layout, still pinned until the first new release) or one entry per level and
+language (what `pin-release.py` writes now, and the only layout it accepts).
+The app handles both. The app never updates it on its own. Refresh it about once a year, before a minor release.
+GeoNames changes daily, so the app pins exactly what the `Geodata` workflow of
+glacier-geodata published. Never pin a local build.
 
-1. Open Actions › Geodata › Run workflow on `main`. Leave the tag empty for
-   `geodata-<YYYY-MM>`, or give `geodata-YYYY-MM.2` for a second one in the
-   same month. Approve the run in the environment `geodata`. The job downloads
-   GeoNames, builds the packs, attests the five `places-<level>.bin.gz` files
-   and `manifest.json`, and creates the release. The release is never
-   Latest and no pre-release. The self-updater ignores it, because its tag is
-   no app version. The job fails if the tag exists already.
-2. Pin it locally:
-   `python3 -I scripts/geodata/pin-release.py <tag>`. The script verifies the
-   attestation with `gh`, checks the checksums and sizes, then updates
-   `GeoPacks.kt` and the bundled asset
+The environment `geodata` and the other settings of that repository are listed
+in its `SETUP.md`.
+
+1. In glacier-geodata open Actions › Geodata › Run workflow on `main`. Leave the
+   tag empty for `geodata-<YYYY-MM>`, or give `geodata-YYYY-MM.2` for a second
+   one in the same month. Approve the run in the environment `geodata`. The job
+   downloads GeoNames, builds the packs, checks that the folder holds exactly
+   the 29 packs and `manifest.json`, attests them all, and creates the release.
+   The release is never Latest and no pre-release. The job fails if the tag
+   exists already.
+2. Pin it here, locally:
+   `python3 -I scripts/geodata/pin-release.py <tag>`. The script reads the
+   release from Glacier-Jellyfin/glacier-geodata (`--repo` changes that),
+   verifies the attestation of `manifest.json` and `places-15000.bin.gz` with
+   `gh` (signer workflow `Glacier-Jellyfin/glacier-geodata/.github/workflows/geodata.yml`),
+   checks the manifest (all 29 files, sizes against the release assets) and the
+   bundled pack, then updates `GeoPacks.kt` (`BASE_URL`, one entry per level and
+   language, checksums from the attested manifest) and the bundled asset
    `app/src/main/assets/geodata/places-15000.pack`.
 3. Run `./gradlew :core:data:testDebugUnitTest`. Commit both files together
-   (for example `chore(geodata): pin geodata-2026-11`) and ship them with the
+   (for example `chore(geodata): pin geodata-2026-12`) and ship them with the
    next app release.
 
-After the app update every device sees the changed checksum. A chosen finer
-pack is fetched again. The bundled pack is unpacked again. The old file is
-deleted. Add a changelog line only when the data changed noticeably.
+After the app update every device sees the changed checksum. The chosen finer
+pack of the UI language is fetched again. The bundled pack is unpacked again.
+The old file is deleted. Add a changelog line only when the data changed noticeably.
+
+App versions up to the first one that pins glacier-geodata download from the
+release `geodata-2026-11` of this repository. Keep that release as long as such
+versions are in use. Do not delete it earlier.
 
 #### Local build (development only)
 
-To try the format or the app with fresh packs, build them by hand. The first
-run downloads the GeoNames files into the cache folder:
-`python3 -I scripts/geodata/build-places.py --work ~/.cache/glacier-geodata --out build/geodata --assets`.
-It writes the packs and `manifest.json` to `build/geodata`, copies the bundled
-pack to `app/src/main/assets/geodata/places-15000.pack` and prints Kotlin lines
-for `GeoPacks.kt`. The output differs from every release, because GeoNames
-changes daily. Never pin or commit a local build.
+To try the format or the app with fresh packs, build them by hand in a clone of
+glacier-geodata. The first run downloads the GeoNames files into the cache
+folder:
+`python3 -I scripts/build-places.py --work ~/.cache/glacier-geodata --out build/geodata`.
+It writes the 29 packs and `manifest.json` to `build/geodata` (`--levels` limits
+it to some levels, all their languages). The output differs from every release,
+because GeoNames changes daily. Never pin or commit a local build. To use one
+in the app anyway, copy `places-15000.bin.gz` to
+`app/src/main/assets/geodata/places-15000.pack` and keep the change out of commits.
 
 ### Raising the minimum server version
 
@@ -152,9 +179,9 @@ these places and say in both changelogs that servers have to be updated:
 
 - `MinimumServerVersion` in `core/jellyfin` `ServerInfo.kt`, and
   `ServerInfoTest.kt`
-- `setup_unsupported_body` in `app/src/main/res/values{,-de,-es}/strings.xml`
+- `setup_unsupported_body` in `app/src/main/res/values{,-de,-es,-fr,-it,-nl,-pt,-pt-rPT}/strings.xml`
 - `README.md` (requirements table) and `docs/ARCHITECTURE.md`
-- `fastlane/metadata/android/{en-US,de-DE,es-ES}/full_description.txt`
+- `fastlane/metadata/android/{en-US,de-DE,es-ES,fr-FR,it-IT,nl-NL,pt-BR,pt-PT}/full_description.txt`
 
 ### Signing key
 
@@ -201,7 +228,9 @@ for review. The store notes come from
 `fastlane/metadata/android/<language>/changelogs/<versionCode>.txt`
 (`scripts/release/store-notes.sh`). The workflow checks them before it builds
 anything, so a missing or too long one stops the release early. If one store
-fails, the other is still tried.
+fails, the other is still tried. The Amazon upload only covers languages with
+a folder in `fastlane/metadata/amazon`. There is none for `pt-PT`, so Amazon
+shows Brazilian Portuguese only.
 
 Rerunning the failed job takes the files of the tag again. When the cause was
 in the metadata (a listing text, a keyword), fix it on `main` and start

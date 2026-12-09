@@ -1,0 +1,1 @@
+Seu servidor Jellyfin na TV. Feito para o controle remoto, com som lossless

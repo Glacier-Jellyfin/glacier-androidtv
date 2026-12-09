@@ -1,13 +1,18 @@
 package io.github.glacier_jellyfin.androidtv.core.data.geodata
 
+import java.util.Locale
+
 /**
- * One downloadable place pack: the file of [level] (minimum inhabitants) as an asset of the geodata release.
+ * One place pack: the file of [level] (minimum inhabitants) as an asset of the geodata release.
  * [level] 0 is the finest pack, "All places", without a population filter.
+ * [language] is the one language a downloadable pack holds (ISO 639-1, for example `de`). It is null for the bundled
+ * pack of [GeoPacks.BUNDLED_LEVEL], which holds all languages.
  * [sha256] is the lower-case hex digest of the `.gz` file, [size] its length in bytes, [rawSize] the length of the
  * unpacked `.bin` (needed to check the free storage before the download).
  */
 data class GeoPack(
     val level: Int,
+    val language: String? = null,
     val file: String,
     val sha256: String,
     val size: Long,
@@ -15,12 +20,19 @@ data class GeoPack(
 )
 
 /**
- * The pinned table of place packs. Replace [ALL] and [BASE_URL] when a new geodata release is published; nothing else
- * has to change. The packs are built by `scripts/geodata`.
+ * The pinned table of place packs. Replace [ALL] and [BASE_URL] when a new geodata release is published (the script
+ * `scripts/geodata/pin-release.py` does it); nothing else has to change. The packs are built and released by the repository Glacier-Jellyfin/glacier-geodata.
+ *
+ * A level has either one multilingual entry ([GeoPack.language] null, serves every UI language, downloaded once) or
+ * one entry per language (the app downloads only the pack of the UI language). The bundled pack is multilingual. The
+ * release pinned by `pin-release.py` has per-language entries for every level except the bundled one.
  */
 object GeoPacks {
 
-    /** Directory of the geodata release; every [GeoPack.file] is an asset in it. */
+    /**
+     * Directory of the geodata release; every [GeoPack.file] is an asset in it. The release geodata-2026-11 still
+     * lives in this repository, later ones come from Glacier-Jellyfin/glacier-geodata.
+     */
     const val BASE_URL = "https://github.com/Glacier-Jellyfin/glacier-androidtv/releases/download/geodata-2026-11/"
 
     val ALL: List<GeoPack> = listOf(
@@ -64,10 +76,32 @@ object GeoPacks {
     /** The pack that is an asset of the APK (see [AssetPackSource]): only unpacked on the device, never downloaded. */
     const val BUNDLED_LEVEL = 15_000
 
-    /** The levels the setting offers, coarsest first. */
-    val LEVELS: List<Int> get() = ALL.map { it.level }
+    /** The language of the pack to download when the UI language has none. */
+    const val FALLBACK_LANGUAGE = "en"
 
-    fun forLevel(level: Int): GeoPack? = ALL.firstOrNull { it.level == level }
+    /** The levels the setting offers, coarsest first. */
+    val LEVELS: List<Int> get() = ALL.map { it.level }.distinct()
+
+    /**
+     * The pack of [level] for [language] (default: the UI language, which `UiLocale` sets as the default locale),
+     * searched in [packs]. The bundled level has a single pack for every language. For any other level the pack of
+     * the language is taken, `pt-BR` and `pt-PT` both give `pt`. A language without a pack gives
+     * [FALLBACK_LANGUAGE]. Null if the level has no pack.
+     */
+    fun packFor(
+        level: Int,
+        language: String = Locale.getDefault().language,
+        packs: List<GeoPack> = ALL,
+    ): GeoPack? {
+        val ofLevel = packs.filter { it.level == level }
+        ofLevel.firstOrNull { it.language == null }?.let { return it }
+        val code = baseLanguage(language)
+        return ofLevel.firstOrNull { it.language == code } ?: ofLevel.firstOrNull { it.language == FALLBACK_LANGUAGE }
+    }
+
+    /** `pt-BR` and `pt_BR` give `pt`; the result is lower case. */
+    private fun baseLanguage(language: String): String =
+        language.substringBefore('-').substringBefore('_').lowercase(Locale.ROOT)
 
     /**
      * Maps a stored level to one that has a pack. `null` (off) stays `null` and a level with a pack stays as it is.
@@ -76,7 +110,7 @@ object GeoPacks {
      */
     fun normalize(level: Int?): Int? = when {
         level == null -> null
-        forLevel(level) != null -> level
+        level in LEVELS -> level
         else -> LEVELS.filter { it != 0 && it >= level }.minOrNull() ?: BUNDLED_LEVEL
     }
 }

@@ -149,6 +149,11 @@ graphic() {
 # version but has no checksums to compare, so all of them are replaced.
 for file in "$notes"/whatsnew-*; do
   language="${file##*/whatsnew-}"
+  # Languages Google Play has but Amazon lacks (pt-PT: Amazon has pt-BR only) have no folder here.
+  if [ ! -d "$metadata/amazon/$language" ]; then
+    echo "No Amazon texts for $language, skipped"
+    continue
+  fi
   path="/edits/$edit/listings/$language"
   if listing="$(call GET "$path" 2> /dev/null)"; then
     match=(-H "If-Match: $(etag)")

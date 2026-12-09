@@ -57,13 +57,22 @@ build without them still works, just without the extra codecs.
 Photos with GPS coordinates show a place name from an offline GeoNames pack
 (`core:data`, package `geodata`). The pack of places from 15,000 inhabitants is
 in the APK (`assets/geodata/places-15000.pack`, the gzipped pack under another
-name, because the build would unpack a `.gz` asset) and is the default. A finer
-level (minimum inhabitants, or all places) is downloaded as `places-<level>.bin.gz`
-from a GitHub release of this repo. Either way the app checks the pinned SHA-256
-(table in `GeoPacks.kt`), unpacks the pack to `filesDir/geodata` and memory-maps
-it. Lookups are a nearest-neighbour search over a 1 degree grid, within 50 km.
-The format is described in the KDoc of `PlacePack`. `scripts/geodata` builds
-the packs.
+name, because the build would unpack a `.gz` asset) and is the default. It
+holds names in all seven languages (format v2, v1 with three is still read). A
+finer level (minimum inhabitants, or all places) is downloaded as
+`places-<level>-<language>.bin.gz` from a GitHub release of the repository
+[glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata). Every
+such level exists once per language and holds only that language, so the app
+downloads only the pack of the UI language (`Locale.getDefault().language`,
+`pt-BR` and `pt-PT` use `pt`, a language without a pack uses `en`). When the UI
+language changes, `GeoDataManager.ensure()` downloads the new pack, lookups use
+the old one until it is ready, then the old file is deleted. Either way the app
+checks the pinned SHA-256 (table in `GeoPacks.kt`, one entry per level and
+language, or one multilingual entry per level in older releases, which is
+downloaded once whatever the UI language is), unpacks the pack to `filesDir/geodata` and memory-maps it. Lookups
+are a nearest-neighbour search over a 1 degree grid, within 50 km. The format
+is specified in `docs/FORMAT.md` of glacier-geodata and summarized in the KDoc of `PlacePack`.
+glacier-geodata builds the packs, `scripts/geodata/pin-release.py` pins a release here.
 
 ### Parental controls
 

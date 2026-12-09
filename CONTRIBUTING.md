@@ -38,16 +38,20 @@ The maintainer takes care of the changelog, releases and the
 
 ## Translations
 
-Glacier is available in English, German and Spanish, and follows the language
-of the TV. To add a language:
+Glacier is available in English, German, Spanish, French, Dutch, Italian and
+Portuguese (Brazil and Portugal), and follows the language of the TV. To add a
+language:
 
 1. Copy `app/src/main/res/values/strings.xml` to
    `app/src/main/res/values-<lang>/strings.xml`, where `<lang>` is the
-   language code Android uses, such as `fr`, `pt-rBR` or `zh-rTW`.
+   language code Android uses, such as `ja`, `pl` or `zh-rTW`.
 2. Translate the texts. Leave out every string marked `translatable="false"`,
    keep placeholders such as `%1$s` or `%2$d` exactly as they are, and give
    `<plurals>` the quantities your language needs.
 3. Open a pull request with that one file.
+
+Portuguese is the one language with two variants: `values-pt` is Brazilian and
+the fallback for every other region, `values-pt-rPT` is European.
 
 Partial translations are fine: texts that are missing appear in English.
 Improvements to an existing translation are welcome the same way. Please say in

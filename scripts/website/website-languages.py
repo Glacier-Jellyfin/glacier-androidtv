@@ -35,6 +35,11 @@ LANGUAGES = [
     ("en", "English", "", "latin", "Language"),
     ("de", "Deutsch", "de/", "latin", "Sprache"),
     ("es", "Español", "es/", "latin", "Idioma"),
+    ("fr", "Français", "fr/", "latin", "Langue"),
+    ("it", "Italiano", "it/", "latin", "Lingua"),
+    ("nl", "Nederlands", "nl/", "latin", "Taal"),
+    ("pt-BR", "Português (Brasil)", "pt-br/", "latin", "Idioma"),
+    ("pt-PT", "Português (Portugal)", "pt-pt/", "latin", "Idioma"),
 ]
 PAGES = ("index", "privacy")
 

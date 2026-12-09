@@ -39,7 +39,7 @@ enum class GeoFailure {
     /** The device has too little free space, or could not write or unpack the file. */
     Storage,
 
-    /** Anything else, for example a pack that is not of format v1. */
+    /** Anything else, for example a pack that is not of format v1 or v2. */
     Other,
 }
 
@@ -50,7 +50,8 @@ sealed interface GeoDataState {
 
     /**
      * The pack of [level] is being fetched: [bytes] of [total] so far ([total] is the size the table promises). For a
-     * finer level than the bundled one, [fallbackActive] says that lookups meanwhile use the bundled pack.
+     * finer level than the bundled one, [fallbackActive] says that lookups meanwhile use another pack: the pack of the
+     * previous language, else the bundled one.
      */
     data class Downloading(
         val level: Int,
@@ -62,12 +63,12 @@ sealed interface GeoDataState {
         val progress: Float get() = if (total <= 0) 0f else (bytes.toFloat() / total).coerceIn(0f, 1f)
     }
 
-    /** The pack of [level] is on the device and lookups work; [bytesOnDisk] is its unpacked size. */
+    /** The pack of [level] in the UI language is on the device and lookups work; [bytesOnDisk] is its unpacked size. */
     data class Ready(val level: Int, val bytesOnDisk: Long) : GeoDataState
 
     /**
-     * The pack of [level] could not be fetched; [GeoDataManager.ensure] tries again. [usingFallback]: lookups use the
-     * bundled pack meanwhile.
+     * The pack of [level] could not be fetched; [GeoDataManager.ensure] tries again. [usingFallback]: lookups use
+     * another pack meanwhile, see [Downloading.fallbackActive].
      */
     data class Failed(
         val level: Int,
@@ -88,13 +89,17 @@ interface GeoDataSettings {
 
 /**
  * Offline place names for photos: owns the "Place names" setting, the pack files in `filesDir/geodata` and the
- * lookup. A pack `places-<level>.bin.gz` is fetched from a [PackSource], its SHA-256 is checked before anything is
- * unpacked, then it is unpacked to a temporary file and moved to `places-<level>-<sha prefix>.bin` in one step, so a
- * file with that name is always complete, and a changed pinned checksum makes the pack be unpacked or fetched again.
+ * lookup. A pack `places-<level>-<language>.bin.gz` is fetched from a [PackSource], its SHA-256 is checked before
+ * anything is unpacked, then it is unpacked to a temporary file and moved to
+ * `places-<level>-<language>-<sha prefix>.bin` in one step, so a file with that name is always complete, and a changed
+ * pinned checksum makes the pack be unpacked or fetched again.
  *
- * The pack of [GeoPacks.BUNDLED_LEVEL] is an asset of the APK and is only unpacked, never downloaded: no network is
- * touched for it. A finer level is downloaded; until it is ready (or when it failed) lookups use the bundled pack, and
- * once it is ready the unpacked bundled file is deleted. Off deletes all unpacked and downloaded files.
+ * The pack of [GeoPacks.BUNDLED_LEVEL] is an asset of the APK, holds all languages and is only unpacked, never
+ * downloaded: no network is touched for it. A finer level exists once per language and only the pack of the UI
+ * language ([language], by default the default locale) is downloaded. Until it is ready (or when it failed) lookups use
+ * a fallback: the downloaded pack of the same level in the previous language if there is one, else the bundled pack.
+ * Once the pack is ready the fallback file is deleted, so at most one downloaded pack is kept. A changed UI language is
+ * noticed by [ensure]. Off deletes all unpacked and downloaded files.
  *
  * At most one fetch runs. [ensure] (call it at app start and when the photo viewer opens) starts it again when the
  * setting is on and the pack is missing, for example after a failure or when the app was killed meanwhile.
@@ -109,6 +114,8 @@ class GeoDataManager internal constructor(
     /** Where the pack of [GeoPacks.BUNDLED_LEVEL] comes from: the APK assets. */
     private val bundled: PackSource,
     private val packs: List<GeoPack>,
+    /** The ISO 639-1 code of the UI language, asked at every [ensure]. */
+    private val language: () -> String = { Locale.getDefault().language },
     /** True while a debug test server is set: the SHA-256 then comes from `<file>.sha256` of that server. */
     private val checksumFromSource: () -> Boolean,
     private val scope: CoroutineScope,
@@ -124,10 +131,16 @@ class GeoDataManager internal constructor(
 
     private val lock = Mutex()
     private var job: Job? = null
-    private var jobLevel: Int? = null
+    private var jobPack: GeoPack? = null
+
+    /** The pack whose file answers lookups now, null if none does. Written together with [_state]. */
+    @Volatile
+    private var usable: GeoPack? = null
 
     private val readerLock = Any()
-    private var reader: Pair<Int, PlacePack>? = null
+
+    /** The file name of the pack that is mapped and the mapped pack. */
+    private var reader: Pair<String, PlacePack>? = null
     private val cache = object : LinkedHashMap<String, Place?>(CACHE_SIZE, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Place?>) = size > CACHE_SIZE
     }
@@ -160,29 +173,31 @@ class GeoDataManager internal constructor(
         lon: Double,
         language: String = Locale.getDefault().language,
     ): Place? = withContext(Dispatchers.IO) {
-        val level = usableLevel() ?: return@withContext null
-        val key = "$level/$language/${(lat * CACHE_SCALE).roundToLong()}/${(lon * CACHE_SCALE).roundToLong()}"
+        val used = usable ?: return@withContext null
+        val cell = "${(lat * CACHE_SCALE).roundToLong()}/${(lon * CACHE_SCALE).roundToLong()}"
+        val key = "${fileOf(used).name}/$language/$cell"
         synchronized(cache) { if (cache.containsKey(key)) return@withContext cache[key] }
-        val pack = openReader(level) ?: return@withContext null
+        val pack = openReader(used) ?: return@withContext null
         val started = System.nanoTime()
         val place = try {
             pack.nearest(lat, lon, language)
         } catch (e: BrokenPackException) {
-            broken(level, e)
+            broken(used, e)
             return@withContext null
         }
         synchronized(cache) { cache[key] = place }
         // Lets the lookup time be measured on a device: adb logcat -s GeoData
-        ignoreErrors { Log.d(TAG, "Lookup in level $level took ${(System.nanoTime() - started) / 1000} us") }
+        ignoreErrors { Log.d(TAG, "Lookup in ${used.file} took ${(System.nanoTime() - started) / 1000} us") }
         place
     }
 
-    /** The level whose file answers lookups now: the chosen one when ready, else the bundled one as fallback. */
-    private fun usableLevel(): Int? = when (val s = _state.value) {
-        GeoDataState.Off -> null
-        is GeoDataState.Ready -> s.level
-        is GeoDataState.Downloading -> GeoPacks.BUNDLED_LEVEL.takeIf { s.fallbackActive }
-        is GeoDataState.Failed -> GeoPacks.BUNDLED_LEVEL.takeIf { s.usingFallback }
+    /** Publishes [state] and the pack that answers lookups with it: the chosen one when ready, else a fallback. */
+    private fun publish(
+        state: GeoDataState,
+        usablePack: GeoPack?,
+    ) {
+        usable = usablePack
+        _state.value = state
     }
 
     /** Test hook: waits for a running fetch to end. */
@@ -190,13 +205,13 @@ class GeoDataManager internal constructor(
         job?.join()
     }
 
-    private fun openReader(level: Int): PlacePack? = synchronized(readerLock) {
-        reader?.takeIf { it.first == level }?.let { return it.second }
-        val pack = packs.firstOrNull { it.level == level } ?: return null
+    private fun openReader(pack: GeoPack): PlacePack? = synchronized(readerLock) {
+        val file = fileOf(pack)
+        reader?.takeIf { it.first == file.name }?.let { return it.second }
         try {
-            PlacePack.open(fileOf(pack)).also { reader = level to it }
+            PlacePack.open(file).also { reader = file.name to it }
         } catch (e: BrokenPackException) {
-            broken(level, e)
+            broken(pack, e)
             null
         } catch (e: IOException) {
             warn("Cannot open the place pack", e)
@@ -205,10 +220,13 @@ class GeoDataManager internal constructor(
     }
 
     /** The file is no pack: drop it and fetch it again. */
-    private fun broken(level: Int, error: Exception) {
-        warn("Place pack of level $level is broken, fetching it again", error)
+    private fun broken(
+        pack: GeoPack,
+        error: Exception,
+    ) {
+        warn("Place pack ${pack.file} is broken, fetching it again", error)
         dropReader()
-        packs.firstOrNull { it.level == level }?.let { fileOf(it).delete() }
+        fileOf(pack).delete()
         scope.launch { reconcile() }
     }
 
@@ -220,33 +238,51 @@ class GeoDataManager internal constructor(
     private suspend fun reconcile() = withContext(Dispatchers.IO) {
         lock.withLock {
             val level = settings.currentLevel()
+            val pack = level?.let { GeoPacks.packFor(it, language(), packs) }
             val running = job
-            if (running?.isActive == true && jobLevel == level) return@withLock
+            if (running?.isActive == true && jobPack == pack) return@withLock
             running?.cancelAndJoin()
             job = null
-            val pack = level?.let { wanted -> packs.firstOrNull { it.level == wanted } }
+            jobPack = null
             if (level == null || pack == null) {
                 dropReader()
                 clean(keep = emptySet())
-                _state.value = if (level == null) GeoDataState.Off else GeoDataState.Failed(level, GeoFailure.Other)
+                publish(if (level == null) GeoDataState.Off else GeoDataState.Failed(level, GeoFailure.Other), null)
                 return@withLock
             }
             val target = fileOf(pack)
-            val fallback = bundledPack?.takeIf { it.level != level }?.let(::fileOf)
-            if (reader?.first != level) dropReader()
             if (isComplete(target)) {
-                // A finer pack replaces the bundled one for good.
-                if (fallback != null && reader?.first == GeoPacks.BUNDLED_LEVEL) dropReader()
+                // The pack of the UI language replaces the bundled one and the pack of a previous language for good.
+                if (reader?.first != target.name) dropReader()
                 clean(keep = setOf(target))
-                _state.value = GeoDataState.Ready(level, target.length())
+                publish(GeoDataState.Ready(level, target.length()), pack)
                 return@withLock
             }
             target.delete()
-            clean(keep = setOfNotNull(target, fallback))
-            _state.value = GeoDataState.Downloading(level, 0, pack.size, fallback?.let(::isComplete) == true)
-            jobLevel = level
-            job = scope.launch { fetch(pack, target) }
+            val fallback = fallbackOf(pack)
+            val fallbackFile = fallback?.let(::fileOf)
+            clean(keep = setOfNotNull(target, fallbackFile))
+            if (reader?.first != fallbackFile?.name) dropReader()
+            val fallbackReady = fallbackFile?.let(::isComplete) == true
+            publish(
+                GeoDataState.Downloading(level, 0, pack.size, fallbackReady),
+                fallback.takeIf { fallbackReady },
+            )
+            jobPack = pack
+            job = scope.launch { fetch(pack, target, fallback) }
         }
+    }
+
+    /**
+     * The pack that answers lookups while [pack] is fetched: the complete pack of the same level in another language
+     * that is on the device (the UI language changed), else the bundled pack. None for the bundled pack itself.
+     */
+    private fun fallbackOf(pack: GeoPack): GeoPack? {
+        if (pack.level == GeoPacks.BUNDLED_LEVEL) return null
+        val sibling = packs.firstOrNull {
+            it.level == pack.level && it.language != null && it.language != pack.language && isComplete(fileOf(it))
+        }
+        return sibling ?: bundledPack
     }
 
     private fun isComplete(file: File): Boolean {
@@ -265,35 +301,48 @@ class GeoDataManager internal constructor(
         dir.listFiles()?.forEach { if (it !in keep) it.deleteRecursively() }
     }
 
-    private fun fileOf(pack: GeoPack) = File(dir, "places-${pack.level}-${pack.sha256.take(SHA_PREFIX)}.bin")
+    private fun fileOf(pack: GeoPack): File {
+        val language = pack.language?.let { "-$it" }.orEmpty()
+        return File(dir, "places-${pack.level}$language-${pack.sha256.take(SHA_PREFIX)}.bin")
+    }
 
-    private suspend fun fetch(pack: GeoPack, target: File) {
+    private suspend fun fetch(
+        pack: GeoPack,
+        target: File,
+        fallback: GeoPack?,
+    ) {
         if (pack.level == GeoPacks.BUNDLED_LEVEL) {
             val failure = install(pack, target, bundled) { done ->
                 _state.value = GeoDataState.Downloading(pack.level, done, pack.size)
             }
-            _state.value = failure?.let { GeoDataState.Failed(pack.level, it) }
-                ?: GeoDataState.Ready(pack.level, target.length())
+            if (failure != null) {
+                publish(GeoDataState.Failed(pack.level, failure), null)
+            } else {
+                publish(GeoDataState.Ready(pack.level, target.length()), pack)
+            }
             return
         }
-        // Lookups use the bundled pack while the finer one comes in.
-        val fallbackPack = bundledPack
-        val fallbackFile = fallbackPack?.let(::fileOf)
-        if (fallbackPack != null && fallbackFile != null && !isComplete(fallbackFile)) {
-            install(fallbackPack, fallbackFile, bundled) {}
+        // Lookups use the fallback while the pack of the UI language comes in.
+        val fallbackFile = fallback?.let(::fileOf)
+        if (fallback != null && fallbackFile != null && fallback.level == GeoPacks.BUNDLED_LEVEL &&
+            !isComplete(fallbackFile)
+        ) {
+            install(fallback, fallbackFile, bundled) {}
         }
-        val fallback = fallbackFile != null && isComplete(fallbackFile)
-        _state.value = GeoDataState.Downloading(pack.level, 0, pack.size, fallback)
+        val fallbackReady = fallbackFile != null && isComplete(fallbackFile)
+        val usableFallback = fallback.takeIf { fallbackReady }
+        publish(GeoDataState.Downloading(pack.level, 0, pack.size, fallbackReady), usableFallback)
         val failure = install(pack, target, source) { done ->
-            _state.value = GeoDataState.Downloading(pack.level, done, pack.size, fallback)
+            _state.value = GeoDataState.Downloading(pack.level, done, pack.size, fallbackReady)
         }
         if (failure != null) {
-            _state.value = GeoDataState.Failed(pack.level, failure, fallback)
+            publish(GeoDataState.Failed(pack.level, failure, fallbackReady), usableFallback)
             return
         }
+        // Lookups switch to the new file first, then the old one goes.
+        publish(GeoDataState.Ready(pack.level, target.length()), pack)
         dropReader()
         fallbackFile?.delete()
-        _state.value = GeoDataState.Ready(pack.level, target.length())
     }
 
     /**
@@ -327,10 +376,10 @@ class GeoDataManager internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: GeoException) {
-            warn("Place pack of level ${pack.level} failed: ${e.message}", e.cause)
+            warn("Place pack ${pack.file} failed: ${e.message}", e.cause)
             e.reason
         } catch (e: Exception) {
-            warn("Place pack of level ${pack.level} failed", e)
+            warn("Place pack ${pack.file} failed", e)
             GeoFailure.Other
         } finally {
             partial.delete()

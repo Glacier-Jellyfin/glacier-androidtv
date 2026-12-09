@@ -1,0 +1,7 @@
+Seu servidor Jellyfin na TV, feito para o controle remoto
+TrueHD e DTS-HD chegam ao seu receiver como estão no disco
+Dolby Vision, ajuste da taxa de quadros e um teste de reprodução para a sua TV
+OK pula a abertura, resumos se pulam sozinhos, miniaturas ao avançar
+Um perfil para cada pessoa, com perfil infantil e PIN
+Música com letras, fotos em apresentação e TV ao vivo com gravações
+Gratuito e de código aberto, sem anúncios e sem conta

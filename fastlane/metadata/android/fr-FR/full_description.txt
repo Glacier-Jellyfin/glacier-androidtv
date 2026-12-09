@@ -1,0 +1,35 @@
+La TV est de nouveau à vous.
+
+Glacier amène votre serveur Jellyfin dans le salon. Il a été conçu pour la télécommande dès le premier jour, donc le chemin vers votre prochain film reste court.
+
+Glacier nécessite votre propre serveur Jellyfin, en version 12.0 ou plus récente. Il ne contient aucun film, aucune série ni aucune musique.
+
+POUR LE SYSTÈME SOUS LA TV
+Le TrueHD et le DTS-HD arrivent à votre récepteur exactement comme sur le disque, même là où Android ne transmet que le cœur DTS ou renonce au TrueHD. Si rien ne passe, le serveur convertit en E-AC-3 et le surround est conservé.
+
+POUR LA TV ELLE-MÊME
+Le Dolby Vision fonctionne même avec les UHD Blu-ray en profil 7, converti sur l’appareil. La TV passe à la fréquence d’images du film. Avant cela, Glacier vérifie avec de vrais fichiers de test ce que votre TV sait lire.
+
+POUR TOUS SUR LE CANAPÉ
+Chacun a un profil avec sa propre image, sa couleur et sa progression. Le profil enfant n’affiche que ce qui convient à son âge, et le code PIN se saisit avec la croix directionnelle. Quand une nouvelle TV arrive, les réglages suivent.
+
+CE QUE FAIT LA TÉLÉCOMMANDE
+• OK passe l’intro. Les résumés se passent tout seuls.
+• La recherche dans la vidéo affiche des images d’aperçu, pour tomber sur la bonne scène.
+• L’épisode suivant est prêt avant la fin du générique.
+• La barre A à Z saute directement à la lettre, même dans les grandes bibliothèques.
+
+LE RAYON D’À CÔTÉ
+• De la musique avec de grandes paroles en plein écran, des clips dans la file d’attente et un mini-lecteur qui reste pendant que vous naviguez
+• Des photos et des vidéos personnelles par dossier, en galerie ou en diaporama
+• La TV en direct avec aperçu en cours, guide des programmes, enregistrements, pause et retour en arrière
+
+LES PETITS CARACTÈRES
+• La recherche trouve aussi des titres qui ne sont pas encore sur votre serveur. Demandez-les via Seerr avec le plugin Jellyfin Enhanced.
+• Plusieurs versions d’un titre, comme la 4K et la 1080p ou un director’s cut, avec la bonne version choisie pour votre TV
+• Continuer à regarder et des chaînes sur l’écran d’accueil d’Android TV (pas sur Fire TV)
+• Français, anglais, allemand, espagnol, italien, néerlandais et portugais, neuf couleurs d’accent et une mise en page compacte
+
+Glacier est gratuit et open source sous licence GPL-3.0. Il n’affiche aucune publicité et ne demande aucun compte.
+
+Glacier n’est pas affilié au projet Jellyfin.

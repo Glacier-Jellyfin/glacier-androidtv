@@ -64,7 +64,7 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Glacier contributors", "quietvoid"]
 SPDX-License-Identifier = "GPL-3.0-or-later AND MIT"
 
-# Place packs built from GeoNames data (scripts/geodata/build-places.py).
+# Place packs built from GeoNames data (built by Glacier-Jellyfin/glacier-geodata, pinned by scripts/geodata/pin-release.py).
 [[annotations]]
 path = "app/src/main/assets/geodata/**"
 precedence = "override"
