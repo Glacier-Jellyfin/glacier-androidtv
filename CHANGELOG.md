@@ -22,6 +22,9 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ## [Unreleased]
 
+### New
+- Continue watching on the home screen can show episode images instead of the series art. Switch it on in Settings › Home › Episode images (#60)
+
 ### Fixed
 - The seek preview in the player shows the right picture again instead of a cut across several pictures
 

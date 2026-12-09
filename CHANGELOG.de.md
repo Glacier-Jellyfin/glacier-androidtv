@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Neu
+- Weiter schauen auf der Startseite kann Folgenbilder statt der Serienbilder zeigen. Einschalten unter Einstellungen › Startseite › Folgenbilder (#60)
+
 ### Behoben
 - Die Vorschau beim Spulen zeigt wieder das richtige Bild statt eines Ausschnitts über mehrere Bilder
 

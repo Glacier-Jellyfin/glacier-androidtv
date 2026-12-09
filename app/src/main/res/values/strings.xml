@@ -797,6 +797,9 @@
     <string name="settings_spot_rotation_sub">Pauses on More info and Favorite, or after picking a title with Left/Right</string>
     <string name="settings_spot_unwatched">Unwatched only</string>
     <string name="settings_spot_unwatched_sub">Hides titles already watched</string>
+    <string name="settings_group_continue">Continue watching</string>
+    <string name="settings_episode_images">Episode images</string>
+    <string name="settings_episode_images_sub">Episodes show their own image instead of the series art</string>
     <string name="settings_group_rows">Rows</string>
     <string name="settings_row_favorites_sub">Shows your favorite movies and shows on the home screen</string>
     <string name="settings_row_continue_sub">Titles you started and the next episodes</string>

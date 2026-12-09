@@ -1126,6 +1126,17 @@ private fun homeRows(
             ),
         ),
         SettingGroup(
+            stringResource(R.string.settings_group_continue),
+            listOf(
+                SettingRow.Toggle(
+                    stringResource(R.string.settings_episode_images),
+                    stringResource(R.string.settings_episode_images_sub),
+                    home.episodeImages,
+                    onToggle = { viewModel.updateHome { it.copy(episodeImages = !it.episodeImages) } },
+                ),
+            ),
+        ),
+        SettingGroup(
             stringResource(R.string.settings_group_rows),
             home.homeRows(libraryIds).filter(visible).mapNotNull { choice ->
                 val row = choice.row ?: return@mapNotNull null

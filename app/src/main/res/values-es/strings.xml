@@ -812,6 +812,9 @@
     <string name="settings_spot_rotation_sub">Se detiene en Más info y Favorito, o al elegir un título con Izquierda/Derecha</string>
     <string name="settings_spot_unwatched">Solo sin ver</string>
     <string name="settings_spot_unwatched_sub">Oculta los títulos ya vistos</string>
+    <string name="settings_group_continue">Seguir viendo</string>
+    <string name="settings_episode_images">Imágenes de episodios</string>
+    <string name="settings_episode_images_sub">Los episodios muestran su propia imagen en lugar de la de la serie</string>
     <string name="settings_group_rows">Filas</string>
     <string name="settings_row_favorites_sub">Muestra tus películas y series favoritas en la pantalla de inicio</string>
     <string name="settings_row_continue_sub">Títulos que empezaste y los siguientes episodios</string>

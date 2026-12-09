@@ -234,6 +234,8 @@ data class HomeSettings(
     val spotlightRotation: SpotlightRotation = SpotlightRotation.S9,
     /** Leaves out watched titles; "Continue watching" holds no watched ones anyway. */
     val spotlightUnwatched: Boolean = false,
+    /** "Continue watching" shows an episode's own image instead of the series art. */
+    val episodeImages: Boolean = false,
     /** The home rows in the order picked; read through [homeRows], which also holds rows newer than this list. */
     val rows: List<HomeRowChoice> = DefaultHomeRows,
     /** The "My media" cards (library ids) in the order picked; read through [arranged]. */

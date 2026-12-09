@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Novedades
+- Seguir viendo en la pantalla de inicio puede mostrar imágenes de episodios en lugar de las de la serie. Se activa en Ajustes › Inicio › Imágenes de episodios (#60)
+
 ### Correcciones
 - La vista previa al avanzar en el reproductor vuelve a mostrar la imagen correcta en lugar de un recorte de varias imágenes
 
