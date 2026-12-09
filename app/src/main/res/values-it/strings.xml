@@ -812,6 +812,9 @@
     <string name="settings_spot_rotation_sub">Si ferma su Maggiori info e Preferito, o dopo aver scelto un titolo con Sinistra/Destra</string>
     <string name="settings_spot_unwatched">Solo non visti</string>
     <string name="settings_spot_unwatched_sub">Nasconde i titoli già visti</string>
+    <string name="settings_group_continue">Continua a guardare</string>
+    <string name="settings_episode_images">Immagini degli episodi</string>
+    <string name="settings_episode_images_sub">Gli episodi mostrano la propria immagine invece di quella della serie</string>
     <string name="settings_group_rows">Righe</string>
     <string name="settings_row_favorites_sub">Mostra nella Home i tuoi film e le tue serie preferiti</string>
     <string name="settings_row_continue_sub">I titoli che hai iniziato e i prossimi episodi</string>

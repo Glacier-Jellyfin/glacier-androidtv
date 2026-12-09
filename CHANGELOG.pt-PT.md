@@ -11,7 +11,11 @@ only in English.
 ## [Unreleased]
 
 ### Novidades
+- Continuar a ver no início pode mostrar imagens dos episódios em vez das imagens da série. Ativa em Definições › Início › Imagens dos episódios (#60)
 - O Glacier agora fala francês, neerlandês, português e italiano
 
 ### Correções
+- A pré-visualização ao avançar no leitor volta a mostrar a imagem certa em vez de um corte por várias imagens
+- Os vídeos em ficheiros MKV com faixas comprimidas com zlib voltam a reproduzir em vez de falharem logo (#65)
+- Uma falha de reprodução já não reduz a qualidade do próximo arranque (#65)
 - Um título em duas linhas no destaque já não empurra a etiqueta «Continuar a ver» até à barra de navegação. A descrição mostra então duas linhas

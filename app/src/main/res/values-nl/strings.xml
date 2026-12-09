@@ -791,6 +791,9 @@
     <string name="settings_spot_rotation_sub">Pauzeert bij Meer info en Favoriet, of na het kiezen van een titel met Links/Rechts</string>
     <string name="settings_spot_unwatched">Alleen niet bekeken</string>
     <string name="settings_spot_unwatched_sub">Verbergt titels die al bekeken zijn</string>
+    <string name="settings_group_continue">Verder kijken</string>
+    <string name="settings_episode_images">Afbeeldingen van afleveringen</string>
+    <string name="settings_episode_images_sub">Afleveringen tonen hun eigen afbeelding in plaats van die van de serie</string>
     <string name="settings_group_rows">Rijen</string>
     <string name="settings_row_favorites_sub">Toont je favoriete films en series op het startscherm</string>
     <string name="settings_row_continue_sub">Titels die je begonnen bent en de volgende afleveringen</string>

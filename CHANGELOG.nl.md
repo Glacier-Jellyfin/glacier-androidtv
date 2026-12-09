@@ -9,7 +9,11 @@ only in English.
 ## [Unreleased]
 
 ### Nieuw
+- Verder kijken op het startscherm kan afbeeldingen van afleveringen tonen in plaats van die van de serie. Zet het aan via Instellingen › Start › Afbeeldingen van afleveringen (#60)
 - Glacier spreekt nu Frans, Nederlands, Portugees en Italiaans
 
 ### Opgelost
+- De voorvertoning bij het spoelen in de speler toont weer het juiste beeld in plaats van een snede over meerdere beelden
+- Video’s in MKV-bestanden met zlib-gecomprimeerde sporen spelen weer af in plaats van meteen te mislukken (#65)
+- Een afspeelfout verlaagt de kwaliteit van de volgende start niet meer (#65)
 - Een titel van twee regels in de spotlight duwt het label ‘Verder kijken’ niet meer tegen de navigatiebalk. De beschrijving toont dan twee regels

@@ -812,6 +812,9 @@
     <string name="settings_spot_rotation_sub">Pausa em Mais informações e Favoritar, ou depois de escolher um título com Esquerda/Direita</string>
     <string name="settings_spot_unwatched">Só não assistidos</string>
     <string name="settings_spot_unwatched_sub">Oculta títulos já assistidos</string>
+    <string name="settings_group_continue">Continuar assistindo</string>
+    <string name="settings_episode_images">Imagens dos episódios</string>
+    <string name="settings_episode_images_sub">Os episódios mostram a própria imagem em vez da imagem da série</string>
     <string name="settings_group_rows">Linhas</string>
     <string name="settings_row_favorites_sub">Mostra seus filmes e séries favoritos na tela inicial</string>
     <string name="settings_row_continue_sub">Títulos que você começou e os próximos episódios</string>
