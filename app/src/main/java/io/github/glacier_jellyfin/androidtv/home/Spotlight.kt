@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,10 +41,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -73,6 +74,9 @@ import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import io.github.glacier_jellyfin.androidtv.ui.yearText
 
 const val SPOTLIGHT_HEIGHT = 680
+
+/** Width of the info column in dp; the title is measured against it, so keep both in one place. */
+private const val INFO_WIDTH = 900
 
 /**
  * The home screen's hero ("Spotlight"): backdrop, title, facts, actions and position dots.
@@ -142,7 +146,7 @@ fun Spotlight(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = 80.dp, bottom = 74.dp)
-                .width(900.dp),
+                .width(INFO_WIDTH.dp),
         )
         if (items.size > 1) {
             Row(
@@ -169,18 +173,33 @@ private fun SpotlightInfo(
 ) {
     val resuming = item.progress != null
     val isEpisode = item.kind == ItemKind.Episode
+    val title = if (isEpisode) item.parentTitle ?: item.title else item.title
+    val titleStyle = GlacierText.display(76)
+        .copy(lineHeight = 78.sp, shadow = Shadow(Color(0x99000000), blurRadius = 30f))
     // A title on two lines takes one line from the overview, so the block keeps its height below the navigation.
-    var titleWraps by remember(item.id) { mutableStateOf(false) }
+    // Measured up front, not read back from the title's layout, so the overview never lays out with the wrong count.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val titleWraps = remember(title, titleStyle, density, layoutDirection) {
+        measurer.measure(
+            text = title,
+            style = titleStyle,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+            constraints = Constraints(maxWidth = with(density) { INFO_WIDTH.dp.roundToPx() }),
+            layoutDirection = layoutDirection,
+            density = density,
+        ).lineCount > 1
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (resuming) ResumeChip()
         Text(
-            if (isEpisode) item.parentTitle ?: item.title else item.title,
-            style = GlacierText.display(76)
-                .copy(lineHeight = 78.sp, shadow = Shadow(Color(0x99000000), blurRadius = 30f)),
+            title,
+            style = titleStyle,
             color = GlacierColors.Ice,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            onTextLayout = { titleWraps = it.lineCount > 1 },
         )
         if (isEpisode) {
             val episode = episodeText(item)
