@@ -280,14 +280,10 @@ fun TrickplayThumb(
     headers: Map<String, String>,
     modifier: Modifier = Modifier,
 ) {
-    val thumb = (positionMs / trickplay.intervalMs.coerceAtLeast(1))
-        .toInt()
-        .coerceIn(0, (trickplay.count - 1).coerceAtLeast(0))
-    val perTile = (trickplay.columns * trickplay.rows).coerceAtLeast(1)
-    val tile = thumb / perTile
-    val cell = thumb % perTile
-    val url = trickplay.tileUrls.getOrNull(tile) ?: return
+    val url = trickplay.tileUrls.getOrNull(trickplay.tileIndex(positionMs)) ?: return
     val bitmap = rememberTile(url, headers) ?: return
+    // Coil may have decoded the sheet smaller than the server's original, so crop in bitmap pixels.
+    val (srcOffset, srcSize) = trickplay.sourceRect(positionMs, bitmap.width, bitmap.height)
     Canvas(modifier) {
         // Fit the thumbnail's own aspect ratio into the frame instead of stretching it.
         val scale = minOf(size.width / trickplay.width, size.height / trickplay.height)
@@ -295,11 +291,8 @@ fun TrickplayThumb(
         val height = (trickplay.height * scale).toInt()
         drawImage(
             image = bitmap,
-            srcOffset = IntOffset(
-                (cell % trickplay.columns) * trickplay.width,
-                (cell / trickplay.columns) * trickplay.height,
-            ),
-            srcSize = IntSize(trickplay.width, trickplay.height),
+            srcOffset = srcOffset,
+            srcSize = srcSize,
             dstOffset = IntOffset(((size.width - width) / 2).toInt(), ((size.height - height) / 2).toInt()),
             dstSize = IntSize(width, height),
         )
@@ -309,6 +302,8 @@ fun TrickplayThumb(
 /**
  * The last two tiles, so scrubbing across a tile border does not reload.
  * A tile is a large picture (100 thumbnails), hence the small cache and 16-bit pixels.
+ * Coil may decode a tile smaller than its original size (it caps bitmaps at 4096 px),
+ * so callers must crop relative to the bitmap's own size.
  */
 private val TileCache = LruCache<String, ImageBitmap>(2)
 

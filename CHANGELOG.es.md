@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correcciones
+- La vista previa al avanzar en el reproductor vuelve a mostrar la imagen correcta en lugar de un recorte de varias imágenes
+
 ## [0.12.0] - 2026-12-03
 
 ### Novedades

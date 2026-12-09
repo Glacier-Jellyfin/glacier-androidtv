@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Behoben
+- Die Vorschau beim Spulen zeigt wieder das richtige Bild statt eines Ausschnitts über mehrere Bilder
+
 ## [0.12.0] - 2026-12-03
 
 ### Neu

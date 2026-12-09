@@ -22,6 +22,9 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ## [Unreleased]
 
+### Fixed
+- The seek preview in the player shows the right picture again instead of a cut across several pictures
+
 ## [0.12.0] - 2026-12-03
 
 ### New
