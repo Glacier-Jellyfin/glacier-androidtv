@@ -9,6 +9,7 @@ import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.SeekMap
+import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.extractor.text.SubtitleParser
 import io.github.peerless2012.ass.media.AssHandler
@@ -28,6 +29,60 @@ internal class DolbyVisionMatroskaExtractor(subtitleParsers: SubtitleParser.Fact
     override var blockAdditions: ((BlockAddition) -> Unit)? = null
 
     private val addition = BlockAddition()
+    private val zlib = ZlibContent()
+
+    override fun seek(position: Long, timeUs: Long) {
+        super.seek(position, timeUs)
+        zlib.reset()
+    }
+
+    override fun startMasterElement(
+        id: Int,
+        contentPosition: Long,
+        contentSize: Long,
+    ) {
+        super.startMasterElement(id, contentPosition, contentSize)
+        when (id) {
+            ID_TRACK_ENTRY -> zlib.startTrack()
+            ID_CONTENT_COMPRESSION -> zlib.startCompression()
+        }
+    }
+
+    // Media3 rejects every ContentCompAlgo but header stripping (3); zlib (0) is inflated here.
+    override fun integerElement(id: Int, value: Long) {
+        if (id == ID_CONTENT_COMPRESSION_ALGORITHM && !zlib.algorithm(value)) return
+        super.integerElement(id, value)
+    }
+
+    override fun binaryElement(
+        id: Int,
+        contentSize: Int,
+        input: ExtractorInput,
+    ) {
+        if (id == ID_CONTENT_COMPRESSION_SETTINGS && zlib.skipsSettings()) {
+            // Media3 would keep them as the bytes stripped from every sample.
+            input.skipFully(contentSize)
+            return
+        }
+        super.binaryElement(id, contentSize, input)
+    }
+
+    override fun endMasterElement(id: Int) {
+        when (id) {
+            ID_CONTENT_ENCODINGS -> zlib.checkEncodings(getCurrentTrack(id).hasContentEncryption)
+
+            ID_TRACK_ENTRY -> {
+                val track = getCurrentTrack(id)
+                track.codecId = zlib.codecFor(track.number, track.codecId, track.maxBlockAdditionId > 0)
+                    ?: track.codecId
+                super.endMasterElement(id)
+                val output: TrackOutput? = track.output // Media3 marks it as never null, but it is for a dropped track.
+                if (zlib.inflates() && output != null) track.output = zlib.wrap(output, track.number, track.codecId)
+                return
+            }
+        }
+        super.endMasterElement(id)
+    }
 
     override fun handleBlockAdditionalData(
         track: Track,
@@ -50,6 +105,13 @@ internal class DolbyVisionMatroskaExtractor(subtitleParsers: SubtitleParser.Fact
         listener(addition)
     }
 }
+
+// Element ids of Matroska that Media3 keeps private.
+private const val ID_TRACK_ENTRY = 0xAE
+private const val ID_CONTENT_ENCODINGS = 0x6D80
+private const val ID_CONTENT_COMPRESSION = 0x5034
+private const val ID_CONTENT_COMPRESSION_ALGORITHM = 0x4254
+private const val ID_CONTENT_COMPRESSION_SETTINGS = 0x4255
 
 /** An extractor that hands on the block additions of Dolby Vision tracks. */
 internal interface BlockAdditionSource {
