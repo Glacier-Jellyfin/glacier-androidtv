@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Glacier promo film (~2 min) and its highlight cut (~52 s) in English, German and Spanish.
+"""The Glacier promo film (~2 min) and its highlight cut (~52 s) in eight languages (en, de, es, fr, nl, it, pt-br, pt-pt).
 
 What:   Builds both films from the screen recordings (takes), the 3D plates rendered in Blender, the music and the texts, and
         writes the 1080p masters, a silent highlight, a README GIF and contact sheets. With --website it also writes the media
@@ -21,19 +21,19 @@ Pipeline: see scripts/README.md ("The promo film"): record takes (capture-websit
 Inputs (all under build/promo/, the folder is git-ignored):
   cache/film-music.flac   the track, made with ACE-Step 1.5 (MIT; generated music, usable commercially). Copy it there or pass
                           --music FILE. sha256 a2fa4e197c88b85e30f52c7309ecb7686d1682d812d901a1c6719fd594ef970f
-  cache/film-takes/       <take>[-de|-es].mp4 for hero, family, library, detail, skip, upnext, trickplay, music, livetv, photos
+  cache/film-takes/       <take>[-de|-es|-fr|-nl|-it|-pt-br|-pt-pt].mp4 for hero, family, library, detail, skip, upnext, trickplay, music, livetv, photos
                           (1920x1080 screen recordings of the demo server, variable frame rate; --takes DIR for another folder).
-                          library.mp4 must be the take whose frame 0 the 3D plates end on (and the language's own for de/es).
-  blender/assemble/       the plates as PNG sequences: wall2lib_long[_de|_es] (466 frames), wall2lib[_de|_es] (241),
-                          lib2logo[_de|_es] (241); a language without its own folder uses the English one
-  layers/LIB[_de|_es]/keyframe.png   the library key frame (what the plates end on), shown before the end plate
+                          library.mp4 must be the take whose frame 0 the 3D plates end on (and the language's own for every other language).
+  blender/assemble/       the plates as PNG sequences: wall2lib_long[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt] (466 frames), wall2lib[...] (241),
+                          lib2logo[...] (241); a language without its own folder uses the English one
+  layers/LIB[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt]/keyframe.png   the library key frame (what the plates end on), shown before the end plate
 Needs:  Python 3.9+, numpy, Pillow, OpenCV (opencv-python-headless), fontTools + brotli, ffmpeg and ffprobe on PATH.
 
-Usage:  film.py [--lang en,de,es] [--cut full,highlight] [--preview] [--sheet] [--website] [--jobs N] [--out DIR]
+Usage:  film.py [--lang en,de,es,fr,nl,it,pt-br,pt-pt] [--cut full,highlight] [--preview] [--sheet] [--website] [--jobs N] [--out DIR]
                 [--takes DIR] [--music FILE] [--frames T,T] [--range T0,T1]
         --cut site only encodes the website media from existing masters. --frames writes single frames as PNGs, --range renders
         a stretch without sound (both for checking).
-Output: build/promo/film/glacier-promo[-de|-es].mp4 (1080p), glacier-highlight[-de|-es].mp4, glacier-highlight-silent[-de|-es].mp4,
+Output: build/promo/film/glacier-promo[-<lang>].mp4 (1080p), glacier-highlight[-<lang>].mp4, glacier-highlight-silent[-<lang>].mp4,
         glacier-highlight.gif (English silent cut), *.sheet.png. Master loudness -14 LUFS, true peak <= -1 dBTP (measured on the AAC).
 """
 from __future__ import annotations
@@ -51,6 +51,8 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import langs  # noqa: E402
 import compositor as P  # noqa: E402
 from compositor import Chip, Film, Headline, Layer, Scene, Segment, Shot, Sfx, XFADE, ease, smooth  # noqa: E402
 
@@ -58,7 +60,7 @@ BUILD = P.BUILD
 OUT = BUILD / "film"
 LAYERS = BUILD / "layers"
 ASSEMBLE = P.BLENDER / "assemble"
-LANGS = ("en", "de", "es")
+LANGS = langs.LANGS
 BUTTON = (1720, 746)                                 # Skip Intro button centre in the take (1080p)
 LIBRARY_MOVES = (2.87, 3.57, 4.23, 5.20, 5.73)       # focus moves in the library take (seconds)
 LENGTH_FULL, LENGTH_HIGHLIGHT = 120.0, 52.0
@@ -68,23 +70,88 @@ LENGTH_FULL, LENGTH_HIGHLIGHT = 120.0, 52.0
 # ---------------------------------------------------------------------------------------------------------------------
 TEXT = {
     "library": {"en": "Your whole library,|*beautifully* arranged.", "de": "Deine ganze Bibliothek,|*schön* geordnet.",
-                "es": "Toda tu biblioteca,|*bien* ordenada."},
-    "hero": {"en": "Pick up where|you *left off.*", "de": "Weiterschauen,|wo du *aufgehört* hast.", "es": "Sigue donde|lo *dejaste.*"},
-    "profiles": {"en": "A profile|for *everyone.*", "de": "Ein Profil|für *jeden.*", "es": "Un perfil|para *cada uno.*"},
+                "es": "Toda tu biblioteca,|*bien* ordenada.",
+               "fr": "Toute votre bibliothèque,|*joliment* rangée.",
+               "nl": "Je hele bibliotheek,|*mooi* geordend.",
+               "it": "Tutta la tua libreria,|*ben* ordinata.",
+               "pt-br": "Toda a sua biblioteca,|*bem* organizada.",
+               "pt-pt": "Toda a tua biblioteca,|*bem* organizada."},
+    "hero": {"en": "Pick up where|you *left off.*", "de": "Weiterschauen,|wo du *aufgehört* hast.", "es": "Sigue donde|lo *dejaste.*",
+            "fr": "Reprenez là où|vous en *étiez.*",
+            "nl": "Ga verder waar|je *gebleven* was.",
+            "it": "Riprendi da dove|avevi *lasciato.*",
+            "pt-br": "Continue de onde|você *parou.*",
+            "pt-pt": "Continua onde|*ficaste.*"},
+    "profiles": {"en": "A profile|for *everyone.*", "de": "Ein Profil|für *jeden.*", "es": "Un perfil|para *cada uno.*",
+                "fr": "Un profil|pour *chacun.*",
+                "nl": "Een profiel|voor *iedereen.*",
+                "it": "Un profilo|per *ognuno.*",
+                "pt-br": "Um perfil|para *cada um.*",
+                "pt-pt": "Um perfil|para *cada um.*"},
     "kids": {"en": "Kids only see|what suits their *age.*", "de": "Kinder sehen nur,|was zu ihrem *Alter* passt.",
-             "es": "Los niños solo ven|lo que va con su *edad.*"},
+             "es": "Los niños solo ven|lo que va con su *edad.*",
+            "fr": "Les enfants ne voient que|ce qui convient à leur *âge.*",
+            "nl": "Kinderen zien alleen|wat bij hun *leeftijd* past.",
+            "it": "I bambini vedono solo|ciò che è adatto alla loro *età.*",
+            "pt-br": "As crianças só veem|o que é adequado à *idade.*",
+            "pt-pt": "As crianças só veem|o que é adequado à *idade.*"},
     "versions": {"en": "Pick the version:|*2160p HDR* or 1080p.", "de": "Die Fassung wählen:|*2160p HDR* oder 1080p.",
-                 "es": "Elige la versión:|*2160p HDR* o 1080p."},
-    "tracks": {"en": "Every track,|*clearly* marked.", "de": "Jede Spur,|klar *gekennzeichnet.*", "es": "Cada pista,|*bien* marcada."},
+                 "es": "Elige la versión:|*2160p HDR* o 1080p.",
+                "fr": "Choisissez la version :|*2160p HDR* ou 1080p.",
+                "nl": "Kies de versie:|*2160p HDR* of 1080p.",
+                "it": "Scegli la versione:|*2160p HDR* o 1080p.",
+                "pt-br": "Escolha a versão:|*2160p HDR* ou 1080p.",
+                "pt-pt": "Escolhe a versão:|*2160p HDR* ou 1080p."},
+    "tracks": {"en": "Every track,|*clearly* marked.", "de": "Jede Spur,|klar *gekennzeichnet.*", "es": "Cada pista,|*bien* marcada.",
+              "fr": "Chaque piste,|*clairement* nommée.",
+              "nl": "Elke track,|*duidelijk* benoemd.",
+              "it": "Ogni traccia,|con un nome *chiaro.*",
+              "pt-br": "Cada faixa,|*bem* identificada.",
+              "pt-pt": "Cada faixa,|*bem* identificada."},
     "disc": {"en": "Sound and picture|as on the *disc.*", "de": "Ton und Bild|wie auf der *Disc.*",
-             "es": "Imagen y sonido|como en el *disco.*"},
-    "intro": {"en": "Intro?|*One press.*", "de": "Intro?|Ein *Tastendruck.*", "es": "¿Intro?|*Una tecla.*"},
-    "seek": {"en": "Seek with|*preview* pictures.", "de": "Spulen mit|*Vorschaubildern.*", "es": "Avanza con|*miniaturas.*"},
+             "es": "Imagen y sonido|como en el *disco.*",
+            "fr": "Le son et l’image|comme sur le *disque.*",
+            "nl": "Geluid en beeld|zoals op de *disc.*",
+            "it": "Audio e immagine|come sul *disco.*",
+            "pt-br": "Som e imagem|como no *disco.*",
+            "pt-pt": "Som e imagem|como no *disco.*"},
+    "intro": {"en": "Intro?|*One press.*", "de": "Intro?|Ein *Tastendruck.*", "es": "¿Intro?|*Una tecla.*",
+             "fr": "L’intro ?|*Une pression.*",
+             "nl": "Intro?|*Eén druk.*",
+             "it": "Intro?|*Basta un tasto.*",
+             "pt-br": "Intro?|*Um só toque.*",
+             "pt-pt": "Intro?|*Um só toque.*"},
+    "seek": {"en": "Seek with|*preview* pictures.", "de": "Spulen mit|*Vorschaubildern.*", "es": "Avanza con|*miniaturas.*",
+            "fr": "Avancez avec|des *aperçus.*",
+            "nl": "Spoelen met|*voorbeeldbeelden.*",
+            "it": "Scorri con le|*anteprime.*",
+            "pt-br": "Avance com|*miniaturas.*",
+            "pt-pt": "Avança com|*miniaturas.*"},
     "next": {"en": "The next episode,|ready before the *credits.*", "de": "Die nächste Folge,|bereit vor dem *Abspann.*",
-             "es": "El siguiente episodio,|listo antes de los *créditos.*"},
-    "lyrics": {"en": "Lyrics, *large*|and in time.", "de": "Songtexte, *groß*|und im Takt.", "es": "Letras *grandes*|y al ritmo."},
-    "photos": {"en": "Your photos|and *home videos.*", "de": "Deine Fotos|und *Heimvideos.*", "es": "Tus fotos|y *videos caseros.*"},
-    "live": {"en": "Live TV with|a *full guide.*", "de": "Live-TV mit|*Programmführer.*", "es": "TV en directo|con *guía.*"},
+             "es": "El siguiente episodio,|listo antes de los *créditos.*",
+            "fr": "L’épisode suivant,|prêt avant le *générique.*",
+            "nl": "De volgende aflevering,|klaar vóór de *aftiteling.*",
+            "it": "L’episodio successivo,|pronto prima dei *titoli di coda.*",
+            "pt-br": "O próximo episódio,|pronto antes dos *créditos.*",
+            "pt-pt": "O próximo episódio,|pronto antes do *genérico.*"},
+    "lyrics": {"en": "Lyrics, *large*|and in time.", "de": "Songtexte, *groß*|und im Takt.", "es": "Letras *grandes*|y al ritmo.",
+              "fr": "Les paroles, *en grand*|et en rythme.",
+              "nl": "Songteksten, *groot*|en in de maat.",
+              "it": "Testi *grandi*|e a tempo.",
+              "pt-br": "Letras *grandes*|e no ritmo.",
+              "pt-pt": "Letras *grandes*|e ao ritmo."},
+    "photos": {"en": "Your photos|and *home videos.*", "de": "Deine Fotos|und *Heimvideos.*", "es": "Tus fotos|y *videos caseros.*",
+              "fr": "Vos photos|et *vidéos perso.*",
+              "nl": "Je foto’s|en *homevideo’s.*",
+              "it": "Le tue foto|e i *video di casa.*",
+              "pt-br": "Suas fotos|e *vídeos caseiros.*",
+              "pt-pt": "As tuas fotos|e *vídeos caseiros.*"},
+    "live": {"en": "Live TV with|a *full guide.*", "de": "Live-TV mit|*Programmführer.*", "es": "TV en directo|con *guía.*",
+            "fr": "La TV en direct|avec un *guide complet.*",
+            "nl": "Live-tv met|een *complete gids.*",
+            "it": "TV dal vivo con|una *guida completa.*",
+            "pt-br": "TV ao vivo com|*guia completo.*",
+            "pt-pt": "TV em direto com|*guia completo.*"},
 }
 CHIPS = ("TrueHD", "DTS-HD", "Dolby Vision")
 # Where each headline stays clear of the key element of its screen: x (left, right edge or centre), top y, alignment, scrim
@@ -115,23 +182,33 @@ EV["es"] = {**EV["en"], "family_focus": 3.13, "family_select": 5.33, "family_kid
             "skip_press": 11.6, "trick_start": 20.36, "trick_keys": (20.86, 21.66, 22.46, 23.26, 24.06), "upnext_start": 23.22,
             "lib_loaded": 10.68, "lib_hold": 12.48}
 
+# fr, nl, it, pt-br and pt-pt: no take timings measured yet, so they start from the English table (the take of such a language
+# plays the same script). After recording their takes, compare each take against EV["en"] (contact sheet, the moment of the
+# first focus move, the skip press, the picker, the library) and put the differing values in EV_TUNING; any key of EV["en"] can be
+# overridden. Languages whose take plays 9 to 15 s later in the skip take (German: the server converts the audio) need skip_press.
+EV_TUNING: dict[str, dict] = {lang: {} for lang in ("fr", "nl", "it", "pt-br", "pt-pt")}
+for _lang, _tuning in EV_TUNING.items():
+    EV[_lang] = {**EV["en"], **_tuning}
+
 
 def take_name(name: str, lang: str) -> str:
     """The take for a language (the English library is the one the 3D plates land on)."""
     if lang == "en":
         return name
-    return f"{name}-{lang}" if (P.CACHE / "film-takes" / f"{name}-{lang}.mp4").exists() else name
+    f = f"{name}{langs.suffix(lang)}"
+    return f if (P.CACHE / "film-takes" / f"{f}.mp4").exists() else name
 
 
 def plate_folder(name: str, lang: str) -> str:
     """3D plate folder of a language (falls back to the English one until the per-language plates exist)."""
-    if lang != "en" and (ASSEMBLE / f"{name}_{lang}").is_dir() and any((ASSEMBLE / f"{name}_{lang}").glob("*.png")):
-        return f"{name}_{lang}"
+    own = f"{name}{langs.layer_suffix(lang)}"
+    if lang != "en" and (ASSEMBLE / own).is_dir() and any((ASSEMBLE / own).glob("*.png")):
+        return own
     return name
 
 
 def lib_keyframe(lang: str) -> str:
-    for d in (f"LIB_{lang}", "LIB"):
+    for d in (f"LIB{langs.layer_suffix(lang)}", "LIB"):
         f = LAYERS / d / "keyframe.png"
         if f.exists():
             return str(f)
@@ -483,7 +560,7 @@ def encode_cmd(w: int, h: int, audio: Path | None, out: Path, preview: bool, crf
 
 
 def suffix(lang: str) -> str:
-    return "" if lang == "en" else f"-{lang}"
+    return langs.suffix(lang)
 
 
 def render(cut: str, lang: str, args) -> Path:
@@ -589,7 +666,7 @@ def website_media(lang: str, out: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--lang", default="en", help="en,de,es")
+    ap.add_argument("--lang", default="en", help=",".join(LANGS))
     ap.add_argument("--cut", default="full,highlight", help="full,highlight")
     ap.add_argument("--preview", action="store_true", help="half resolution, fast encode")
     ap.add_argument("--sheet", action="store_true", help="contact sheet (every second, every 0.5 s for the highlight)")

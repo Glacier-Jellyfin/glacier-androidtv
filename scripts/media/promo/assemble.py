@@ -35,7 +35,8 @@ Arguments (after "--"):
   --seed N                        deterministic scatter (default 7)
   --set key=value                 override any timing parameter of PARAMS below (repeatable)
   --diff                          after rendering compare the last frame with the layout's key frame
-  --suffix _de                    appended to the output folder name (per-language renders, e.g. wall2lib_de)
+  --suffix _de                    appended to the output folder name (per-language renders, e.g. wall2lib_de, wall2lib_pt_br;
+                                  the suffixes are langs.layer_suffix(lang): _de _es _fr _nl _it _pt_br _pt_pt)
   --out DIR                       output root (default build/promo/blender)
 
 Output per move: ####.png (8 bit sRGB), camera.json (per frame camera data + effect strengths),

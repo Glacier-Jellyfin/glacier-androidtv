@@ -9,7 +9,7 @@ How:    python scripts/media/promo/layers/build_lib.py [OUT_DIR]
         OUT_DIR (default build/promo/layers/LIB, or env LAYER_OUT) holds keyframe.png (the first frame of the library
         take, pts 0) and lib.xml (the uiautomator dump of the screen at that moment, see drive_lang.py). Env A11Y
         overrides the dump's path, env TAKE names the take for layout.json.
-        Per language: OUT_DIR = build/promo/layers/LIB_de and LIB_es, each from that language's take.
+        Per language: OUT_DIR = build/promo/layers/LIB_de, LIB_es, LIB_fr, LIB_nl, LIB_it, LIB_pt_br and LIB_pt_pt, each from that language's take.
 Output: OUT_DIR/base.png, layers/*.png, layout.json, recomposed.png, diff_x16.png, boxes_overlay.png
 Needs:  numpy, opencv-python.
 """

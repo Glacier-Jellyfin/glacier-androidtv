@@ -4,7 +4,7 @@
 The promo film, the highlight video and the website's video media are made by scripts/media/promo/film.py (see
 scripts/README.md, "The promo film"). This script still makes:
 
-  --only stills   the website's section pictures, website/assets/screenshots/<name>[-de|-es].jpg (1280x720): home, library,
+  --only stills   the website's section pictures, website/assets/screenshots/<name>[-de|-es|-fr|-nl|-it|-pt-br|-pt-pt].jpg (1280x720): home, library,
                   detail, player, music, photos, livetv, picker, kids, trickplay
   --only store    the Google Play screenshots, fastlane/metadata/android/<locale>/images/tvScreenshots/<n>-<name>.jpg (1080p)
 
@@ -18,7 +18,7 @@ is no longer used by the website or the stores.
 Takes come from scripts/media/capture-website-media.py --takes DIR. Needs Python 3.9+ with Pillow and numpy, and ffmpeg on PATH
 (or FFMPEG set).
 
-Usage: scripts/media/make-promo-video.py --takes DIR [--lang en,de,es] [--only stills,store]
+Usage: scripts/media/make-promo-video.py --takes DIR [--lang en,de,es,fr,nl,it,pt-br,pt-pt] [--only stills,store]
 """
 from __future__ import annotations
 
@@ -36,6 +36,9 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import langs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build" / "promo"
@@ -87,75 +90,100 @@ class Shot:
     camera: list[tuple[float, float, float, float]] = field(default_factory=list)
 
 
-def caption(at: float, en: str, de: str, es: str) -> Caption:
-    return Caption(at, {"en": en, "de": de, "es": es})
+def caption(at: float, en: str, de: str, es: str, fr: str, nl: str, it: str, pt_br: str, pt_pt: str) -> Caption:
+    """A caption in all languages of langs.LANGS (the order of the arguments)."""
+    return Caption(at, dict(zip(langs.LANGS, (en, de, es, fr, nl, it, pt_br, pt_pt))))
 
 
 C = (960, 540)
 SHOTS = [
-    Shot({"en": "Home", "de": "Startseite", "es": "Inicio"},
+    Shot({"en": "Home", "de": "Startseite", "es": "Inicio", "fr": "Accueil", "nl": "Start", "it": "Home", "pt-br": "Início", "pt-pt": "Início"},
          [Part("hero", 1.2, 7.6)],
-         [caption(0, "A home screen made for the TV", "Ein Startbildschirm, gemacht für den Fernseher", "Una pantalla de inicio hecha para la tele"),
-          caption(2.7, "Carry on where you left off", "Weiterschauen, wo du aufgehört hast", "Sigue donde lo dejaste")],
+         [caption(0, "A home screen made for the TV", "Ein Startbildschirm, gemacht für den Fernseher", "Una pantalla de inicio hecha para la tele",
+            "Un écran d’accueil pensé pour la télé", "Een startscherm gemaakt voor de tv", "Una schermata Home pensata per la TV", "Uma tela inicial feita para a TV", "Um ecrã inicial feito para a TV"),
+          caption(2.7, "Carry on where you left off", "Weiterschauen, wo du aufgehört hast", "Sigue donde lo dejaste",
+            "Reprenez là où vous en étiez", "Ga verder waar je gebleven was", "Riprendi da dove avevi lasciato", "Continue de onde você parou", "Continua onde ficaste")],
          [(0, 1.0, *C), (2.4, 1.06, 960, 520), (3.4, 1.6, 640, 470), (6.4, 1.66, 700, 470)]),
-    Shot({"en": "Profiles", "de": "Profile", "es": "Perfiles"},
+    Shot({"en": "Profiles", "de": "Profile", "es": "Perfiles", "fr": "Profils", "nl": "Profielen", "it": "Profili", "pt-br": "Perfis", "pt-pt": "Perfis"},
          [Part("family", 1.2, 4.7), Part("family", 5.8, 12.6), Part("family", 18.8, 21.4), Part("family", 22.9, 26.4)],
-         [caption(0, "Everyone gets their own profile", "Jeder bekommt sein eigenes Profil", "Cada uno tiene su propio perfil"),
-          caption(3.5, "Kids see only what suits their age", "Kinder sehen nur, was zu ihrem Alter passt", "Los niños solo ven lo que va con su edad"),
-          caption(10.3, "Switch profiles in a moment", "Profil wechseln im Handumdrehen", "Cambia de perfil en un momento")],
+         [caption(0, "Everyone gets their own profile", "Jeder bekommt sein eigenes Profil", "Cada uno tiene su propio perfil",
+            "Chacun a son propre profil", "Iedereen krijgt een eigen profiel", "Ognuno ha il suo profilo", "Cada pessoa tem o seu próprio perfil", "Cada um tem o seu próprio perfil"),
+          caption(3.5, "Kids see only what suits their age", "Kinder sehen nur, was zu ihrem Alter passt", "Los niños solo ven lo que va con su edad",
+            "Les enfants ne voient que ce qui convient à leur âge", "Kinderen zien alleen wat bij hun leeftijd past", "I bambini vedono solo ciò che è adatto alla loro età", "As crianças só veem o que é adequado à idade", "As crianças só veem o que é adequado à idade"),
+          caption(10.3, "Switch profiles in a moment", "Profil wechseln im Handumdrehen", "Cambia de perfil en un momento",
+            "Changez de profil en un instant", "Wissel in een oogwenk van profiel", "Cambia profilo in un attimo", "Troque de perfil em um instante", "Muda de perfil num instante")],
          [(0, 1.15, 960, 560), (3.3, 1.7, 960, 600), (3.5, 1.0, *C), (9.8, 1.12, 900, 520), (10.3, 1.7, 960, 600),
           (12.7, 1.7, 960, 600), (12.9, 1.0, *C), (16.4, 1.06, *C)]),
-    Shot({"en": "Library", "de": "Bibliothek", "es": "Biblioteca"},
+    Shot({"en": "Library", "de": "Bibliothek", "es": "Biblioteca", "fr": "Bibliothèque", "nl": "Bibliotheek", "it": "Libreria", "pt-br": "Biblioteca", "pt-pt": "Biblioteca"},
          [Part("library", 0.8, 13.6)],
-         [caption(0, "Your whole library, beautifully arranged", "Deine ganze Bibliothek, schön geordnet", "Toda tu biblioteca, bien ordenada"),
-          caption(5.0, "The A–Z rail jumps straight to a letter", "Die A–Z-Leiste springt direkt zum Buchstaben", "La barra A–Z salta directo a una letra")],
+         [caption(0, "Your whole library, beautifully arranged", "Deine ganze Bibliothek, schön geordnet", "Toda tu biblioteca, bien ordenada",
+            "Toute votre bibliothèque, joliment rangée", "Je hele bibliotheek, mooi geordend", "Tutta la tua libreria, ben ordinata", "Toda a sua biblioteca, bem organizada", "Toda a tua biblioteca, bem organizada"),
+          caption(5.0, "The A–Z rail jumps straight to a letter", "Die A–Z-Leiste springt direkt zum Buchstaben", "La barra A–Z salta directo a una letra",
+            "La barre A–Z saute directement à une lettre", "De A–Z-balk springt direct naar een letter", "La barra A–Z salta subito a una lettera", "A barra A–Z vai direto para a letra", "A barra A–Z salta direto para uma letra")],
          [(0, 1.04, *C), (4.9, 1.12, 900, 500), (6.0, 2.0, 1440, 620), (9.6, 2.0, 1440, 620), (10.7, 1.0, *C),
           (12.8, 1.06, *C)]),
-    Shot({"en": "Details", "de": "Details", "es": "Detalles"},
+    Shot({"en": "Details", "de": "Details", "es": "Detalles", "fr": "Détails", "nl": "Details", "it": "Dettagli", "pt-br": "Detalhes", "pt-pt": "Detalhes"},
          [Part("detail", 0.6, 4.3), Part("detail", 4.6, 7.7), Part("detail", 8.6, 12.8), Part("detail", 13.8, 17.8),
           Part("detail", 18.6, 22.6)],
-         [caption(0, "Every title, fully explored", "Jeder Titel, vollständig erschlossen", "Cada título, con todo detalle"),
-          caption(3.7, "Pick the version: 2160p HDR or 1080p", "Die Fassung wählen: 2160p HDR oder 1080p", "Elige la versión: 2160p HDR o 1080p"),
-          caption(6.8, "Every audio track, clearly labelled", "Jede Tonspur, klar beschriftet", "Cada pista de audio, con un nombre claro"),
-          caption(11.0, "Subtitles marked forced, SDH and more", "Untertitel gekennzeichnet: erzwungen, SDH und mehr", "Subtítulos marcados: forzados, SDH y más"),
-          caption(15.0, "With the cast and titles like it", "Mit Besetzung und ähnlichen Titeln", "Con el reparto y títulos similares")],
+         [caption(0, "Every title, fully explored", "Jeder Titel, vollständig erschlossen", "Cada título, con todo detalle",
+            "Chaque titre, en détail", "Elke titel, helemaal uitgelicht", "Ogni titolo, in ogni dettaglio", "Cada título, em todos os detalhes", "Cada título, em todos os detalhes"),
+          caption(3.7, "Pick the version: 2160p HDR or 1080p", "Die Fassung wählen: 2160p HDR oder 1080p", "Elige la versión: 2160p HDR o 1080p",
+            "Choisissez la version : 2160p HDR ou 1080p", "Kies de versie: 2160p HDR of 1080p", "Scegli la versione: 2160p HDR o 1080p", "Escolha a versão: 2160p HDR ou 1080p", "Escolhe a versão: 2160p HDR ou 1080p"),
+          caption(6.8, "Every audio track, clearly labelled", "Jede Tonspur, klar beschriftet", "Cada pista de audio, con un nombre claro",
+            "Chaque piste audio, clairement nommée", "Elke audiotrack, duidelijk benoemd", "Ogni traccia audio, con un nome chiaro", "Cada faixa de áudio, com nome claro", "Cada faixa de áudio, com um nome claro"),
+          caption(11.0, "Subtitles marked forced, SDH and more", "Untertitel gekennzeichnet: erzwungen, SDH und mehr", "Subtítulos marcados: forzados, SDH y más",
+            "Sous-titres signalés : forcés, SDH et plus", "Ondertitels gemarkeerd: geforceerd, SDH en meer", "Sottotitoli segnalati: forzati, SDH e altro", "Legendas marcadas: forçadas, SDH e mais", "Legendas identificadas: forçadas, SDH e mais"),
+          caption(15.0, "With the cast and titles like it", "Mit Besetzung und ähnlichen Titeln", "Con el reparto y títulos similares",
+            "Avec la distribution et des titres similaires", "Met de cast en vergelijkbare titels", "Con il cast e titoli simili", "Com o elenco e títulos parecidos", "Com o elenco e títulos semelhantes")],
          [(0, 1.0, *C), (3.5, 1.06, *C), (4.0, 1.9, 1000, 600), (6.7, 1.9, 1000, 600), (7.2, 1.75, 940, 560),
           (10.9, 1.75, 940, 560), (11.4, 1.35, 960, 600), (14.9, 1.35, 960, 600), (15.6, 1.5, 700, 700),
           (19.0, 1.5, 760, 700)]),
-    Shot({"en": "Player", "de": "Player", "es": "Reproductor"},
+    Shot({"en": "Player", "de": "Player", "es": "Reproductor", "fr": "Lecteur", "nl": "Speler", "it": "Player", "pt-br": "Player", "pt-pt": "Leitor"},
          [Part("skip", 6.2, 8.4, shift={"de": 3.0}), Part("skip", 8.8, 11.0, shift={"de": 3.0}),
           Part("skip", 11.0, 13.8, shift={"de": 10.4}), Part("trickplay", 20.6, 26.8), Part("upnext", 19.2, 28.0, shift={"de": -5.5})],
-         [caption(0, "Recaps skip themselves", "Rückblicke überspringen sich selbst", "Los resúmenes se saltan solos"),
-          caption(2.2, "Intros go with one press", "Intros mit einem Tastendruck weg", "La intro se va con una tecla"),
-          caption(7.2, "Preview pictures while you seek", "Vorschaubilder beim Spulen", "Miniaturas mientras avanzas"),
-          caption(13.4, "The next episode, ready before the credits end",
-                  "Die nächste Folge, bereit noch vor dem Abspann",
-                  "El siguiente episodio, listo antes de los créditos")],
+         [caption(0, "Recaps skip themselves", "Rückblicke überspringen sich selbst", "Los resúmenes se saltan solos",
+            "Les résumés se passent tout seuls", "Terugblikken slaan zichzelf over", "I riassunti si saltano da soli", "Os resumos pulam sozinhos", "Os resumos saltam sozinhos"),
+          caption(2.2, "Intros go with one press", "Intros mit einem Tastendruck weg", "La intro se va con una tecla",
+            "L’intro disparaît d’une pression", "De intro is weg met één druk", "L’intro sparisce con un tasto", "A intro some com um toque", "A intro desaparece com um toque"),
+          caption(7.2, "Preview pictures while you seek", "Vorschaubilder beim Spulen", "Miniaturas mientras avanzas",
+            "Des aperçus pendant que vous avancez", "Voorbeeldbeelden tijdens het spoelen", "Anteprime mentre scorri", "Miniaturas enquanto você avança", "Miniaturas enquanto avanças"),
+          caption(13.4, "The next episode, ready before the credits end", "Die nächste Folge, bereit noch vor dem Abspann", "El siguiente episodio, listo antes de los créditos",
+            "L’épisode suivant, prêt avant la fin du générique", "De volgende aflevering, klaar vóór het einde van de aftiteling", "L’episodio successivo, pronto prima dei titoli di coda", "O próximo episódio, pronto antes do fim dos créditos", "O próximo episódio, pronto antes do fim do genérico")],
          [(0, 1.9, 1415, 284), (2.0, 1.9, 1415, 284), (2.6, 2.0, 1440, 740), (4.3, 2.0, 1440, 740),
           (5.0, 1.6, 700, 800), (7.0, 1.6, 700, 800), (7.4, 1.8, 1250, 780), (13.2, 1.8, 1440, 780),
           (13.4, 1.0, *C), (14.6, 1.0, *C), (15.8, 2.1, 1484, 830), (22.2, 2.1, 1484, 830)]),
-    Shot({"en": "Music", "de": "Musik", "es": "Música"},
+    Shot({"en": "Music", "de": "Musik", "es": "Música", "fr": "Musique", "nl": "Muziek", "it": "Musica", "pt-br": "Música", "pt-pt": "Música"},
          [Part("music", 10.4, 13.6), Part("music", 20.8, 31.8), Part("music", 40.4, 43.8), Part("music", 55.0, 61.0)],
-         [caption(0, "Music that keeps playing", "Musik, die weiterläuft", "Música que sigue sonando"),
-          caption(3.2, "Lyrics, large and in time", "Songtexte, groß und im Takt", "Letras grandes y al ritmo"),
-          caption(14.2, "Keep browsing, the mini player stays", "Weiterstöbern, der Mini-Player bleibt", "Sigue navegando, el minirreproductor se queda"),
-          caption(17.6, "Music videos play right in the queue", "Musikvideos laufen in der Warteschlange mit", "Los videoclips suenan en la cola")],
+         [caption(0, "Music that keeps playing", "Musik, die weiterläuft", "Música que sigue sonando",
+            "La musique continue", "Muziek die blijft spelen", "Musica che continua a suonare", "Música que continua tocando", "Música que continua a tocar"),
+          caption(3.2, "Lyrics, large and in time", "Songtexte, groß und im Takt", "Letras grandes y al ritmo",
+            "Les paroles, en grand et en rythme", "Songteksten, groot en in de maat", "Testi grandi e a tempo", "Letras grandes e no ritmo", "Letras grandes e ao ritmo"),
+          caption(14.2, "Keep browsing, the mini player stays", "Weiterstöbern, der Mini-Player bleibt", "Sigue navegando, el minirreproductor se queda",
+            "Continuez à naviguer, le mini lecteur reste", "Blijf bladeren, de minispeler blijft", "Continua a sfogliare, il mini player resta", "Continue navegando, o mini player fica", "Continua a navegar, o mini leitor fica"),
+          caption(17.6, "Music videos play right in the queue", "Musikvideos laufen in der Warteschlange mit", "Los videoclips suenan en la cola",
+            "Les clips passent directement dans la file", "Muziekvideo’s spelen gewoon in de wachtrij", "I video musicali partono direttamente nella coda", "Videoclipes tocam direto na fila", "Os videoclipes tocam diretamente na fila")],
          [(0, 1.0, *C), (3.0, 1.05, *C), (3.2, 1.0, *C), (13.9, 1.12, 960, 400), (14.2, 1.0, *C),
           (14.9, 2.2, 1483, 245), (17.3, 2.2, 1483, 245), (17.6, 1.0, *C), (18.6, 1.6, 620, 450),
           (23.6, 1.65, 620, 450)]),
-    Shot({"en": "Photos & videos", "de": "Fotos & Videos", "es": "Fotos y videos"},
+    Shot({"en": "Photos & videos", "de": "Fotos & Videos", "es": "Fotos y videos", "fr": "Photos & vidéos", "nl": "Foto’s & video’s", "it": "Foto e video", "pt-br": "Fotos e vídeos", "pt-pt": "Fotos e vídeos"},
          [Part("photos", 4.4, 7.2), Part("photos", 10.4, 16.0), Part("photos", 19.6, 24.7),
           Part("photos", 25.0, 31.6, 3.0), Part("photos", 31.6, 33.6)],
-         [caption(0, "Photos and home videos, in their folders", "Fotos und Heimvideos, in ihren Ordnern", "Fotos y videos caseros, en sus carpetas"),
-          caption(2.8, "Browse them as a gallery", "Als Galerie durchblättern", "Recórrelas como galería"),
-          caption(8.4, "Full screen, with smooth transitions", "Im Vollbild, mit weichen Übergängen", "A pantalla completa, con transiciones suaves"),
-          caption(13.5, "A slideshow at the press of a button", "Eine Diashow auf Tastendruck", "Una presentación con una sola tecla")],
+         [caption(0, "Photos and home videos, in their folders", "Fotos und Heimvideos, in ihren Ordnern", "Fotos y videos caseros, en sus carpetas",
+            "Photos et vidéos perso, dans leurs dossiers", "Foto’s en homevideo’s, in hun mappen", "Foto e video di casa, nelle loro cartelle", "Fotos e vídeos caseiros, nas suas pastas", "Fotos e vídeos caseiros, nas respetivas pastas"),
+          caption(2.8, "Browse them as a gallery", "Als Galerie durchblättern", "Recórrelas como galería",
+            "Parcourez-les en galerie", "Blader erdoorheen als in een galerij", "Sfogliale come una galleria", "Navegue como em uma galeria", "Percorre-as como numa galeria"),
+          caption(8.4, "Full screen, with smooth transitions", "Im Vollbild, mit weichen Übergängen", "A pantalla completa, con transiciones suaves",
+            "En plein écran, avec des transitions fluides", "Schermvullend, met vloeiende overgangen", "A schermo intero, con transizioni fluide", "Em tela cheia, com transições suaves", "Em ecrã inteiro, com transições suaves"),
+          caption(13.5, "A slideshow at the press of a button", "Eine Diashow auf Tastendruck", "Una presentación con una sola tecla",
+            "Un diaporama d’une simple pression", "Een diavoorstelling met één druk op de knop", "Una presentazione con la pressione di un tasto", "Uma apresentação de slides com um toque", "Uma apresentação de diapositivos com um só toque")],
          [(0, 1.08, 900, 520), (2.6, 1.0, *C), (8.2, 1.06, *C), (8.6, 1.0, *C), (13.3, 1.05, *C), (13.5, 1.0, *C),
           (17.4, 1.08, *C)]),
-    Shot({"en": "Live TV", "de": "Live-TV", "es": "TV en directo"},
+    Shot({"en": "Live TV", "de": "Live-TV", "es": "TV en directo", "fr": "TV en direct", "nl": "Live-tv", "it": "TV dal vivo", "pt-br": "TV ao vivo", "pt-pt": "TV em direto"},
          [Part("livetv", 1.2, 11.2), Part("livetv", 20.4, 26.6)],
-         [caption(0, "Pick a channel, the preview is already on", "Sender wählen, die Vorschau läuft schon", "Elige un canal, la vista previa ya está en marcha"),
-          caption(10.0, "And a guide for every channel", "Und ein Programmführer für jeden Sender", "Y una guía para cada canal")],
+         [caption(0, "Pick a channel, the preview is already on", "Sender wählen, die Vorschau läuft schon", "Elige un canal, la vista previa ya está en marcha",
+            "Choisissez une chaîne, l’aperçu est déjà lancé", "Kies een zender, het voorbeeld loopt al", "Scegli un canale, l’anteprima è già partita", "Escolha um canal, a prévia já está rodando", "Escolhe um canal, a pré-visualização já está a dar"),
+          caption(10.0, "And a guide for every channel", "Und ein Programmführer für jeden Sender", "Y una guía para cada canal",
+            "Et un guide pour chaque chaîne", "En een gids voor elke zender", "E una guida per ogni canale", "E um guia para cada canal", "E um guia para cada canal")],
          [(0, 1.0, *C), (1.0, 1.15, 1000, 560), (9.6, 1.18, 1020, 560), (10.0, 1.0, *C), (16.2, 1.08, 960, 520)]),
 ]
 # The website's highlight video: one moment of each shot, without title and end card (shot, from, to).
@@ -168,17 +196,29 @@ STILLS = {"home": ("family", 26.0), "library": ("library", 5.0), "detail": ("det
 SITE_STILLS = {"picker": ("family", 2.0), "kids": ("family", 8.5), "trickplay": ("trickplay", 24.0)}
 SITE_DIR = ROOT / "website" / "assets"
 STORE_DIR = ROOT / "fastlane" / "metadata" / "android"
-STORE_LOCALES = {"en": "en-US", "de": "de-DE", "es": "es-ES"}
+STORE_LOCALES = langs.STORE_LOCALES
 # The short cut: the strongest moment of a few shots, one caption each (shot, from, to).
 SHORT = [(1, 3.5, 10.3), (2, 5.0, 12.8), (4, 2.2, 7.2), (5, 3.2, 9.8), (7, 0.0, 9.0)]
 
-TITLE = {"en": "Jellyfin, made simple.", "de": "Jellyfin, ganz einfach.", "es": "Jellyfin, así de fácil."}
+TITLE = {"en": "Jellyfin, made simple.", "de": "Jellyfin, ganz einfach.", "es": "Jellyfin, así de fácil.",
+         "fr": "Jellyfin, tout simplement.", "nl": "Jellyfin, gewoon eenvoudig.", "it": "Jellyfin, semplice davvero.",
+         "pt-br": "Jellyfin, sem complicação.", "pt-pt": "Jellyfin, sem complicações."}
 END = {
     "en": ("Free. No ads. No tracking.", "Android TV · Google TV · Fire TV", "Amazon Appstore · Google Play · GitHub"),
     "de": ("Kostenlos. Ohne Werbung. Ohne Tracking.", "Android TV · Google TV · Fire TV",
            "Amazon Appstore · Google Play · GitHub"),
     "es": ("Gratis. Sin anuncios. Sin seguimiento.", "Android TV · Google TV · Fire TV",
            "Amazon Appstore · Google Play · GitHub"),
+    "fr": ("Gratuit. Sans publicité. Sans pistage.", "Android TV · Google TV · Fire TV",
+           "Amazon Appstore · Google Play · GitHub"),
+    "nl": ("Gratis. Zonder advertenties. Zonder tracking.", "Android TV · Google TV · Fire TV",
+           "Amazon Appstore · Google Play · GitHub"),
+    "it": ("Gratis. Senza pubblicità. Senza tracciamento.", "Android TV · Google TV · Fire TV",
+           "Amazon Appstore · Google Play · GitHub"),
+    "pt-br": ("Grátis. Sem anúncios. Sem rastreamento.", "Android TV · Google TV · Fire TV",
+              "Amazon Appstore · Google Play · GitHub"),
+    "pt-pt": ("Grátis. Sem anúncios. Sem rastreio.", "Android TV · Google TV · Fire TV",
+              "Amazon Appstore · Google Play · GitHub"),
 }
 CREDIT = "Music: “Inspired” by Kevin MacLeod (incompetech.com), CC BY 4.0"
 SITE = "glacier-jellyfin.github.io/glacier-androidtv"
@@ -409,7 +449,7 @@ class ShotPlayer:
 
     def __init__(self, camera: list, takes: Path, lang: str, length: float, parts: list[Part]):
         self.camera, self.length = camera, length
-        suffix = "" if lang == "en" else f"-{lang}"
+        suffix = langs.suffix(lang)
         self.parts = []
         for part in parts:
             path = takes / f"{part.take}{suffix}.mp4"
@@ -685,7 +725,7 @@ def encode(source: Path, out: Path, *args) -> None:
 def still(takes: Path, lang: str, take: str, at: float) -> Image.Image:
     """A picture from a take. The moments are chosen where every language's take is settled (no dialog,
     no spinner), so one time serves all of them."""
-    suffix = "" if lang == "en" else f"-{lang}"
+    suffix = langs.suffix(lang)
     path = takes / f"{take}{suffix}.mp4"
     reader = Reader(path, at, at + 0.2, 1.0)
     picture = reader.next()
@@ -695,7 +735,7 @@ def still(takes: Path, lang: str, take: str, at: float) -> Image.Image:
 
 def stills(takes: Path, lang: str) -> None:
     """The website's section pictures."""
-    suffix = "" if lang == "en" else f"-{lang}"
+    suffix = langs.suffix(lang)
     pictures = {**STILLS, **SITE_STILLS}
     for name, (take, at) in pictures.items():
         still(takes, lang, take, at).resize((1280, 720), Image.LANCZOS).save(
@@ -716,7 +756,7 @@ def store(takes: Path, lang: str) -> None:
 
 def website(art: Art, takes: Path, lang: str) -> None:
     """The website's media: section pictures, the highlight video at the top and the film at the end."""
-    suffix = "" if lang == "en" else f"-{lang}"
+    suffix = langs.suffix(lang)
     shots, promo = SITE_DIR / "screenshots", SITE_DIR / "promo"
     promo.mkdir(parents=True, exist_ok=True)
     stills(takes, lang)
@@ -746,7 +786,7 @@ def website(art: Art, takes: Path, lang: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--takes", type=Path, required=True, help="folder with the takes of capture-website-media.py")
-    parser.add_argument("--lang", default="en,de,es", help="comma-separated languages")
+    parser.add_argument("--lang", default=",".join(langs.LANGS), help="comma-separated languages")
     parser.add_argument("--only", default="stills", help="any of stills, store (older: full, short, website)")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -755,7 +795,7 @@ def main() -> None:
     wanted = args.only.split(",")
     for lang in args.lang.split(","):
         print(lang)
-        suffix = "" if lang == "en" else f"-{lang}"
+        suffix = langs.suffix(lang)
         if "full" in wanted:
             master = OUT / f"glacier-promo{suffix}.mp4"
             Film(art, args.takes, lang, "full").render(master, music)

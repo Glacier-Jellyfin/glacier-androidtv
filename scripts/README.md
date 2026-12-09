@@ -30,7 +30,8 @@ workflow, so both run as part of a release.
 |---|---|---|
 | `capture-website-media.py` | Records the takes for the website and the promo video from the running app on an Android TV emulator. | By hand (needs an emulator and the demo server) |
 | `make-promo-video.py` | Writes the website's section pictures (`--only stills`) and the Google Play screenshots (`--only store`) from the recorded takes. Its older film renderer is superseded by `promo/film.py`. | By hand |
-| `promo/film.py` | Renders the promo film (about 2 minutes) and the highlight cut (about 52 seconds) in English, German and Spanish from the takes, the 3D plates and the music, and with `--website` writes the website's video media. | By hand (see below) |
+| `langs.py` | The languages of the media (en, de, es, fr, nl, it, pt-br, pt-pt): file name suffixes, layer folder suffixes, emulator snapshots, store locales. | Imported by the media scripts |
+| `promo/film.py` | Renders the promo film (about 2 minutes) and the highlight cut (about 52 seconds) in eight languages (English, German, Spanish, French, Dutch, Italian, Brazilian and European Portuguese) from the takes, the 3D plates and the music, and with `--website` writes the website's video media. | By hand (see below) |
 | `promo/compositor.py` | The library behind `film.py`: frames, 3D stage, type, sound and mastering. | Imported by `film.py` |
 | `promo/fetch_posters.py` | Downloads the posters of the demo server, the artwork of the poster wall. | By hand (needs the demo server) |
 | `promo/posterwall.py` | Blender script: the curved wall of posters (Cycles). | By hand, in Blender |
@@ -62,22 +63,26 @@ committed.
 
 1. **Record the takes.** `capture-website-media.py --takes build/promo/cache/film-takes` records the app on the emulator against
    the demo server, once per language (`hero`, `family`, `library`, `detail`, `skip`, `upnext`, `trickplay`, `music`, `livetv`,
-   `photos`, with `-de` and `-es` for the other languages). The recorder writes a frame only when the screen changes.
+   `photos`, with the suffix `-de`, `-es`, `-fr`, `-nl`, `-it`, `-pt-br` or `-pt-pt` for the other languages; `media/langs.py` is the one table
+   of the languages and their suffixes). The recorder writes a frame only when the screen changes.
 2. **Layers.** The 3D opening and ending build the library screen out of its parts. For each language, `promo/layers/drive_lang.py`
    dumps the screen (`lib.xml`) and `build_lib.py` cuts the key frame (frame 0 of that language's library take) into layers in
-   `build/promo/layers/LIB[_de|_es]/`.
+   `build/promo/layers/LIB[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt]/` (folders use underscores).
 3. **Posters.** `promo/fetch_posters.py` downloads the demo server's posters into `build/promo/cache/posters`.
 4. **Blender plates** (Blender 5.3, Cycles on a GPU; hours per language). `promo/posterwall.py` builds the poster wall,
-   `promo/assemble.py --move WALL2LIB_LONG | WALL2LIB | LIB2LOGO --layout LIB[_de|_es] --suffix [_de|_es]` renders the three plates
-   into `build/promo/blender/assemble/<move>[_de|_es]/`. The last frame of a plate is pixel-exact the key frame, so the film
+   `promo/assemble.py --move WALL2LIB_LONG | WALL2LIB | LIB2LOGO --layout LIB[_lang] --suffix [_lang]` renders the three plates
+   into `build/promo/blender/assemble/<move>[_lang]/`. The last frame of a plate is pixel-exact the key frame, so the film
    continues in the take without a seam. `promo/contact_sheet.py` checks a plate.
 5. **The film.** Copy the music to `build/promo/cache/film-music.flac` (or pass `--music FILE`) and run
-   `python scripts/media/promo/film.py --lang en,de,es --cut full,highlight --sheet --website`. It measures the tempo of the music,
+   `python scripts/media/promo/film.py --lang en,de,es,fr,nl,it,pt-br,pt-pt --cut full,highlight --sheet --website`. It measures the tempo of the music,
    places every scene on its bars, renders the frames in parallel and the sound track, masters it to -14 LUFS with a true peak of at
    most -1 dBTP (measured on the encoded AAC), and writes `build/promo/film/` (1080p masters for YouTube, the silent highlight, the
-   README GIF, contact sheets). `--website` replaces `website/assets/promo/glacier-promo[-de|-es].mp4` and `.jpg` (720p, under 16 MB;
-   Amazon's `amazon-submit.sh` takes the same file), `website/assets/screenshots/demo[-de|-es].mp4` and `.webm`, `hero[-de|-es].jpg`
+   README GIF, contact sheets). `--website` replaces `website/assets/promo/glacier-promo[-lang].mp4` and `.jpg` (720p, under 16 MB;
+   Amazon's `amazon-submit.sh` takes the same file), `website/assets/screenshots/demo[-lang].mp4` and `.webm`, `hero[-lang].jpg`
    and `demo.gif`. `--preview` renders at half size, `--frames 12.5,30` writes single frames to check.
+
+A language without its own plates uses the English ones, and one without its own take the English take; the take timings of fr, nl, it,
+pt-br and pt-pt are the English ones until tuned in `EV_TUNING` of `film.py`.
 
 The section pictures and the store screenshots are separate: `make-promo-video.py --takes DIR --only stills,store`.
 
