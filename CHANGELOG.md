@@ -27,6 +27,7 @@ collapsed block, and the app shows it when its language is German or Spanish.
 
 ### Fixed
 - The seek preview in the player shows the right picture again instead of a cut across several pictures
+- A playback failure no longer lowers the quality of the next start (#65)
 
 ## [0.12.0] - 2026-12-03
 

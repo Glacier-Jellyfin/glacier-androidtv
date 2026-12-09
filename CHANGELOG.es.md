@@ -13,6 +13,7 @@ only in English.
 
 ### Correcciones
 - La vista previa al avanzar en el reproductor vuelve a mostrar la imagen correcta en lugar de un recorte de varias imágenes
+- Un fallo de reproducción ya no reduce la calidad del siguiente inicio (#65)
 
 ## [0.12.0] - 2026-12-03
 

@@ -1595,12 +1595,18 @@ class PlayerViewModel @Inject constructor(
     }
 
     /**
+     * Whether the quality stays as it is: a handover is under way, or playback failed. After a failure the budget
+     * would drop for the next start without a cause on the link.
+     */
+    private val qualityHeld get() = handoverActive || _state.value.failed
+
+    /**
      * A stream that asks less of the link takes over: handed over in the playing player when its buffer carries the new
      * stream's start (see [HandoverPlanner]), else the title is opened again at the current position. Not while a hand over
      * is on its way. False when there is nothing to lower; true when it is handled, also when it waits for a better moment.
      */
     private fun lowerQuality(trigger: HandoverTrigger = HandoverTrigger.Stalls, linkBps: Int? = null): Boolean {
-        if (handoverActive) return true
+        if (qualityHeld) return true
         stallWatch?.cancel()
         val current = source ?: return false
         val streamBitrate = current.streamBitrate
@@ -1873,6 +1879,8 @@ class PlayerViewModel @Inject constructor(
      * for an issue straight from the dialog. The log already holds the failure, written just before.
      */
     private fun fail(code: String, onDevice: Boolean) {
+        // A failure is final: a watchdog still running must not lower the quality or open the title again.
+        stallWatch?.cancel()
         _state.update { it.copy(failed = true, failedOnDevice = onDevice, failureCode = code, loading = false) }
         if (logServer != null || sharing?.isActive == true) return
         sharing = viewModelScope.launch {
