@@ -186,7 +186,14 @@ EV["es"] = {**EV["en"], "family_focus": 3.13, "family_select": 5.33, "family_kid
 # plays the same script). After recording their takes, compare each take against EV["en"] (contact sheet, the moment of the
 # first focus move, the skip press, the picker, the library) and put the differing values in EV_TUNING; any key of EV["en"] can be
 # overridden. Languages whose take plays 9 to 15 s later in the skip take (German: the server converts the audio) need skip_press.
-EV_TUNING: dict[str, dict] = {lang: {} for lang in ("fr", "nl", "it", "pt-br", "pt-pt")}
+EV_TUNING: dict[str, dict] = {
+    # measured on the takes of 2026-12-10 (frame differencing against the English takes, trick keys 0.8 s apart)
+    "fr": {'family_focus': 3.1, 'family_select': 4.9, 'family_kids': 7.1, 'family_picker2': 19.1, 'family_select2': 22.04, 'family_nora': 24.97, 'detail_start': 2.96, 'detail_clicks': (4.87, 7.5, 8.8, 12.44, 13.94, 16.37, 17.76), 'detail_end': 18.86, 'skip_press': 11.47, 'trick_start': 20.47, 'trick_keys': (20.97, 21.77, 22.57, 23.37, 24.17), 'upnext_start': 21.35, 'lib_loaded': 10.65, 'lib_hold': 12.52, 'live': (9.0, 17.83, 20.87)},
+    "nl": {'family_focus': 3.1, 'family_select': 4.83, 'family_kids': 7.03, 'family_picker2': 19.03, 'family_select2': 22.67, 'family_nora': 25.6, 'detail_start': 2.96, 'detail_clicks': (4.97, 7.63, 8.96, 12.67, 14.14, 16.6, 17.96), 'detail_end': 19.06, 'skip_press': 11.5, 'trick_start': 20.8, 'trick_keys': (21.3, 22.1, 22.9, 23.7, 24.5), 'upnext_start': 21.98, 'lib_loaded': 11.22, 'lib_hold': 12.98, 'live': (9.1, 19.5, 22.6)},
+    "it": {'family_focus': 3.1, 'family_select': 4.8, 'family_kids': 7.0, 'family_picker2': 19.0, 'family_select2': 22.3, 'family_nora': 25.23, 'detail_start': 2.93, 'detail_clicks': (4.83, 7.5, 8.8, 12.4, 13.87, 16.33, 17.66), 'detail_end': 18.76, 'skip_press': 11.47, 'trick_start': 20.5, 'trick_keys': (21.0, 21.8, 22.6, 23.4, 24.2), 'upnext_start': 21.65, 'lib_loaded': 11.08, 'lib_hold': 12.92, 'live': (8.93, 17.6, 21.03)},
+    "pt-br": {'family_focus': 3.1, 'family_select': 4.9, 'family_kids': 7.1, 'family_picker2': 19.1, 'family_select2': 22.4, 'family_nora': 25.33, 'detail_start': 2.93, 'detail_clicks': (4.93, 7.53, 8.86, 12.47, 13.94, 16.4, 17.66), 'detail_end': 18.76, 'skip_press': 11.5, 'trick_start': 20.47, 'trick_keys': (20.97, 21.77, 22.57, 23.37, 24.17), 'upnext_start': 21.65, 'lib_loaded': 10.72, 'lib_hold': 12.55, 'live': (9.1, 18.5, 21.6)},
+    "pt-pt": {'family_focus': 3.1, 'family_select': 4.8, 'family_kids': 7.0, 'family_picker2': 19.0, 'family_select2': 22.1, 'family_nora': 25.03, 'detail_start': 2.93, 'detail_clicks': (4.87, 7.5, 8.86, 12.54, 14.0, 16.5, 17.86), 'detail_end': 18.96, 'skip_press': 11.44, 'trick_start': 20.43, 'trick_keys': (20.93, 21.73, 22.53, 23.33, 24.13), 'upnext_start': 21.82, 'lib_loaded': 10.45, 'lib_hold': 12.55, 'live': (8.97, 18.13, 21.0)},
+}
 for _lang, _tuning in EV_TUNING.items():
     EV[_lang] = {**EV["en"], **_tuning}
 

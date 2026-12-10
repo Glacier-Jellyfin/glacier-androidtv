@@ -162,6 +162,8 @@ class Device:
                 # "service check" hangs on the Google TV image (API 36), "cmd alarm" answers once it is up.
                 if out.stdout.strip() == "1" and "Alarm manager" in subprocess.run(
                         self.base + ["shell", "cmd alarm help"], capture_output=True, text=True,
+                        env=self.env, timeout=30).stdout and "package:" in subprocess.run(
+                        self.base + ["shell", f"pm path {PACKAGE}"], capture_output=True, text=True,
                         env=self.env, timeout=30).stdout:
                     return True
             except subprocess.TimeoutExpired:
@@ -179,7 +181,7 @@ class Device:
         emulator = Path(self.adb).parent.parent / "emulator" / ("emulator.exe" if os.name == "nt" else "emulator")
         port = self.serial.split("-")[1]
         subprocess.Popen([str(emulator), "-avd", self.avd, "-port", port, "-no-boot-anim", "-snapshot", snapshot,
-                          "-no-snapshot-save"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                          "-no-snapshot-save", "-dns-server", "192.0.2.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if not self.online(420):
             sys.exit(f"Emulator {self.avd} did not come back")
 
