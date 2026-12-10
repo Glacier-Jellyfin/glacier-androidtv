@@ -1,1 +1,1 @@
-jellyfin, servidor de mídia, player de mídia, home theater, autohospedado, filmes, séries, música, TV ao vivo, código aberto
+jellyfin, servidor, multimídia, cinema, filmes, séries, música, televisão, liveTV, opensource
