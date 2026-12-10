@@ -7,6 +7,8 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
 ### Neu
 - Weiter schauen auf der Startseite kann Folgenbilder statt der Serienbilder zeigen. Einschalten unter Einstellungen › Startseite › Folgenbilder (#60)
 - Glacier spricht jetzt Französisch, Niederländisch, Portugiesisch und Italienisch

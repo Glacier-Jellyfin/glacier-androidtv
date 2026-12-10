@@ -8,6 +8,8 @@ English.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
 ### Novità
 - Continua a guardare nella home può mostrare le immagini degli episodi invece di quelle della serie. Attivalo in Impostazioni › Home › Immagini degli episodi (#60)
 - Glacier ora parla francese, olandese, portoghese e italiano

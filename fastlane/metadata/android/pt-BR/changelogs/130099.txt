@@ -1,0 +1,1 @@
+O Glacier agora fala francês, holandês, português e italiano. Continuar assistindo no início pode mostrar imagens dos episódios em vez das imagens da série. Arquivos MKV com faixas compactadas com zlib voltam a tocar e uma falha de reprodução não reduz mais a qualidade da próxima inicialização. A prévia ao avançar mostra de novo a imagem certa.

@@ -10,6 +10,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
 ### Novidades
 - Continuar assistindo no início pode mostrar imagens dos episódios em vez das imagens da série. Ative em Configurações › Início › Imagens dos episódios (#60)
 - O Glacier agora fala francês, holandês, português e italiano

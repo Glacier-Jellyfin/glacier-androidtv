@@ -1,0 +1,1 @@
+Glacier now speaks French, Dutch, Portuguese and Italian. Continue watching on the home screen can show episode images instead of the series art. MKV files with zlib-compressed tracks play again, and a playback failure no longer lowers the quality of the next start. The seek preview shows the right picture again.

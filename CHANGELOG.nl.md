@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
 ### Nieuw
 - Verder kijken op het startscherm kan afbeeldingen van afleveringen tonen in plaats van die van de serie. Zet het aan via Instellingen › Start › Afbeeldingen van afleveringen (#60)
 - Glacier spreekt nu Frans, Nederlands, Portugees en Italiaans

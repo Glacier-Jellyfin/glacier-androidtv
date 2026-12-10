@@ -1,0 +1,1 @@
+Glacier ora parla francese, olandese, portoghese e italiano. Continua a guardare nella home può mostrare le immagini degli episodi invece di quelle della serie. I file MKV con tracce compresse con zlib si riproducono di nuovo e un errore di riproduzione non abbassa più la qualità del prossimo avvio. L’anteprima della ricerca mostra di nuovo l’immagine giusta.

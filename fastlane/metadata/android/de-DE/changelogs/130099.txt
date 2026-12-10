@@ -1,0 +1,1 @@
+Glacier spricht jetzt Französisch, Niederländisch, Portugiesisch und Italienisch. Weiter schauen auf der Startseite kann Folgenbilder statt der Serienbilder zeigen. MKV-Dateien mit zlib-komprimierten Spuren spielen wieder ab und ein Wiedergabefehler senkt die Qualität beim nächsten Start nicht mehr. Die Vorschau beim Spulen zeigt wieder das richtige Bild.

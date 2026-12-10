@@ -1,0 +1,1 @@
+Glacier spreekt nu Frans, Nederlands, Portugees en Italiaans. Verder kijken op het startscherm kan afbeeldingen van afleveringen tonen in plaats van die van de serie. MKV-bestanden met zlib-gecomprimeerde sporen spelen weer af en een afspeelfout verlaagt de kwaliteit van de volgende start niet meer. De voorvertoning bij het spoelen toont weer het juiste beeld.

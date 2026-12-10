@@ -26,6 +26,8 @@ its language is one of them.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
 ### New
 - Continue watching on the home screen can show episode images instead of the series art. Switch it on in Settings › Home › Episode images (#60)
 - Glacier now speaks French, Dutch, Portuguese and Italian
