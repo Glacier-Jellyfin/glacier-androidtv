@@ -80,20 +80,24 @@ adb shell "run-as $pkg mkdir -p files/updtest && run-as $pkg cp /data/local/tmp/
 
 1. Move the `[Unreleased]` entries in `CHANGELOG.md`, `CHANGELOG.de.md`,
    `CHANGELOG.es.md` (and `CHANGELOG.fr.md`, `CHANGELOG.nl.md`,
-   `CHANGELOG.pt-BR.md`, `CHANGELOG.pt-PT.md` and `CHANGELOG.it.md`) into a new section
+   `CHANGELOG.pt-BR.md`, `CHANGELOG.pt-PT.md`, `CHANGELOG.it.md`, `CHANGELOG.pl.md`,
+   `CHANGELOG.zh-CN.md`, `CHANGELOG.hu.md` and `CHANGELOG.ro.md`) into a new section
    `## [0.1.1] - 2026-10-03` in all of them. The English section becomes the release notes and the text
    of the in-app update dialog (`scripts/release/release-notes.sh` extracts it). The
    translations follow in collapsed `<details lang="de">`,
    `<details lang="es">` (and so on) blocks, which the app shows when its
    language is that one. Portuguese has two, `<details lang="pt-BR">` and
    `<details lang="pt-PT">`. For another Portuguese region, or when one of
-   them is missing, the app shows the Brazilian one.
+   them is missing, the app shows the Brazilian one. Chinese has one,
+   `<details lang="zh-CN">`. The app shows it for every Simplified Chinese tag
+   (`zh-CN`, `zh-Hans-CN`, `zh-Hans-SG`). Traditional Chinese (`zh-TW`, `zh-HK`,
+   `zh-Hant`) gets the English notes, as the interface does.
    App versions before 0.6.3 ignore those blocks.
    For a stable version, also write the short store notes (at most 500
    characters each) to
-   `fastlane/metadata/android/{en-US,de-DE,es-ES,fr-FR,it-IT,nl-NL,pt-BR,pt-PT}/changelogs/<versionCode>.txt`,
+   `fastlane/metadata/android/{en-US,de-DE,es-ES,fr-FR,hu-HU,it-IT,nl-NL,pl-PL,pt-BR,pt-PT,ro,zh-CN}/changelogs/<versionCode>.txt`,
    for example `60399.txt` for 0.6.3. `store-notes.sh` fails if one of them,
-   `pt-PT` included, is missing.
+   `pt-PT` and `zh-CN` included, is missing.
 2. Commit, then tag and push: `git tag v0.1.1 && git push origin main v0.1.1`.
 3. The `Release` workflow builds the signed APK `glacier-androidtv.apk` and
    publishes the GitHub release; tags containing `-beta.` become
@@ -110,21 +114,26 @@ adb shell "run-as $pkg mkdir -p files/updtest && run-as $pkg cp /data/local/tmp/
 ### Refreshing the place names data
 
 The place names come from a fixed GeoNames snapshot, with names in English,
-German, Spanish, French, Italian, Dutch and Portuguese (pack format v2). They
+German, Spanish, French, Italian, Dutch, Portuguese, Polish, Hungarian, Romanian
+and Chinese (pack format v3). They
 are built and released in their own repository,
 [glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata), so the
 data releases do not appear among the app's releases. The format is specified
 in `docs/FORMAT.md` there.
 
-The bundled pack `places-15000.bin.gz` holds all seven languages. Every other
+The bundled pack `places-15000.bin.gz` holds all eleven languages. Every other
 level (5000, 1000, 500, all) exists once per language, as
 `places-<level>-<language>.bin.gz`, so a device downloads only the pack of its
-UI language. A release holds 29 packs and `manifest.json` (format version 2).
-The app reads pack format v2 and the older v1 (three languages). The pinned
-table has either one multilingual entry per level (releases made before this
-layout, still pinned until the first new release) or one entry per level and
-language (what `pin-release.py` writes now, and the only layout it accepts).
-The app handles both. The app never updates it on its own. Refresh it about once a year, before a minor release.
+UI language. A release holds 45 packs and `manifest.json` (format version 3).
+The app reads pack format v3, v2 (seven languages) and v1 (three languages).
+Chinese names are Simplified, so a device set to Traditional Chinese gets the
+English pack and the GeoNames names. The pinned table has either one
+multilingual entry per level (releases made before this layout) or one entry
+per level and language (what `pin-release.py` writes now, and the only layout
+it accepts, with the eleven languages of format v3). The app handles both. The
+release pinned today is still geodata-2026-11 with seven languages (29 packs,
+format v2), so Polish, Hungarian, Romanian and Chinese devices download the
+English packs until the first v3 release is pinned. The app never updates it on its own. Refresh it about once a year, before a minor release.
 GeoNames changes daily, so the app pins exactly what the `Geodata` workflow of
 glacier-geodata published. Never pin a local build.
 
@@ -165,7 +174,7 @@ To try the format or the app with fresh packs, build them by hand in a clone of
 glacier-geodata. The first run downloads the GeoNames files into the cache
 folder:
 `python3 -I scripts/build-places.py --work ~/.cache/glacier-geodata --out build/geodata`.
-It writes the 29 packs and `manifest.json` to `build/geodata` (`--levels` limits
+It writes the 45 packs and `manifest.json` to `build/geodata` (`--levels` limits
 it to some levels, all their languages). The output differs from every release,
 because GeoNames changes daily. Never pin or commit a local build. To use one
 in the app anyway, copy `places-15000.bin.gz` to
@@ -179,9 +188,9 @@ these places and say in both changelogs that servers have to be updated:
 
 - `MinimumServerVersion` in `core/jellyfin` `ServerInfo.kt`, and
   `ServerInfoTest.kt`
-- `setup_unsupported_body` in `app/src/main/res/values{,-de,-es,-fr,-it,-nl,-pt,-pt-rPT}/strings.xml`
+- `setup_unsupported_body` in `app/src/main/res/values{,-de,-es,-fr,-hu,-it,-nl,-pl,-pt,-pt-rPT,-ro,-zh-rCN}/strings.xml`
 - `README.md` (requirements table) and `docs/ARCHITECTURE.md`
-- `fastlane/metadata/android/{en-US,de-DE,es-ES,fr-FR,it-IT,nl-NL,pt-BR,pt-PT}/full_description.txt`
+- `fastlane/metadata/android/{en-US,de-DE,es-ES,fr-FR,hu-HU,it-IT,nl-NL,pl-PL,pt-BR,pt-PT,ro,zh-CN}/full_description.txt`
 
 ### Signing key
 
@@ -229,8 +238,9 @@ for review. The store notes come from
 (`scripts/release/store-notes.sh`). The workflow checks them before it builds
 anything, so a missing or too long one stops the release early. If one store
 fails, the other is still tried. The Amazon upload only covers languages with
-a folder in `fastlane/metadata/amazon`. There is none for `pt-PT`, so Amazon
-shows Brazilian Portuguese only.
+a folder in `fastlane/metadata/amazon`. There is none for `pt-PT`, `zh-CN`,
+`hu-HU` and `ro`, so Amazon shows Brazilian Portuguese only and has no listing
+in those languages. Of the newer languages only `pl-PL` has a folder.
 
 Rerunning the failed job takes the files of the tag again. When the cause was
 in the metadata (a listing text, a keyword), fix it on `main` and start

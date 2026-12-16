@@ -51,6 +51,10 @@ val changelogAsset = tasks.register<ChangelogAsset>("changelogAsset") {
             "CHANGELOG.pt-BR.md",
             "CHANGELOG.pt-PT.md",
             "CHANGELOG.it.md",
+            "CHANGELOG.pl.md",
+            "CHANGELOG.zh-CN.md",
+            "CHANGELOG.hu.md",
+            "CHANGELOG.ro.md",
         ),
     )
 }

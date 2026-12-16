@@ -473,3 +473,32 @@ section { scroll-margin-top: 104px; }
 @media (max-width: 420px) {
   .lang summary span { display: none; }
 }
+
+/* Simplified Chinese: the system's own CJK fonts, no web fonts and no requests. Latin letters and digits keep the faces
+   above, as their @font-face rules only cover Latin. The handwriting face (Caveat) has no Chinese glyphs, so Chinese
+   falls to the system's brush-style Kai fonts and then to a plain sans. -------------------------------------------- */
+html[lang="zh-CN"], .lang-hint[lang="zh-CN"] {
+  --display-font: "Bricolage Grotesque", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --hand: "Caveat", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+.lang-hint[lang="zh-CN"] { font-family: var(--display-font); }
+/* Chinese has no italics, a slanted system font is a faked one. Weights may still be faked. */
+html[lang="zh-CN"] em, html[lang="zh-CN"] i, html[lang="zh-CN"] cite, html[lang="zh-CN"] address { font-style: normal; }
+html[lang="zh-CN"] body { font-synthesis: weight; line-break: strict; word-break: normal; overflow-wrap: break-word; line-height: 1.7; }
+/* Tight tracking and line heights are made for Latin letters. Han characters fill the em box. */
+html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { letter-spacing: 0; line-height: 1.25; text-wrap: balance; }
+html[lang="zh-CN"] .hero h1 { font-size: clamp(40px, 5.2vw, 76px); line-height: 1.25; letter-spacing: 0; }
+/* The hand face at its own size: a Kai font is larger than Caveat at the same em. */
+html[lang="zh-CN"] .hand { font-size: 1.05em; font-weight: 600; line-height: 1.35; }
+html[lang="zh-CN"] .version, html[lang="zh-CN"] .note-key, html[lang="zh-CN"] .legal .updated { font-weight: 600; line-height: 1.35; }
+html[lang="zh-CN"] .version { overflow-wrap: anywhere; }
+html[lang="zh-CN"] .note-text { line-height: 1.6; }
+html[lang="zh-CN"] .family-copy p.story { line-height: 1.55; }
+html[lang="zh-CN"] .pin p { line-height: 1.65; }
+html[lang="zh-CN"] .button { line-height: 1.4; }
+/* "Courier New" has no Han characters: say what they fall to. */
+html[lang="zh-CN"] .receiver, html[lang="zh-CN"] .remote-name, html[lang="zh-CN"] .amp-display, html[lang="zh-CN"] .rung,
+html[lang="zh-CN"] .marks li {
+  font-family: "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
+  letter-spacing: 0;
+}

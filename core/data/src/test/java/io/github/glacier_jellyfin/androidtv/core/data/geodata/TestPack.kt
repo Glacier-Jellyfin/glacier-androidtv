@@ -23,9 +23,12 @@ data class TestPlace(
     val localized: Map<String, String> = emptyMap(),
 )
 
-/** Writes binary format v2 or v1 (see [PlacePack]) for tests. */
+/** Writes binary format v3, v2 or v1 (see [PlacePack]) for tests. */
 object TestPack {
-    val LANGUAGES = listOf("en", "de", "es", "fr", "it", "nl", "pt")
+    val LANGUAGES = listOf("en", "de", "es", "fr", "it", "nl", "pt", "pl", "hu", "ro", "zh")
+
+    /** The languages a v2 pack holds. */
+    val LANGUAGES_V2 = LANGUAGES.take(7)
 
     /** The languages a v1 pack holds. */
     val LANGUAGES_V1 = LANGUAGES.take(3)
@@ -35,12 +38,13 @@ object TestPack {
     fun build(
         places: List<TestPlace>,
         level: Int = 15_000,
-        version: Int = 2,
+        version: Int = 3,
         /** The language table; null: all languages of the version. A downloaded pack holds one language. */
         only: List<String>? = null,
     ): ByteArray {
-        val languages = only ?: if (version == 1) LANGUAGES_V1 else LANGUAGES
-        val shift = if (version == 1) 2 else 3
+        val languages = only ?: languagesOf(version)
+        // The language index has 2 bits in v1, 3 in v2 and 4 in v3.
+        val shift = version + 1
         val sorted = places.sortedWith(compareBy({ cell(it.lat, it.lon) }, { micro(it.lat) }, { micro(it.lon) }))
         val admins = sorted.mapNotNull { it.admin1 }.distinct().sortedWith(compareBy({ it.country }, { it.name }))
 
@@ -105,6 +109,12 @@ object TestPack {
     fun gzip(bytes: ByteArray): ByteArray = ByteArrayOutputStream().also { out ->
         GZIPOutputStream(out).use { it.write(bytes) }
     }.toByteArray()
+
+    private fun languagesOf(version: Int) = when (version) {
+        1 -> LANGUAGES_V1
+        2 -> LANGUAGES_V2
+        else -> LANGUAGES
+    }
 
     private fun index(languages: List<String>, lang: String) = languages.indexOf(lang).also { require(it >= 0) }
 

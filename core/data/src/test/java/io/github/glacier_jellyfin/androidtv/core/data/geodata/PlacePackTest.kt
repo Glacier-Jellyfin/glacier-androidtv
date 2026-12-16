@@ -46,7 +46,7 @@ class PlacePackTest {
     }
 
     @Test
-    fun `reads the languages added in v2 and falls back to the stored name`() {
+    fun `reads the languages of v2 and falls back to the stored name`() {
         val turin = TestAdmin("IT", "Piedmont", mapOf("it" to "Piemonte", "fr" to "Piemont"))
         val list = listOf(
             TestPlace(
@@ -69,6 +69,52 @@ class PlacePackTest {
         // No record at all in German, none for a language the pack does not know.
         assertEquals(Place("Turin", "Piedmont", "IT"), pack(list).nearest(45.07, 7.69, "de"))
         assertEquals(Place("Turin", "Piedmont", "IT"), pack(list).nearest(45.07, 7.69, "ja"))
+    }
+
+    @Test
+    fun `reads the languages added in v3 with their 4-bit keys`() {
+        val veszprem = TestAdmin("HU", "Veszprem", mapOf("hu" to "Veszprém", "zh" to "维斯普雷姆"))
+        val list = listOf(
+            TestPlace(
+                "Warsaw",
+                52.22977,
+                21.01178,
+                "PL",
+                null,
+                mapOf("pl" to "Warszawa", "hu" to "Varsó", "ro" to "Varșovia", "zh" to "华沙", "pt" to "Varsóvia"),
+            ),
+            TestPlace("Tihany", 46.91, 17.89, "HU", veszprem, mapOf("hu" to "Tihany-félsziget")),
+        )
+        val v3 = TestPack.build(list)
+        assertEquals(3, v3[4].toInt())
+        val pack = PlacePack.of(ByteBuffer.wrap(v3))
+        assertEquals("Warszawa", pack.nearest(52.23, 21.01, "pl")?.name)
+        assertEquals("Varsó", pack.nearest(52.23, 21.01, "hu")?.name)
+        assertEquals("Varșovia", pack.nearest(52.23, 21.01, "ro")?.name)
+        assertEquals("华沙", pack.nearest(52.23, 21.01, "zh")?.name)
+        // The older languages still sit at their old index.
+        assertEquals("Varsóvia", pack.nearest(52.23, 21.01, "pt")?.name)
+        assertEquals("Warsaw", pack.nearest(52.23, 21.01, "en")?.name)
+        val tihany = Place("Tihany-félsziget", "Veszprém", "HU", "Tihany", "Veszprem")
+        assertEquals(tihany, pack.nearest(46.91, 17.89, "hu"))
+        assertEquals("维斯普雷姆", pack.nearest(46.91, 17.89, "zh")?.admin1)
+        // A language the pack does not know does not read the record of another one.
+        assertEquals("Warsaw", pack.nearest(52.23, 21.01, "ja")?.name)
+        val file = folder.newFile("v3.bin").also { it.writeBytes(v3) }
+        PlacePack.check(file)
+    }
+
+    @Test
+    fun `gives Chinese names to Simplified script only`() {
+        val list = listOf(TestPlace("Warsaw", 52.22977, 21.01178, "PL", null, mapOf("zh" to "华沙")))
+        val pack = pack(list)
+        for (tag in listOf("zh", "zh-CN", "zh_CN", "zh-Hans", "zh-Hans-CN", "zh-Hans-SG", "zh-Hans-HK", "ZH-cn")) {
+            assertEquals(tag, "华沙", pack.nearest(52.23, 21.01, tag)?.name)
+        }
+        // Traditional Chinese reads the GeoNames name, the same as a language without records.
+        for (tag in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW", "zh_TW", "zh-Latn")) {
+            assertEquals(tag, "Warsaw", pack.nearest(52.23, 21.01, tag)?.name)
+        }
     }
 
     @Test
@@ -97,15 +143,38 @@ class PlacePackTest {
     }
 
     @Test
+    fun `still reads a v2 pack with its seven languages`() {
+        val v2 = TestPack.build(places, version = 2)
+        assertEquals(2, v2[4].toInt())
+        val old = PlacePack.of(ByteBuffer.wrap(v2))
+        assertEquals(Place("München", "Bayern", "DE", "Munich", "Bavaria"), old.nearest(48.14, 11.58, "de"))
+        // A language v2 does not hold.
+        assertEquals(Place("Munich", "Bavaria", "DE"), old.nearest(48.14, 11.58, "pl"))
+        val file = folder.newFile("v2.bin").also { it.writeBytes(v2) }
+        PlacePack.check(file)
+    }
+
+    @Test
     fun `rejects a pack with more languages than its version allows`() {
-        val v2 = TestPack.build(places)
-        // languageCount (offset 28) of 9 is more than 8.
+        val v3 = TestPack.build(places)
+        // languageCount (offset 28) of 17 is more than 16.
         assertThrows(BrokenPackException::class.java) {
-            PlacePack.of(ByteBuffer.wrap(v2.copyOf().also { it[28] = 9 }))
+            PlacePack.of(ByteBuffer.wrap(v3.copyOf().also { it[28] = 17 }))
         }
-        // A v1 header with 7 languages is more than 4.
+        // A v2 header with 9 languages is more than 8.
         assertThrows(BrokenPackException::class.java) {
-            PlacePack.of(ByteBuffer.wrap(v2.copyOf().also { it[4] = 1 }))
+            PlacePack.of(
+                ByteBuffer.wrap(
+                    v3.copyOf().also {
+                        it[4] = 2
+                        it[28] = 9
+                    },
+                ),
+            )
+        }
+        // A v1 header with 11 languages is more than 4.
+        assertThrows(BrokenPackException::class.java) {
+            PlacePack.of(ByteBuffer.wrap(v3.copyOf().also { it[4] = 1 }))
         }
     }
 
@@ -159,7 +228,8 @@ class PlacePackTest {
             good.copyOf(40),
             good.copyOf(good.size - 100),
             good.copyOf().also { it[0] = 'X'.code.toByte() },
-            good.copyOf().also { it[4] = 3 },
+            good.copyOf().also { it[4] = 4 },
+            good.copyOf().also { it[4] = 0 },
             good.copyOf().also { it[40] = 0x03 },
         )
         broken.forEach { bytes ->

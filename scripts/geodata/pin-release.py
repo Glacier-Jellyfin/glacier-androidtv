@@ -9,19 +9,19 @@ writes the result into the repository.
         [--repo Glacier-Jellyfin/glacier-geodata] [--skip-attestation]
 
 Steps:
-  1. Reads the release from the GitHub API (not draft, not pre-release, manifest.json and all 29
+  1. Reads the release from the GitHub API (not draft, not pre-release, manifest.json and all 45
      packs present: places-15000.bin.gz with all languages, and places-<level>-<language>.bin.gz
-     for the levels 5000, 1000, 500, all and the languages en, de, es, fr, it, nl, pt).
+     for the levels 5000, 1000, 500, all and the languages en, de, es, fr, it, nl, pt, pl, hu, ro, zh).
   2. Downloads manifest.json and places-15000.bin.gz into a fresh temporary folder. Only
      https://api.github.com and https://github.com are asked; redirects are followed only to
      github.com, api.github.com and *.githubusercontent.com (where GitHub keeps the assets).
   3. Verifies the build provenance attestation of both files with `gh attestation verify`
      (--repo <repo>, signer workflow <repo>/.github/workflows/geodata.yml, ref refs/heads/main). Without `gh` the
      commands are printed and the script stops, unless --skip-attestation is given.
-  4. Checks the manifest (exactly the 29 files in order, sizes against the release assets, all
+  4. Checks the manifest (formatVersion 3, exactly the 45 files in order, sizes against the release assets, all
      languages of a level hold the same places) and the downloaded pack (sha256, sizes, header
-     of the format, seven languages). The other 28 packs are not downloaded: their checksums
-     come from the attested manifest, which the app then pins.
+     of the format v3, the eleven languages in their order). The other 44 packs are not downloaded: their
+     checksums come from the attested manifest, which the app then pins.
   5. Rewrites BASE_URL and the table ALL in GeoPacks.kt (one entry per file, with its language)
      and writes the verified pack as app/src/main/assets/geodata/places-15000.pack (same bytes
      as the .gz; the Android build would gunzip an asset ending in .gz).
@@ -61,8 +61,9 @@ REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 DATE_RE = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 LEVELS = (15000, 5000, 1000, 500, "all")
-LANGS = ("en", "de", "es", "fr", "it", "nl", "pt")
-MANIFEST_VERSION = 2
+LANGS = ("en", "de", "es", "fr", "it", "nl", "pt", "pl", "hu", "ro", "zh")
+MANIFEST_VERSION = 3
+PACK_VERSION = 3
 MANIFEST = "manifest.json"
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_RAW = 512 * 1024 * 1024
@@ -250,8 +251,8 @@ def check_pack(path: str, pack: dict) -> bytes:
     version = struct.unpack_from("<H", raw, 4)[0]
     min_population = struct.unpack_from("<I", raw, 8)[0]
     entry_count = struct.unpack_from("<I", raw, 16)[0]
-    if version not in (1, 2):
-        raise PinError(f"places-15000.bin.gz: format version {version}, expected 1 or 2")
+    if version != PACK_VERSION:
+        raise PinError(f"places-15000.bin.gz: format version {version}, expected {PACK_VERSION}")
     if min_population != 15000:
         raise PinError(f"places-15000.bin.gz: minPopulation {min_population}, expected 15000")
     if entry_count != pack["entries"]:
@@ -259,7 +260,23 @@ def check_pack(path: str, pack: dict) -> bytes:
     language_count = struct.unpack_from("<I", raw, 28)[0]
     if language_count != len(LANGS):
         raise PinError(f"places-15000.bin.gz: {language_count} languages, expected {len(LANGS)}")
+    check_languages(raw, language_count)
     return data
+
+
+def check_languages(raw: bytes, count: int) -> None:
+    """The language table of the header: 2 ASCII bytes and 2 zero bytes per language, in the order of LANGS."""
+    offset = struct.unpack_from("<I", raw, 32)[0]
+    if offset < 64 or offset % 4 != 0 or offset + count * 4 > len(raw):
+        raise PinError("places-15000.bin.gz: the language table does not fit the file")
+    found = []
+    for i in range(count):
+        entry = raw[offset + i * 4:offset + i * 4 + 4]
+        if entry[2:] != b"\0\0":
+            raise PinError(f"places-15000.bin.gz: language entry {i} is not 2 ASCII bytes and 2 zero bytes")
+        found.append(entry[:2].decode("ascii", errors="replace"))
+    if tuple(found) != LANGS:
+        raise PinError(f"places-15000.bin.gz: languages {', '.join(found)}, expected {', '.join(LANGS)}")
 
 
 def underscored(number: int) -> str:

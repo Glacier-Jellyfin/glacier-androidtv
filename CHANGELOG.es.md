@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Novedades
+- Glacier ahora habla polaco, chino (simplificado), húngaro y rumano
+
 ### Correcciones
 - Los ajustes vuelven a mostrar la versión actual del servidor en lugar de la guardada al iniciar sesión
 - Una tecla que sigue pulsada cuando empieza el siguiente episodio ya no avanza en el episodio nuevo

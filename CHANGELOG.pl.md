@@ -1,0 +1,18 @@
+# Changelog (Polski)
+
+This file holds the Polish release notes, shown in the app when its language is Polish.
+Every version section mirrors the one in [CHANGELOG.md](CHANGELOG.md), with
+these subsections in this order: `### Nowości`, `### Ulepszenia`,
+`### Poprawki`, `### Znane problemy`. Versions before 0.14.0 exist
+only in English.
+
+## [Unreleased]
+
+### Nowości
+- Glacier mówi teraz po polsku, chińsku (uproszczonym), węgiersku i rumuńsku
+
+### Poprawki
+- Ustawienia znów pokazują aktualną wersję serwera zamiast tej zapisanej przy logowaniu
+- Klawisz przytrzymany w chwili, gdy zaczyna się następny odcinek, nie przewija już nowego odcinka
+- Prawo na ostatniej karcie rzędu zostaje w rzędzie zamiast przeskakiwać na pasek nawigacji
+- Dół z obsady na stronie szczegółów prowadzi prosto do następnego rzędu

@@ -1937,10 +1937,14 @@ private val UiLanguages = listOf(
     Language("en", "English"),
     Language("es", "Español"),
     Language("fr", "Français"),
+    Language("hu", "Magyar"),
     Language("it", "Italiano"),
     Language("nl", "Nederlands"),
+    Language("pl", "Polski"),
     Language("pt-BR", "Português (Brasil)"),
     Language("pt-PT", "Português (Portugal)"),
+    Language("ro", "Română"),
+    Language("zh-CN", "简体中文"),
 )
 
 /** A language code as the server keeps it, named in the device language. */
@@ -2461,7 +2465,7 @@ private fun placeNamesOptions(): List<PlaceNamesOption> {
     val integers = NumberFormat.getIntegerInstance(locale)
     return placeNamesChoices().map { level ->
         // The size of the pack of the UI language: the manager downloads only that one.
-        val pack = level?.let { GeoPacks.packFor(it, locale.language) }
+        val pack = level?.let { GeoPacks.packFor(it, locale.toLanguageTag()) }
         val raw = pack?.let { stringResource(R.string.place_names_size, megabytesNumber(it.rawSize, locale)) }.orEmpty()
         PlaceNamesOption(
             level = level,

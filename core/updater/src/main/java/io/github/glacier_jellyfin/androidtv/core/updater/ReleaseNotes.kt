@@ -27,21 +27,34 @@ object ReleaseNotes {
     )
     private val HTML_HEADING = Regex("""^<h3>(.*)</h3>$""")
     private val HTML_ITEM = Regex("""^<li>(.*)</li>$""")
+    private val TRADITIONAL_REGIONS = setOf("TW", "HK", "MO")
 
     /**
      * The translations to try for a language tag, best first: with the region ("pt-PT"), then the
-     * language alone ("pt"). Portuguese without a match falls back to the Brazilian one ("pt-BR").
+     * language alone ("pt"). Portuguese without a match falls back to the Brazilian one ("pt-BR"), Chinese in
+     * Simplified script ("zh-Hans-CN", "zh-Hans-SG", "zh-CN") to "zh-CN". Traditional Chinese gets no fallback, so it
+     * reads the English notes, as the UI resources do.
      */
     fun candidates(tag: String): List<String> {
         val locale = Locale.forLanguageTag(tag)
         val language = locale.language
         if (language.isEmpty()) return emptyList()
-        return listOfNotNull(
+        val candidates = listOfNotNull(
             "$language-${locale.country}".takeIf { locale.country.isNotEmpty() },
             language,
             "pt-BR".takeIf { language == "pt" },
+            "zh-CN".takeIf { isSimplifiedChinese(locale) },
         ).distinct()
+        // "zh-Hant-CN" is Traditional despite the region.
+        return if (language == "zh" && !isSimplifiedChinese(locale)) candidates - "zh-CN" else candidates
     }
+
+    /**
+     * Chinese in Simplified script: the script is Hans, or there is no script and the region is not Taiwan, Hong Kong
+     * or Macao. The same test as `PackLanguage` in core:data, which this module does not depend on.
+     */
+    private fun isSimplifiedChinese(locale: Locale): Boolean = locale.language == "zh" &&
+        if (locale.script.isEmpty()) locale.country !in TRADITIONAL_REGIONS else locale.script == "Hans"
 
     /**
      * The notes of a release in the language [tag] ("de", "pt-PT"): release notes carry a translation

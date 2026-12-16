@@ -10,7 +10,11 @@
     nl: { say: "Deze pagina is ook beschikbaar in het Nederlands.", go: "Nederlands", close: "Sluiten" },
     "pt-BR": { say: "Esta página também está disponível em português do Brasil.", go: "Português (Brasil)", close: "Fechar" },
     "pt-PT": { say: "Esta página também está disponível em português de Portugal.", go: "Português (Portugal)", close: "Fechar" },
-    it: { say: "Questa pagina è disponibile anche in italiano.", go: "Italiano", close: "Chiudi" }
+    it: { say: "Questa pagina è disponibile anche in italiano.", go: "Italiano", close: "Chiudi" },
+    pl: { say: "Ta strona jest dostępna także po polsku.", go: "Polski", close: "Zamknij" },
+    hu: { say: "Ez az oldal magyarul is elérhető.", go: "Magyar", close: "Bezárás" },
+    ro: { say: "Această pagină este disponibilă și în limba română.", go: "Română", close: "Închide" },
+    "zh-CN": { say: "本页面也提供简体中文版本。", go: "简体中文", close: "关闭" }
   };
   var CHOSEN = "glacier-lang-chosen";
   var CLOSED = "glacier-lang-hint-closed";
@@ -41,9 +45,17 @@
 
   // The hint: the visitor's first language that this site has, if it is not the page's own.
   // Two letters pick the language, except Portuguese: pt-PT is European, every other pt-* is Brazilian.
+  // Chinese is Simplified (script Hans, or no script and a region other than TW, HK, MO) and gives zh-CN. Traditional
+  // Chinese gives zh-Hant, which has no entry in TEXT: the site has no Traditional Chinese page, so no hint is shown.
   function codeOf(tag) {
     var lower = String(tag || "").toLowerCase();
     if (lower.slice(0, 2) === "pt") return /^pt[-_]pt\b/.test(lower) ? "pt-PT" : "pt-BR";
+    if (/^zh([-_]|$)/.test(lower)) {
+      var parts = lower.split(/[-_]/);
+      var script = parts[1] && parts[1].length === 4 ? parts[1] : "";
+      if (script) return script === "hans" ? "zh-CN" : "zh-Hant";
+      return /^(tw|hk|mo)$/.test(parts[1] || "") ? "zh-Hant" : "zh-CN";
+    }
     return lower.slice(0, 2);
   }
   var here = codeOf(document.documentElement.lang);

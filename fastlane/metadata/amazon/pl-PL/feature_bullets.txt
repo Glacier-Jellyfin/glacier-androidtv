@@ -1,0 +1,7 @@
+Twój serwer Jellyfin na TV, stworzony dla pilota
+TrueHD i DTS-HD docierają do amplitunera tak, jak na płycie
+Dolby Vision, dopasowane klatki i test odtwarzania dla twojego TV
+OK pomija intro, streszczenia pomijają się same, podglądy przy przewijaniu
+Profil dla każdego, z profilem dziecięcym i PIN-em
+Muzyka z tekstami, zdjęcia jako pokaz slajdów i TV na żywo z nagraniami
+Darmowy i open source, bez reklam i bez konta

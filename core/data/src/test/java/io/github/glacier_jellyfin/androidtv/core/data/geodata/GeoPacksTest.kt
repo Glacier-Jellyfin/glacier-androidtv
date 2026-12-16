@@ -8,7 +8,11 @@ import org.junit.Test
 
 class GeoPacksTest {
 
-    private val languages = listOf("en", "de", "es", "fr", "it", "nl", "pt")
+    /** The languages of the pinned release (format v2). */
+    private val pinnedLanguages = listOf("en", "de", "es", "fr", "it", "nl", "pt")
+
+    /** The languages of the packs the geodata writer makes in format v3. */
+    private val languages = pinnedLanguages + listOf("pl", "hu", "ro", "zh")
 
     @Test
     fun `the offered levels are fixed`() {
@@ -29,7 +33,7 @@ class GeoPacksTest {
         for (level in GeoPacks.LEVELS) {
             val ofLevel = GeoPacks.ALL.filter { it.level == level }
             val shape = ofLevel.map { it.language }
-            assertTrue(shape == listOf(null) || shape == languages)
+            assertTrue(shape == listOf(null) || shape == pinnedLanguages)
         }
         assertEquals(GeoPacks.ALL.size, GeoPacks.ALL.map { it.file }.toSet().size)
     }
@@ -72,7 +76,61 @@ class GeoPacksTest {
     fun `a language without a pack gives English`() {
         assertEquals("en", GeoPacks.packFor(5_000, "ja", perLanguage())?.language)
         assertEquals("en", GeoPacks.packFor(5_000, "", perLanguage())?.language)
-        assertEquals("en", GeoPacks.packFor(5_000, "zh-Hant", perLanguage())?.language)
+    }
+
+    @Test
+    fun `the pinned release has no pack for the new languages and gives English`() {
+        for (language in listOf("pl", "hu", "ro", "zh", "zh-CN", "zh-Hans-CN")) {
+            for (level in GeoPacks.LEVELS - GeoPacks.BUNDLED_LEVEL) {
+                assertEquals("$language $level", "en", GeoPacks.packFor(level, language)?.language)
+            }
+            assertNull(GeoPacks.packFor(GeoPacks.BUNDLED_LEVEL, language)?.language)
+        }
+    }
+
+    @Test
+    fun `new languages have their own pack once the release has them`() {
+        for (language in listOf("pl", "hu", "ro", "zh")) {
+            assertEquals(language, GeoPacks.packFor(500, language, perLanguage())?.language)
+        }
+        assertEquals("zh", GeoPacks.packFor(500, "zh-CN", perLanguage())?.language)
+        assertEquals("zh", GeoPacks.packFor(500, "zh_CN", perLanguage())?.language)
+        assertEquals("zh", GeoPacks.packFor(500, "zh-Hans-CN", perLanguage())?.language)
+        assertEquals("zh", GeoPacks.packFor(500, "zh-Hans-SG", perLanguage())?.language)
+        assertEquals("zh", GeoPacks.packFor(500, "zh-Hans-HK", perLanguage())?.language)
+    }
+
+    @Test
+    fun `Traditional Chinese does not get the Simplified pack`() {
+        for (tag in listOf("zh-Hant", "zh-Hant-TW", "zh-TW", "zh-HK", "zh-MO", "zh_TW", "zh-Latn")) {
+            assertEquals(tag, "en", GeoPacks.packFor(5_000, tag, perLanguage())?.language)
+        }
+    }
+
+    @Test
+    fun `the default locale of a Traditional Chinese device gives English`() {
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("zh-TW"))
+            assertEquals("en", GeoPacks.packFor(1_000, packs = perLanguage())?.language)
+            Locale.setDefault(Locale.forLanguageTag("zh-Hans-CN"))
+            assertEquals("zh", GeoPacks.packFor(1_000, packs = perLanguage())?.language)
+            // The language alone would say zh for both.
+            assertEquals("zh", Locale.forLanguageTag("zh-TW").language)
+        } finally {
+            Locale.setDefault(saved)
+        }
+    }
+
+    @Test
+    fun `Simplified Chinese is told by script, else by region`() {
+        fun simplified(tag: String) = PackLanguage.isSimplifiedChinese(Locale.forLanguageTag(tag))
+        for (tag in listOf("zh", "zh-CN", "zh-SG", "zh-Hans", "zh-Hans-CN", "zh-Hans-HK", "zh-Hans-TW")) {
+            assertTrue(tag, simplified(tag))
+        }
+        for (tag in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-CN", "zh-Hant-TW", "zh-Latn", "ja", "en")) {
+            assertTrue(tag, !simplified(tag))
+        }
     }
 
     @Test

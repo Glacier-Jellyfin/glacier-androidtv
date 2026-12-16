@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Neu
+- Glacier spricht jetzt Polnisch, Chinesisch (vereinfacht), Ungarisch und Rumänisch
+
 ### Behoben
 - Die Einstellungen zeigen wieder die aktuelle Version des Servers statt der bei der Anmeldung gespeicherten
 - Eine beim Start der nächsten Folge noch gedrückte Taste spult nicht mehr in der neuen Folge

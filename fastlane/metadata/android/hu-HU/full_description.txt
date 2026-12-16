@@ -1,0 +1,35 @@
+A TV újra az Öné.
+
+A Glacier a Jellyfin-szerverét hozza el a nappaliba. Az első naptól fogva a távirányítóra készült, ezért a következő filmhez rövid az út.
+
+A Glacier működéséhez saját Jellyfin-szerver kell, 12.0 vagy újabb verzióval. Filmet, sorozatot és zenét nem tartalmaz.
+
+A TV ALATTI RENDSZERNEK
+A TrueHD és a DTS-HD pontosan úgy jut el az AV-vevőhöz, ahogy a lemezen van, még ott is, ahol az Android csak a DTS-magot adja át, vagy feladja a TrueHD-t. Ha semmi sem jut át, a szerver E-AC-3-ra alakít, és a térhatás megmarad.
+
+A TV-NEK
+A Dolby Vision még a 7-es profilú UHD Blu-ray lemezekről is lejátszható, az eszközön átalakítva. A TV átvált a film képkockasebességére. Előtte a Glacier valódi tesztfájlokkal ellenőrzi, mit tud lejátszani a TV.
+
+MINDENKINEK A KANAPÉN
+Mindenkinek saját profilja van, saját képpel, színnel és előrehaladással. A gyerekprofil csak a korának megfelelő tartalmat mutatja, a PIN-kódot pedig a nyílgombokkal lehet beírni. Ha új TV érkezik, a beállítások vele jönnek.
+
+MIT TUD A TÁVIRÁNYÍTÓ
+• Az OK átugorja az introt. Az összefoglalók maguktól kimaradnak.
+• Tekerés közben előnézeti képek jelennek meg, így a megfelelő jelenetnél köt ki.
+• A következő epizód kész, mielőtt a stáblista véget érne.
+• Az A–Z sáv rögtön a betűre ugrik, nagy könyvtárakban is.
+
+A SZOMSZÉD POLCON
+• Zene teljes képernyős, nagy dalszöveggel, videoklipek a várólistában, és egy kis lejátszó, amely böngészés közben is marad
+• Fotók és házi videók mappánként, galériaként vagy diavetítésként
+• Élő TV futó előnézettel, műsorújsággal, felvételekkel, szünettel és visszatekeréssel
+
+A RÉSZLETEK
+• A keresés olyan címeket is talál, amelyek még nincsenek a szerveren. Kérje őket a Seerr szolgáltatással, a Jellyfin Enhanced bővítmény segítségével.
+• Egy cím több verziója, például 4K és 1080p vagy rendezői vágás, a TV-hez illő verzió kiválasztásával
+• Megtekintés folytatása és csatornák az Android TV kezdőképernyőjén (Fire TV-n nem)
+• Angol, francia, holland, kínai, lengyel, magyar, német, olasz, portugál, román és spanyol nyelv, kilenc kiemelő szín és kompakt elrendezés
+
+A Glacier ingyenes és nyílt forráskódú, GPL-3.0 licenc alatt. Nem mutat reklámot, és nem kér fiókot.
+
+A Glacier nem áll kapcsolatban a Jellyfin projekttel.

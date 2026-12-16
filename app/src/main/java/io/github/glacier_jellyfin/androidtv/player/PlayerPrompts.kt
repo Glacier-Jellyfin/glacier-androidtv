@@ -191,7 +191,11 @@ fun UpNextCard(
                 derivedStateOf { (-elapsed.longValue).coerceAtLeast(0) / 1000 * 1000 }
             }
             val seconds = remainingMs / 1000
-            val remaining = if (seconds >= 60) formatTime(remainingMs) else "$seconds s"
+            val remaining = if (seconds >= 60) {
+                formatTime(remainingMs)
+            } else {
+                stringResource(R.string.player_info_seconds, seconds.toInt())
+            }
             Text(
                 stringResource(R.string.up_next_in, remaining).uppercase(),
                 style = GlacierText.body(16, FontWeight.Bold).copy(letterSpacing = 0.09.em),

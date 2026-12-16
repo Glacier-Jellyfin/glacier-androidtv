@@ -1,0 +1,35 @@
+Telewizor znów należy do ciebie.
+
+Glacier przenosi twój serwer Jellyfin do salonu. Od pierwszego dnia powstawał z myślą o pilocie, dlatego droga do następnego filmu pozostaje krótka.
+
+Glacier wymaga własnego serwera Jellyfin w wersji 12.0 lub nowszej. Nie zawiera żadnych filmów, seriali ani muzyki.
+
+DLA SYSTEMU POD TELEWIZOREM
+TrueHD i DTS-HD docierają do amplitunera dokładnie tak, jak na płycie, nawet tam, gdzie Android przekazuje tylko rdzeń DTS albo rezygnuje z TrueHD. Jeśli nic nie przechodzi, serwer konwertuje dźwięk do E-AC-3 i dźwięk przestrzenny zostaje.
+
+DLA SAMEGO TELEWIZORA
+Dolby Vision działa nawet z płyt UHD Blu-ray w profilu 7, konwertowanych na urządzeniu. Telewizor przełącza się na częstotliwość klatek filmu. Wcześniej Glacier sprawdza na prawdziwych plikach testowych, co potrafi odtworzyć twój telewizor.
+
+DLA WSZYSTKICH NA KANAPIE
+Każdy ma profil z własnym obrazem, kolorem i postępem. Profil dziecięcy pokazuje tylko to, co pasuje do wieku, a PIN wpisuje się klawiszami kierunkowymi. Gdy pojawia się nowy telewizor, ustawienia przechodzą razem z tobą.
+
+CO ROBI PILOT
+• OK pomija intro. Streszczenia pomijają się same.
+• Przewijanie pokazuje obrazy podglądu, aby trafić na właściwą scenę.
+• Następny odcinek jest gotowy, zanim skończą się napisy końcowe.
+• Pasek od A do Z skacze prosto do litery, nawet w dużych bibliotekach.
+
+PÓŁKA OBOK
+• Muzyka z dużym tekstem piosenek na pełnym ekranie, teledyski w kolejce i miniodtwarzacz, który zostaje, gdy przeglądasz bibliotekę
+• Zdjęcia i prywatne wideo według folderów, jako galeria lub pokaz slajdów
+• TV na żywo z działającym podglądem, przewodnikiem programów, nagraniami, pauzą i przewijaniem wstecz
+
+DROBNY DRUCZEK
+• Wyszukiwanie znajduje też tytuły, których nie ma jeszcze na twoim serwerze. Poproś o nie przez Seerr z wtyczką Jellyfin Enhanced.
+• Kilka wersji tytułu, na przykład 4K i 1080p albo wersja reżyserska, z wybraną wersją odpowiednią dla twojego telewizora
+• Kontynuuj oglądanie i kanały na ekranie głównym Android TV (nie na Fire TV)
+• Angielski, chiński, francuski, hiszpański, holenderski, niemiecki, polski, portugalski, rumuński, węgierski i włoski, dziewięć kolorów akcentu i kompaktowy układ
+
+Glacier jest darmowy i open source na licencji GPL-3.0. Nie wyświetla reklam i nie wymaga konta.
+
+Glacier nie jest powiązany z projektem Jellyfin.

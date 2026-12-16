@@ -7,8 +7,8 @@ never move from page to page. The order follows one rule:
   1. English first, set apart by a divider line (class "source", see site.css): it is the language of
      the source texts and the one everybody finds at the top.
   2. Then every language written in Latin letters, alphabetically by its own name
-     (accents and case ignored): Deutsch, Español, Français, Italiano, Nederlands, ...
-  3. Then the other scripts, by language code: العربية (ar), 日本語 (ja), 한국어 (ko), Русский (ru), 中文 (zh), ...
+     (accents and case ignored): Deutsch, Español, Français, Magyar, Italiano, Nederlands, ...
+  3. Then the other scripts, by language code: العربية (ar), 日本語 (ja), 한국어 (ko), Русский (ru), 简体中文 (zh-CN), ...
 
 To add a language:
   - add a row to LANGUAGES below and run this script (it rewrites the menu of all pages),
@@ -40,6 +40,10 @@ LANGUAGES = [
     ("nl", "Nederlands", "nl/", "latin", "Taal"),
     ("pt-BR", "Português (Brasil)", "pt-br/", "latin", "Idioma"),
     ("pt-PT", "Português (Portugal)", "pt-pt/", "latin", "Idioma"),
+    ("pl", "Polski", "pl/", "latin", "Język"),
+    ("hu", "Magyar", "hu/", "latin", "Nyelv"),
+    ("ro", "Română", "ro/", "latin", "Limbă"),
+    ("zh-CN", "简体中文", "zh-cn/", "han", "语言"),
 ]
 PAGES = ("index", "privacy")
 

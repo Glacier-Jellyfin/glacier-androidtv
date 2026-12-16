@@ -37,6 +37,28 @@ class NameOrderTest {
     }
 
     @Test
+    fun `Polish, Hungarian and Romanian letters are filed under their base letter`() {
+        // Ł does not decompose in NFD, the others do.
+        val filed = mapOf(
+            "Łódź" to 'L', "łódź" to 'L', "Ąbc" to 'A', "Ćma" to 'C', "Ęga" to 'E', "Ńoc" to 'N', "Óra" to 'O',
+            "Śnieg" to 'S', "Źle" to 'Z', "Żar" to 'Z',
+            "Ősz" to 'O', "őz" to 'O', "Űr" to 'U', "űr" to 'U', "Ökör" to 'O', "Üveg" to 'U',
+            "Ăsta" to 'A', "Âne" to 'A', "Îți" to 'I', "Șoim" to 'S', "Țara" to 'T',
+            // The cedilla forms older files still use.
+            "Şoim" to 'S', "Ţara" to 'T',
+        )
+        filed.forEach { (name, letter) -> assertEquals(name, letter, railLetter(name)) }
+        assertEquals("l", NameOrder.key("Ł"))
+        assertEquals("oz", NameOrder.key("Őz"))
+        assertEquals("ur", NameOrder.key("Űr"))
+        assertEquals("st", NameOrder.key("Șț"))
+        assertEquals(
+            listOf("Łąka", "Lampa", "Łódź", "Mama"),
+            listOf("Mama", "Łódź", "Łąka", "Lampa").sortedWith(NameOrder),
+        )
+    }
+
+    @Test
     fun `leading blanks are ignored`() {
         assertEquals(listOf("  Abc", "Abd"), listOf("Abd", "  Abc").sortedWith(NameOrder))
     }

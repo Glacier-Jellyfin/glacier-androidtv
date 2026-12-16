@@ -28,7 +28,7 @@ I DETTAGLI
 • La ricerca trova anche titoli che non sono ancora sul tuo server. Richiedili tramite Seerr con il plugin Jellyfin Enhanced.
 • Più versioni di un titolo, come 4K e 1080p o un director’s cut, con quella giusta scelta per la tua TV
 • Continua a guardare e canali nella schermata Home di Android TV (non su Fire TV)
-• Inglese, tedesco, spagnolo, francese, olandese, portoghese e italiano, nove colori principali e un layout compatto
+• Inglese, tedesco, spagnolo, francese, olandese, portoghese, italiano, polacco, ungherese, rumeno e cinese semplificato, nove colori principali e un layout compatto
 
 Glacier è gratuito e open source con licenza GPL-3.0. Non mostra pubblicità e non richiede nessun account.
 

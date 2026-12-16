@@ -1,6 +1,7 @@
 package io.github.glacier_jellyfin.androidtv.core.updater
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ReleaseNotesTest {
@@ -118,6 +119,54 @@ class ReleaseNotesTest {
         assertEquals(listOf("pt", "pt-BR"), ReleaseNotes.candidates("pt"))
         assertEquals(listOf("de-AT", "de"), ReleaseNotes.candidates("de-AT"))
         assertEquals(listOf("de"), ReleaseNotes.candidates("de"))
+    }
+
+    @Test
+    fun `new languages match their own translation`() {
+        assertEquals(listOf("pl"), ReleaseNotes.candidates("pl"))
+        assertEquals(listOf("pl-PL", "pl"), ReleaseNotes.candidates("pl-PL"))
+        assertEquals(listOf("hu"), ReleaseNotes.candidates("hu"))
+        assertEquals(listOf("ro-RO", "ro"), ReleaseNotes.candidates("ro-RO"))
+    }
+
+    @Test
+    fun `Simplified Chinese in any notation falls back to zh-CN`() {
+        assertEquals(listOf("zh-CN", "zh"), ReleaseNotes.candidates("zh-CN"))
+        assertEquals(listOf("zh-CN", "zh"), ReleaseNotes.candidates("zh-Hans-CN"))
+        assertEquals(listOf("zh-SG", "zh", "zh-CN"), ReleaseNotes.candidates("zh-Hans-SG"))
+        assertEquals(listOf("zh", "zh-CN"), ReleaseNotes.candidates("zh-Hans"))
+        assertEquals(listOf("zh", "zh-CN"), ReleaseNotes.candidates("zh"))
+        // Script Hans wins over a Traditional region.
+        assertEquals(listOf("zh-HK", "zh", "zh-CN"), ReleaseNotes.candidates("zh-Hans-HK"))
+    }
+
+    @Test
+    fun `Traditional Chinese does not get zh-CN`() {
+        for (tag in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW", "zh-Hant-CN", "zh-Latn")) {
+            assertFalse(tag, "zh-CN" in ReleaseNotes.candidates(tag))
+        }
+        assertEquals(listOf("zh-TW", "zh"), ReleaseNotes.candidates("zh-TW"))
+    }
+
+    @Test
+    fun `a Simplified Chinese device reads the zh-CN notes, a Traditional one the English`() {
+        val body = """
+            ### New
+            - Hello
+
+            <details lang="zh-CN">
+            <h3>新增</h3>
+            <ul>
+            <li>你好</li>
+            </ul>
+            </details>
+        """.trimIndent()
+        for (tag in listOf("zh-CN", "zh-Hans-CN", "zh-Hans-SG", "zh-SG", "zh")) {
+            assertEquals(tag, "### 新增\n- 你好", ReleaseNotes.localized(body, tag))
+        }
+        for (tag in listOf("zh-TW", "zh-HK", "zh-Hant", "zh-Hant-TW")) {
+            assertEquals(tag, "### New\n- Hello", ReleaseNotes.localized(body, tag).trim())
+        }
     }
 
     @Test

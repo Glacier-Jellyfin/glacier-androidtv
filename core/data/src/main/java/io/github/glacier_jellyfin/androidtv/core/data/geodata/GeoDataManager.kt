@@ -39,7 +39,7 @@ enum class GeoFailure {
     /** The device has too little free space, or could not write or unpack the file. */
     Storage,
 
-    /** Anything else, for example a pack that is not of format v1 or v2. */
+    /** Anything else, for example a pack that is not of format v1, v2 or v3. */
     Other,
 }
 
@@ -114,8 +114,8 @@ class GeoDataManager internal constructor(
     /** Where the pack of [GeoPacks.BUNDLED_LEVEL] comes from: the APK assets. */
     private val bundled: PackSource,
     private val packs: List<GeoPack>,
-    /** The ISO 639-1 code of the UI language, asked at every [ensure]. */
-    private val language: () -> String = { Locale.getDefault().language },
+    /** The language tag of the UI language (`de`, `pt-BR`, `zh-Hans-CN`), asked at every [ensure]. */
+    private val language: () -> String = { Locale.getDefault().toLanguageTag() },
     /** True while a debug test server is set: the SHA-256 then comes from `<file>.sha256` of that server. */
     private val checksumFromSource: () -> Boolean,
     private val scope: CoroutineScope,
@@ -171,7 +171,7 @@ class GeoDataManager internal constructor(
     suspend fun lookup(
         lat: Double,
         lon: Double,
-        language: String = Locale.getDefault().language,
+        language: String = Locale.getDefault().toLanguageTag(),
     ): Place? = withContext(Dispatchers.IO) {
         val used = usable ?: return@withContext null
         val cell = "${(lat * CACHE_SCALE).roundToLong()}/${(lon * CACHE_SCALE).roundToLong()}"

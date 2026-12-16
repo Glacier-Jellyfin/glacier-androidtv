@@ -1,0 +1,18 @@
+# Changelog (Magyar)
+
+This file holds the Hungarian release notes, shown in the app when its language is Hungarian.
+Every version section mirrors the one in [CHANGELOG.md](CHANGELOG.md), with
+these subsections in this order: `### Újdonságok`, `### Fejlesztések`,
+`### Javítások`, `### Ismert problémák`. Versions before 0.14.0 exist
+only in English.
+
+## [Unreleased]
+
+### Újdonságok
+- A Glacier mostantól lengyel, kínai (egyszerűsített), magyar és román nyelven is elérhető
+
+### Javítások
+- A beállítások ismét a szerver aktuális verzióját mutatják a bejelentkezéskor mentett helyett
+- Ha egy gomb még le van nyomva a következő epizód kezdetekor, az már nem teker az új epizódban
+- A sor utolsó kártyáján a Jobbra ott marad, és nem ugrik a navigációs sávra
+- A szereplőktől a Le gomb a részletek oldalán közvetlenül a következő sorra visz

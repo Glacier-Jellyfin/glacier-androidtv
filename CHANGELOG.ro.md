@@ -1,0 +1,18 @@
+# Changelog (Română)
+
+This file holds the Romanian release notes, shown in the app when its language is Romanian.
+Every version section mirrors the one in [CHANGELOG.md](CHANGELOG.md), with
+these subsections in this order: `### Noutăți`, `### Îmbunătățiri`,
+`### Corecții`, `### Probleme cunoscute`. Versions before 0.14.0 exist
+only in English.
+
+## [Unreleased]
+
+### Noutăți
+- Glacier vorbește acum poloneză, chineză (simplificată), maghiară și română
+
+### Corecții
+- Setările arată din nou versiunea actuală a serverului, nu pe cea salvată la conectare
+- O tastă ținută apăsată când începe episodul următor nu mai derulează în episodul nou
+- Dreapta pe ultimul card dintr-un rând rămâne în rând, în loc să sară în bara de navigare
+- Jos din distribuție, pe o pagină de detalii, duce direct la rândul următor

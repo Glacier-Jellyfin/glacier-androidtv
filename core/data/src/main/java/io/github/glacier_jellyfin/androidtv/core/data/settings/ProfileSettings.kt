@@ -186,6 +186,10 @@ enum class UiLanguage(val tag: String?) {
     PortugueseBrazil("pt-BR"),
     PortuguesePortugal("pt-PT"),
     Italian("it"),
+    Polish("pl"),
+    ChineseSimplified("zh-CN"),
+    Hungarian("hu"),
+    Romanian("ro"),
     ;
 
     companion object {

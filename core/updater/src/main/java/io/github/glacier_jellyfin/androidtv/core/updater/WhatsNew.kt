@@ -95,7 +95,7 @@ class WhatsNew @Inject constructor(@ApplicationContext private val context: Cont
         const val ASSET = "CHANGELOG.md"
 
         /** Language tags with a CHANGELOG.<tag>.md besides the English one. */
-        val TRANSLATIONS = listOf("de", "es", "fr", "nl", "pt-BR", "pt-PT", "it")
+        val TRANSLATIONS = listOf("de", "es", "fr", "nl", "pt-BR", "pt-PT", "it", "pl", "zh-CN", "hu", "ro")
         const val KEY_LAST = "last_version"
         const val KEY_ENABLED = "enabled"
     }

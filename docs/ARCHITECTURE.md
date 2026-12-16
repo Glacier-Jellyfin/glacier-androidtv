@@ -58,13 +58,14 @@ Photos with GPS coordinates show a place name from an offline GeoNames pack
 (`core:data`, package `geodata`). The pack of places from 15,000 inhabitants is
 in the APK (`assets/geodata/places-15000.pack`, the gzipped pack under another
 name, because the build would unpack a `.gz` asset) and is the default. It
-holds names in all seven languages (format v2, v1 with three is still read). A
+holds names in all seven languages of the pinned release (format v2). The reader also takes format v3 (eleven languages, with Polish, Hungarian, Romanian and Chinese) and v1 (three). A
 finer level (minimum inhabitants, or all places) is downloaded as
 `places-<level>-<language>.bin.gz` from a GitHub release of the repository
 [glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata). Every
 such level exists once per language and holds only that language, so the app
-downloads only the pack of the UI language (`Locale.getDefault().language`,
-`pt-BR` and `pt-PT` use `pt`, a language without a pack uses `en`). When the UI
+downloads only the pack of the UI language (`Locale.getDefault().toLanguageTag()`,
+`pt-BR` and `pt-PT` use `pt`, Simplified Chinese uses `zh`, Traditional Chinese and
+any language without a pack use `en`). When the UI
 language changes, `GeoDataManager.ensure()` downloads the new pack, lookups use
 the old one until it is ready, then the old file is deleted. Either way the app
 checks the pinned SHA-256 (table in `GeoPacks.kt`, one entry per level and

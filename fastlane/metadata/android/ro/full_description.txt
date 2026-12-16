@@ -1,0 +1,35 @@
+Televizorul este din nou al tău.
+
+Glacier aduce serverul tău Jellyfin în sufragerie. A fost gândit pentru telecomandă din prima zi, așa că drumul până la următorul film rămâne scurt.
+
+Glacier are nevoie de propriul tău server Jellyfin, versiunea 12.0 sau mai nouă. Nu vine cu niciun film, serial sau melodie.
+
+PENTRU SISTEMUL DE SUB TV
+TrueHD și DTS-HD ajung la receiver exact ca pe disc, chiar și acolo unde Android trimite doar nucleul DTS sau renunță la TrueHD. Dacă nu trece nimic, serverul convertește în E-AC-3 și surround-ul rămâne.
+
+PENTRU TV-UL ÎNSUȘI
+Dolby Vision merge chiar și de pe discuri UHD Blu-ray cu profil 7, convertit pe dispozitiv. TV-ul trece la rata de cadre a filmului. Înainte de asta, Glacier verifică cu fișiere de test reale ce poate reda TV-ul tău.
+
+PENTRU TOȚI DE PE CANAPEA
+Fiecare primește un profil cu propria imagine, culoare și propriul progres. Profilul pentru copii arată doar ce se potrivește vârstei, iar PIN-ul se introduce cu tastele direcționale. Când vine un TV nou, setările te urmează.
+
+CE FACE TELECOMANDA
+• OK sare peste intro. Rezumatele se omit singure.
+• Derularea arată imagini de previzualizare, ca să nimerești scena potrivită.
+• Episodul următor este gata înainte să se termine genericul.
+• Bara A–Z sare direct la literă, chiar și în biblioteci mari.
+
+ȘI ALTE RAFTURI
+• Muzică cu versuri mari pe tot ecranul, videoclipuri în coadă și un mini-player care rămâne cât timp navighezi
+• Fotografii și video de acasă pe foldere, ca galerie sau ca prezentare
+• TV live cu previzualizare în desfășurare, ghid de programe, înregistrări, pauză și derulare înapoi
+
+SCRIS MIC
+• Căutarea găsește și titluri care nu sunt încă pe serverul tău. Solicită-le prin Seerr cu pluginul Jellyfin Enhanced.
+• Mai multe versiuni ale unui titlu, cum ar fi 4K și 1080p sau un director's cut, cu cea potrivită pentru TV-ul tău
+• Continuă vizionarea și canale pe ecranul principal Android TV (nu pe Fire TV)
+• Chineză, engleză, franceză, germană, italiană, maghiară, olandeză, poloneză, portugheză, română și spaniolă, nouă culori de accent și un aspect compact
+
+Glacier este gratuit și open source sub licența GPL-3.0. Nu afișează reclame și nu cere cont.
+
+Glacier nu este afiliat proiectului Jellyfin.

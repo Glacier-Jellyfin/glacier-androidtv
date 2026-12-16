@@ -18,13 +18,19 @@ renders the reference separately.
 
 [CHANGELOG.de.md](CHANGELOG.de.md), [CHANGELOG.es.md](CHANGELOG.es.md),
 [CHANGELOG.fr.md](CHANGELOG.fr.md), [CHANGELOG.nl.md](CHANGELOG.nl.md),
-[CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md), [CHANGELOG.pt-PT.md](CHANGELOG.pt-PT.md)
-and [CHANGELOG.it.md](CHANGELOG.it.md) hold the same sections in German, Spanish,
-French, Dutch, Brazilian and European Portuguese and Italian.
+[CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md), [CHANGELOG.pt-PT.md](CHANGELOG.pt-PT.md),
+[CHANGELOG.it.md](CHANGELOG.it.md), [CHANGELOG.pl.md](CHANGELOG.pl.md),
+[CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md), [CHANGELOG.hu.md](CHANGELOG.hu.md)
+and [CHANGELOG.ro.md](CHANGELOG.ro.md) hold the same sections in German, Spanish,
+French, Dutch, Brazilian and European Portuguese, Italian, Polish, Simplified
+Chinese, Hungarian and Romanian.
 The release notes carry each in a collapsed block, and the app shows it when
 its language is one of them.
 
 ## [Unreleased]
+
+### New
+- Glacier now speaks Polish, Chinese (Simplified), Hungarian and Romanian
 
 ### Fixed
 - Settings show the server's current version again instead of the one saved at sign-in

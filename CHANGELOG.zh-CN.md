@@ -1,0 +1,18 @@
+# Changelog (简体中文)
+
+This file holds the Simplified Chinese release notes, shown in the app when its language is Chinese (Simplified).
+Every version section mirrors the one in [CHANGELOG.md](CHANGELOG.md), with
+these subsections in this order: `### 新功能`, `### 改进`,
+`### 修复`, `### 已知问题`. Versions before 0.14.0 exist
+only in English.
+
+## [Unreleased]
+
+### 新功能
+- Glacier 现已支持波兰语、简体中文、匈牙利语和罗马尼亚语
+
+### 修复
+- 设置中再次显示服务器的当前版本，而不是登录时保存的版本
+- 下一集开始时仍按住的按键，不再在新的一集里快进快退
+- 在一行的最后一张卡片上按右键，会停在原处，不再跳到导航栏
+- 在详情页的演员表上按下键，会直接进入下一行

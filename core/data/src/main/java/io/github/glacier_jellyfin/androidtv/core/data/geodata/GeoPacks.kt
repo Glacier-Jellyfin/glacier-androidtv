@@ -283,11 +283,13 @@ object GeoPacks {
      * The pack of [level] for [language] (default: the UI language, which `UiLocale` sets as the default locale),
      * searched in [packs]. The bundled level has a single pack for every language. For any other level the pack of
      * the language is taken, `pt-BR` and `pt-PT` both give `pt`. A language without a pack gives
-     * [FALLBACK_LANGUAGE]. Null if the level has no pack.
+     * [FALLBACK_LANGUAGE]. [language] is a language tag, not just a code, because Chinese needs its script: `zh`,
+     * `zh-CN` and `zh-Hans-SG` give `zh`, Traditional Chinese (`zh-Hant`, `zh-TW`) gives [FALLBACK_LANGUAGE] as well.
+     * Null if the level has no pack.
      */
     fun packFor(
         level: Int,
-        language: String = Locale.getDefault().language,
+        language: String = Locale.getDefault().toLanguageTag(),
         packs: List<GeoPack> = ALL,
     ): GeoPack? {
         val ofLevel = packs.filter { it.level == level }
@@ -296,9 +298,8 @@ object GeoPacks {
         return ofLevel.firstOrNull { it.language == code } ?: ofLevel.firstOrNull { it.language == FALLBACK_LANGUAGE }
     }
 
-    /** `pt-BR` and `pt_BR` give `pt`; the result is lower case. */
-    private fun baseLanguage(language: String): String =
-        language.substringBefore('-').substringBefore('_').lowercase(Locale.ROOT)
+    /** `pt-BR` and `pt_BR` give `pt`, `zh-Hans-CN` gives `zh`; the result is lower case (except for Traditional Chinese). */
+    private fun baseLanguage(language: String): String = PackLanguage.of(language)
 
     /**
      * Maps a stored level to one that has a pack. `null` (off) stays `null` and a level with a pack stays as it is.

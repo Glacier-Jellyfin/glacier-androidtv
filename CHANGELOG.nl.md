@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Nieuw
+- Glacier spreekt nu Pools, Chinees (vereenvoudigd), Hongaars en Roemeens
+
 ### Opgelost
 - De instellingen tonen weer de huidige versie van de server in plaats van de versie die bij het aanmelden is opgeslagen
 - Een toets die nog ingedrukt is als de volgende aflevering begint, spoelt niet meer in de nieuwe aflevering
