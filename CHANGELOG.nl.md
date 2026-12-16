@@ -12,6 +12,7 @@ only in English.
 - De instellingen tonen weer de huidige versie van de server in plaats van de versie die bij het aanmelden is opgeslagen
 - Een toets die nog ingedrukt is als de volgende aflevering begint, spoelt niet meer in de nieuwe aflevering
 - Rechts op de laatste kaart van een rij blijft daar in plaats van naar de navigatiebalk te springen
+- Omlaag vanuit de cast op een detailpagina gaat direct naar de volgende rij
 
 ## [0.13.0] - 2026-12-10
 

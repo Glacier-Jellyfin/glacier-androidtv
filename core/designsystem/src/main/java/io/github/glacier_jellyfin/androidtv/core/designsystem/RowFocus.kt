@@ -17,6 +17,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 
 /**
  * The focus memory of one horizontal row.
@@ -34,6 +39,12 @@ class RowFocus {
     var firstKey: Any? = null
 
     internal val requesters = mutableMapOf<Any, FocusRequester>()
+
+    /**
+     * True from a Down or Up key press in this row until any other key event or the row losing
+     * the focus. Plain on purpose: it is read when the focus search runs, nothing observes it.
+     */
+    internal var verticalHeld: Boolean = false
 
     /** Forgets the remembered item, so the next entry starts at the first one again. */
     fun reset() {
@@ -68,13 +79,26 @@ internal fun <T : Any> pickRowTarget(
 internal fun isSideways(direction: FocusDirection): Boolean =
     direction == FocusDirection.Left || direction == FocusDirection.Right
 
+/** The next state of [RowFocus.verticalHeld] for a key event: only an Up or Down press sets it. */
+internal fun nextVerticalHeld(type: KeyEventType, key: Key): Boolean =
+    type == KeyEventType.KeyDown && (key == Key.DirectionUp || key == Key.DirectionDown)
+
+/** An item is hidden from the focus search while a vertical key is held, unless it has the focus. */
+internal fun hidesFromSearch(verticalHeld: Boolean, itemHasFocus: Boolean) = verticalHeld && !itemHasFocus
+
 /**
  * Makes the row a focus group that lands on [focus]'s remembered item when it is entered
  * with Up, Down or programmatically. The first entry goes to [entry] if given, else to the
  * first item. Left and right never leave the row, so the search cannot jump to other parts
- * of the page. The redirect is synchronous.
+ * of the page. Up and down never move inside the row, whatever the heights of its items.
+ * The redirect is synchronous.
  */
 fun Modifier.rowFocus(focus: RowFocus, entry: FocusRequester? = null): Modifier = this
+    .onPreviewKeyEvent {
+        focus.verticalHeld = nextVerticalHeld(it.type, it.key)
+        false
+    }
+    .onFocusChanged { if (!it.hasFocus) focus.verticalHeld = false }
     .focusProperties {
         onExit = {
             if (isSideways(requestedFocusDirection)) cancelFocusChange()
@@ -106,9 +130,22 @@ fun Modifier.rowFocusItem(
         onDispose { if (focus.requesters[key] === requester) focus.requesters.remove(key) }
     }
     if (first) SideEffect { focus.firstKey = key }
+    val held = remember(key) { ItemHeld() }
     return this
         .focusRequester(requester)
-        .onFocusChanged { if (it.hasFocus) focus.lastKey = key }
+        .focusProperties {
+            // Never set to true, so the defaults of the item stay.
+            if (hidesFromSearch(focus.verticalHeld, held.hasFocus)) canFocus = false
+        }
+        .onFocusChanged {
+            held.hasFocus = it.hasFocus
+            if (it.hasFocus) focus.lastKey = key
+        }
+}
+
+/** Whether one item holds the focus; plain, read by the focus search. */
+private class ItemHeld {
+    var hasFocus = false
 }
 
 /**

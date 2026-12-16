@@ -14,6 +14,7 @@ only in English.
 - As configurações mostram de novo a versão atual do servidor em vez da salva ao entrar
 - Uma tecla ainda pressionada quando o próximo episódio começa não avança mais no novo episódio
 - Direita no último cartão de uma linha fica ali em vez de pular para a barra de navegação
+- Para baixo a partir do elenco em uma página de detalhes leva direto à próxima linha
 
 ## [0.13.0] - 2026-12-10
 

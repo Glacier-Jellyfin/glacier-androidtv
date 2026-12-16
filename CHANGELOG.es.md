@@ -12,6 +12,7 @@ only in English.
 - Los ajustes vuelven a mostrar la versión actual del servidor en lugar de la guardada al iniciar sesión
 - Una tecla que sigue pulsada cuando empieza el siguiente episodio ya no avanza en el episodio nuevo
 - Derecha en la última tarjeta de una fila se queda ahí en lugar de saltar a la barra de navegación
+- Abajo desde el reparto en una página de detalles lleva directamente a la fila siguiente
 
 ## [0.13.0] - 2026-12-10
 

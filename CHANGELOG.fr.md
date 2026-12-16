@@ -12,6 +12,7 @@ only in English.
 - Les réglages affichent de nouveau la version actuelle du serveur au lieu de celle enregistrée à la connexion
 - Une touche encore enfoncée au début de l’épisode suivant n’avance plus dans le nouvel épisode
 - Droite sur la dernière carte d’une rangée y reste au lieu de sauter dans la barre de navigation
+- Bas depuis la distribution sur une page de détails mène directement à la rangée suivante
 
 ## [0.13.0] - 2026-12-10
 

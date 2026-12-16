@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -40,6 +42,28 @@ class RowFocusTest {
         assertFalse(isSideways(FocusDirection.Down))
         assertFalse(isSideways(FocusDirection.Exit))
         assertFalse(isSideways(FocusDirection.Next))
+    }
+
+    @Test
+    fun upAndDownPressesHoldTheVerticalFlag() {
+        assertTrue(nextVerticalHeld(KeyEventType.KeyDown, Key.DirectionDown))
+        assertTrue(nextVerticalHeld(KeyEventType.KeyDown, Key.DirectionUp))
+    }
+
+    @Test
+    fun anyOtherKeyEventClearsTheVerticalFlag() {
+        assertFalse(nextVerticalHeld(KeyEventType.KeyUp, Key.DirectionDown))
+        assertFalse(nextVerticalHeld(KeyEventType.KeyDown, Key.DirectionLeft))
+        assertFalse(nextVerticalHeld(KeyEventType.KeyDown, Key.DirectionCenter))
+        assertFalse(nextVerticalHeld(KeyEventType.KeyDown, Key.Back))
+    }
+
+    @Test
+    fun heldVerticalHidesOnlyItemsWithoutFocus() {
+        assertTrue(hidesFromSearch(verticalHeld = true, itemHasFocus = false))
+        assertFalse(hidesFromSearch(verticalHeld = true, itemHasFocus = true))
+        assertFalse(hidesFromSearch(verticalHeld = false, itemHasFocus = false))
+        assertFalse(hidesFromSearch(verticalHeld = false, itemHasFocus = true))
     }
 
     @Test

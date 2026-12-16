@@ -11,6 +11,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 - Die Einstellungen zeigen wieder die aktuelle Version des Servers statt der bei der Anmeldung gespeicherten
 - Eine beim Start der nächsten Folge noch gedrückte Taste spult nicht mehr in der neuen Folge
 - Rechts auf der letzten Karte einer Reihe bleibt dort, statt in die Navigationsleiste zu springen
+- Runter von der Besetzung auf einer Detailseite führt direkt zur nächsten Reihe
 
 ## [0.13.0] - 2026-12-10
 
