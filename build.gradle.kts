@@ -112,4 +112,24 @@ subprojects {
             "org.bouncycastle:bcutil-jdk18on:1.87",
         ).forEach { dependencyConstraints.add(project.dependencies.constraints.create(it)) }
     }
+
+    // detekt's Analysis API brings old versions of these onto detekt's own classpath and into the
+    // tests of the rules. Raised past known vulnerabilities; lz4 is only fixed under its new
+    // coordinates. Build tools only, never in the APK. Remove once detekt brings at least these.
+    val isRules = path == ":detekt-rules"
+    configurations.matching {
+        it.name == "detekt" || it.name == "detektPlugins" || (isRules && it.name == "testRuntimeOnly")
+    }.configureEach {
+        dependencyConstraints.add(project.dependencies.constraints.create("io.opentelemetry:opentelemetry-api:1.69.0"))
+        if (isJvmOnly) {
+            dependencyConstraints.add(project.dependencies.constraints.create("com.google.guava:guava:33.8.0-jre"))
+        }
+    }
+    configurations.matching {
+        it.name == "detekt" || it.name == "detektPlugins" || (isRules && it.name == "testRuntimeClasspath")
+    }.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("org.lz4:lz4-java")).using(module("at.yawk.lz4:lz4-java:1.16.0"))
+        }
+    }
 }
