@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correções
+- As definições voltam a mostrar a versão atual do servidor em vez da guardada ao iniciar sessão
+
 ## [0.13.0] - 2026-12-10
 
 ### Novidades

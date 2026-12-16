@@ -565,7 +565,8 @@ class SettingsViewModel @Inject constructor(
         val server = session.server
         _state.update { it.copy(serverSummary = ServerSummary(server.name, server.address, server.version)) }
         try {
-            val version = session.api.systemApi.getPublicSystemInfo().content.version ?: return
+            val version = withContext(Dispatchers.IO) { session.api.systemApi.getPublicSystemInfo().content.version }
+                ?: return
             _state.update { it.copy(serverSummary = it.serverSummary?.copy(version = version)) }
         } catch (e: CancellationException) {
             throw e

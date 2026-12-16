@@ -8,6 +8,9 @@ English.
 
 ## [Unreleased]
 
+### Correzioni
+- Le impostazioni mostrano di nuovo la versione attuale del server invece di quella salvata all’accesso
+
 ## [0.13.0] - 2026-12-10
 
 ### Novità

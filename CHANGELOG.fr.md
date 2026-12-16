@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Corrections
+- Les réglages affichent de nouveau la version actuelle du serveur au lieu de celle enregistrée à la connexion
+
 ## [0.13.0] - 2026-12-10
 
 ### Nouveautés

@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Opgelost
+- De instellingen tonen weer de huidige versie van de server in plaats van de versie die bij het aanmelden is opgeslagen
+
 ## [0.13.0] - 2026-12-10
 
 ### Nieuw

@@ -26,6 +26,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### Fixed
+- Settings show the server's current version again instead of the one saved at sign-in
+
 ## [0.13.0] - 2026-12-10
 
 ### New

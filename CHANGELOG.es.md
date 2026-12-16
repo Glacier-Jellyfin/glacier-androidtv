@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correcciones
+- Los ajustes vuelven a mostrar la versión actual del servidor en lugar de la guardada al iniciar sesión
+
 ## [0.13.0] - 2026-12-10
 
 ### Novedades

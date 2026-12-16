@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Behoben
+- Die Einstellungen zeigen wieder die aktuelle Version des Servers statt der bei der Anmeldung gespeicherten
+
 ## [0.13.0] - 2026-12-10
 
 ### Neu
