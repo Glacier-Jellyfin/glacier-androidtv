@@ -11,6 +11,7 @@ English.
 ### Correzioni
 - Le impostazioni mostrano di nuovo la versione attuale del server invece di quella salvata all’accesso
 - Un tasto ancora premuto quando inizia l’episodio successivo non fa più avanzare il nuovo episodio
+- Destra sull’ultima scheda di una riga resta lì invece di saltare nella barra di navigazione
 
 ## [0.13.0] - 2026-12-10
 

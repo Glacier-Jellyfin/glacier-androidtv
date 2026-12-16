@@ -10,6 +10,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 ### Behoben
 - Die Einstellungen zeigen wieder die aktuelle Version des Servers statt der bei der Anmeldung gespeicherten
 - Eine beim Start der nächsten Folge noch gedrückte Taste spult nicht mehr in der neuen Folge
+- Rechts auf der letzten Karte einer Reihe bleibt dort, statt in die Navigationsleiste zu springen
 
 ## [0.13.0] - 2026-12-10
 

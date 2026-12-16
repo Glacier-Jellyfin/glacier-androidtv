@@ -64,13 +64,21 @@ internal fun <T : Any> pickRowTarget(
     first: T?,
 ): T? = last ?: entry ?: first
 
+/** True for the sideways directions, which must never leave a row. */
+internal fun isSideways(direction: FocusDirection): Boolean =
+    direction == FocusDirection.Left || direction == FocusDirection.Right
+
 /**
  * Makes the row a focus group that lands on [focus]'s remembered item when it is entered
  * with Up, Down or programmatically. The first entry goes to [entry] if given, else to the
- * first item. Left and right keep Compose's default. The redirect is synchronous.
+ * first item. Left and right never leave the row, so the search cannot jump to other parts
+ * of the page. The redirect is synchronous.
  */
 fun Modifier.rowFocus(focus: RowFocus, entry: FocusRequester? = null): Modifier = this
     .focusProperties {
+        onExit = {
+            if (isSideways(requestedFocusDirection)) cancelFocusChange()
+        }
         onEnter = {
             val vertical = requestedFocusDirection == FocusDirection.Up ||
                 requestedFocusDirection == FocusDirection.Down ||

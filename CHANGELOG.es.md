@@ -11,6 +11,7 @@ only in English.
 ### Correcciones
 - Los ajustes vuelven a mostrar la versión actual del servidor en lugar de la guardada al iniciar sesión
 - Una tecla que sigue pulsada cuando empieza el siguiente episodio ya no avanza en el episodio nuevo
+- Derecha en la última tarjeta de una fila se queda ahí en lugar de saltar a la barra de navegación
 
 ## [0.13.0] - 2026-12-10
 

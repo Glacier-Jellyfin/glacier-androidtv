@@ -4,8 +4,11 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.FocusDirection
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RowFocusTest {
@@ -27,6 +30,16 @@ class RowFocusTest {
     @Test
     fun nothingKnownLeavesTheChoiceToCompose() {
         assertNull(pickRowTarget<String>(null, null, null))
+    }
+
+    @Test
+    fun onlyLeftAndRightAreSideways() {
+        assertTrue(isSideways(FocusDirection.Left))
+        assertTrue(isSideways(FocusDirection.Right))
+        assertFalse(isSideways(FocusDirection.Up))
+        assertFalse(isSideways(FocusDirection.Down))
+        assertFalse(isSideways(FocusDirection.Exit))
+        assertFalse(isSideways(FocusDirection.Next))
     }
 
     @Test

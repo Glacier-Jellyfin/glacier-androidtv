@@ -29,6 +29,7 @@ its language is one of them.
 ### Fixed
 - Settings show the server's current version again instead of the one saved at sign-in
 - A key still held when the next episode starts no longer seeks in the new episode
+- Right on the last card of a row stays there instead of jumping to the navigation bar
 
 ## [0.13.0] - 2026-12-10
 

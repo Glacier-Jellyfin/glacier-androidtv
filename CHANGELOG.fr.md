@@ -11,6 +11,7 @@ only in English.
 ### Corrections
 - Les réglages affichent de nouveau la version actuelle du serveur au lieu de celle enregistrée à la connexion
 - Une touche encore enfoncée au début de l’épisode suivant n’avance plus dans le nouvel épisode
+- Droite sur la dernière carte d’une rangée y reste au lieu de sauter dans la barre de navigation
 
 ## [0.13.0] - 2026-12-10
 
