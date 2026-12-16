@@ -58,7 +58,8 @@ Photos with GPS coordinates show a place name from an offline GeoNames pack
 (`core:data`, package `geodata`). The pack of places from 15,000 inhabitants is
 in the APK (`assets/geodata/places-15000.pack`, the gzipped pack under another
 name, because the build would unpack a `.gz` asset) and is the default. It
-holds names in all seven languages of the pinned release (format v2). The reader also takes format v3 (eleven languages, with Polish, Hungarian, Romanian and Chinese) and v1 (three). A
+holds names in all eleven languages of the pinned release (format v3). The
+reader also takes format v2 (seven languages) and v1 (three). A
 finer level (minimum inhabitants, or all places) is downloaded as
 `places-<level>-<language>.bin.gz` from a GitHub release of the repository
 [glacier-geodata](https://github.com/Glacier-Jellyfin/glacier-geodata). Every

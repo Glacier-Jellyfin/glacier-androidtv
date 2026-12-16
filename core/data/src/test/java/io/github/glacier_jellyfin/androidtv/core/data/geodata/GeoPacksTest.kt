@@ -8,11 +8,8 @@ import org.junit.Test
 
 class GeoPacksTest {
 
-    /** The languages of the pinned release (format v2). */
-    private val pinnedLanguages = listOf("en", "de", "es", "fr", "it", "nl", "pt")
-
-    /** The languages of the packs the geodata writer makes in format v3. */
-    private val languages = pinnedLanguages + listOf("pl", "hu", "ro", "zh")
+    /** The languages of the packs in format v3, in their order. */
+    private val languages = listOf("en", "de", "es", "fr", "it", "nl", "pt", "pl", "hu", "ro", "zh")
 
     @Test
     fun `the offered levels are fixed`() {
@@ -33,7 +30,7 @@ class GeoPacksTest {
         for (level in GeoPacks.LEVELS) {
             val ofLevel = GeoPacks.ALL.filter { it.level == level }
             val shape = ofLevel.map { it.language }
-            assertTrue(shape == listOf(null) || shape == pinnedLanguages)
+            assertTrue(shape == listOf(null) || shape == languages)
         }
         assertEquals(GeoPacks.ALL.size, GeoPacks.ALL.map { it.file }.toSet().size)
     }
@@ -79,20 +76,17 @@ class GeoPacksTest {
     }
 
     @Test
-    fun `the pinned release has no pack for the new languages and gives English`() {
-        for (language in listOf("pl", "hu", "ro", "zh", "zh-CN", "zh-Hans-CN")) {
+    fun `the pinned release has a pack for every language`() {
+        for (language in languages) {
             for (level in GeoPacks.LEVELS - GeoPacks.BUNDLED_LEVEL) {
-                assertEquals("$language $level", "en", GeoPacks.packFor(level, language)?.language)
+                assertEquals("$language $level", language, GeoPacks.packFor(level, language)?.language)
             }
             assertNull(GeoPacks.packFor(GeoPacks.BUNDLED_LEVEL, language)?.language)
         }
     }
 
     @Test
-    fun `new languages have their own pack once the release has them`() {
-        for (language in listOf("pl", "hu", "ro", "zh")) {
-            assertEquals(language, GeoPacks.packFor(500, language, perLanguage())?.language)
-        }
+    fun `the Simplified Chinese tags give the zh pack`() {
         assertEquals("zh", GeoPacks.packFor(500, "zh-CN", perLanguage())?.language)
         assertEquals("zh", GeoPacks.packFor(500, "zh_CN", perLanguage())?.language)
         assertEquals("zh", GeoPacks.packFor(500, "zh-Hans-CN", perLanguage())?.language)

@@ -131,20 +131,18 @@ English pack and the GeoNames names. The pinned table has either one
 multilingual entry per level (releases made before this layout) or one entry
 per level and language (what `pin-release.py` writes now, and the only layout
 it accepts, with the eleven languages of format v3). The app handles both. The
-release pinned today is still geodata-2026-11 with seven languages (29 packs,
-format v2), so Polish, Hungarian, Romanian and Chinese devices download the
-English packs until the first v3 release is pinned. The app never updates it on its own. Refresh it about once a year, before a minor release.
+pinned release is in `BASE_URL` in `GeoPacks.kt`. The app never updates it on
+its own. Refresh it about once a year, before a minor release.
 GeoNames changes daily, so the app pins exactly what the `Geodata` workflow of
 glacier-geodata published. Never pin a local build.
 
-The environment `geodata` and the other settings of that repository are listed
-in its `SETUP.md`.
+The `README.md` of that repository describes the releases from its side.
 
 1. In glacier-geodata open Actions › Geodata › Run workflow on `main`. Leave the
-   tag empty for `geodata-<YYYY-MM>`, or give `geodata-YYYY-MM.2` for a second
+   tag empty for `geodata-<YYYY-MM>`, or give `geodata-YYYY-MM.1` for a second
    one in the same month. Approve the run in the environment `geodata`. The job
    downloads GeoNames, builds the packs, checks that the folder holds exactly
-   the 29 packs and `manifest.json`, attests them all, and creates the release.
+   the 45 packs and `manifest.json`, attests them all, and creates the release.
    The release is never Latest and no pre-release. The job fails if the tag
    exists already.
 2. Pin it here, locally:
@@ -152,12 +150,12 @@ in its `SETUP.md`.
    release from Glacier-Jellyfin/glacier-geodata (`--repo` changes that),
    verifies the attestation of `manifest.json` and `places-15000.bin.gz` with
    `gh` (signer workflow `Glacier-Jellyfin/glacier-geodata/.github/workflows/geodata.yml`),
-   checks the manifest (all 29 files, sizes against the release assets) and the
+   checks the manifest (all 45 files, sizes against the release assets) and the
    bundled pack, then updates `GeoPacks.kt` (`BASE_URL`, one entry per level and
    language, checksums from the attested manifest) and the bundled asset
    `app/src/main/assets/geodata/places-15000.pack`.
 3. Run `./gradlew :core:data:testDebugUnitTest`. Commit both files together
-   (for example `chore(geodata): pin geodata-2026-12`) and ship them with the
+   (for example `chore(geodata): pin geodata-2026-12.1`) and ship them with the
    next app release.
 
 After the app update every device sees the changed checksum. The chosen finer
