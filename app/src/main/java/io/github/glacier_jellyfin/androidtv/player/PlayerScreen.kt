@@ -143,6 +143,10 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     var osdTarget by remember { mutableStateOf(playFocus) }
     var interaction by remember { mutableIntStateOf(0) }
     var scrubMs by remember { mutableStateOf<Long?>(null) }
+
+    /** The title [scrubMs] began in; a scrub of a title that has been left is dropped, never committed. */
+    var scrubTitle by remember { mutableIntStateOf(state.titleSerial) }
+    val currentTitle by rememberUpdatedState(state.titleSerial)
     val skipAlpha = remember { Animatable(1f) }
     var skipWake by remember { mutableIntStateOf(0) }
 
@@ -164,7 +168,9 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
 
     fun scrub(deltaMs: Long) {
         val duration = progress.durationMs.takeIf { it > 0 } ?: Long.MAX_VALUE
-        scrubMs = ((scrubMs ?: progress.positionMs) + deltaMs).coerceIn(0, duration)
+        val pending = scrubMs?.takeIf { scrubBelongsTo(scrubTitle, state.titleSerial) }
+        scrubTitle = state.titleSerial
+        scrubMs = ((pending ?: progress.positionMs) + deltaMs).coerceIn(0, duration)
         interaction++
     }
 
@@ -208,9 +214,11 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     LaunchedEffect(scrubMs) {
         val target = scrubMs ?: return@LaunchedEffect
         delay(SCRUB_COMMIT_MS)
-        viewModel.seekTo(target)
+        if (scrubBelongsTo(scrubTitle, currentTitle)) viewModel.seekTo(target)
         scrubMs = null
     }
+    // A new title drops the scrub still waiting for its commit.
+    LaunchedEffect(state.titleSerial) { scrubMs = null }
     LaunchedEffect(osdVisible, interaction, state.playing, scrubMs, overlayOpen) {
         if (osdVisible && state.playing && scrubMs == null && !overlayOpen) {
             delay(OSD_TIMEOUT_MS)
@@ -299,6 +307,10 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
             // Loading shows over a live OSD: nothing behind the loader may react to the remote.
             .blockKeysWhile(state.loading && !state.failed)
             .onPreviewKeyEvent { event ->
+                // Repeats of a press that began before this title was ready are not meant for it. Back still leaves.
+                if (event.key != Key.Back && pressedBeforeTitle(event.nativeKeyEvent.downTime, state.titleStartedAt)) {
+                    return@onPreviewKeyEvent true
+                }
                 if (offsetOpen) return@onPreviewKeyEvent offsetKey(event)
                 if (overlayOpen) return@onPreviewKeyEvent false
                 // Compose turns an unhandled Back into "exit focus": with focus on an OSD control it would
@@ -419,7 +431,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
                 },
                 onScrub = ::scrub,
                 onCommitScrub = {
-                    scrubMs?.let(viewModel::seekTo)
+                    scrubMs?.takeIf { scrubBelongsTo(scrubTitle, currentTitle) }?.let(viewModel::seekTo)
                     scrubMs = null
                 },
                 onTogglePlay = ::togglePlay,

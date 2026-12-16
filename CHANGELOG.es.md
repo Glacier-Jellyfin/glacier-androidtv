@@ -10,6 +10,7 @@ only in English.
 
 ### Correcciones
 - Los ajustes vuelven a mostrar la versión actual del servidor en lugar de la guardada al iniciar sesión
+- Una tecla que sigue pulsada cuando empieza el siguiente episodio ya no avanza en el episodio nuevo
 
 ## [0.13.0] - 2026-12-10
 

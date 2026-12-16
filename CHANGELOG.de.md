@@ -9,6 +9,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ### Behoben
 - Die Einstellungen zeigen wieder die aktuelle Version des Servers statt der bei der Anmeldung gespeicherten
+- Eine beim Start der nächsten Folge noch gedrückte Taste spult nicht mehr in der neuen Folge
 
 ## [0.13.0] - 2026-12-10
 

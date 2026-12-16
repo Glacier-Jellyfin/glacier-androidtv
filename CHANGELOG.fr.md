@@ -10,6 +10,7 @@ only in English.
 
 ### Corrections
 - Les réglages affichent de nouveau la version actuelle du serveur au lieu de celle enregistrée à la connexion
+- Une touche encore enfoncée au début de l’épisode suivant n’avance plus dans le nouvel épisode
 
 ## [0.13.0] - 2026-12-10
 

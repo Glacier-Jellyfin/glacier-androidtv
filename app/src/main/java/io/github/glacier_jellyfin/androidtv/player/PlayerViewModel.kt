@@ -111,6 +111,13 @@ data class LinkCheck(val atMs: Long, val running: Boolean = false)
 
 data class PlayerUiState(
     val details: ItemDetails? = null,
+    /** Counts the titles switched to, so a pending scrub of the last one is never applied to the next. */
+    val titleSerial: Int = 0,
+    /**
+     * `SystemClock.uptimeMillis` of the moment the current title first became ready, 0 before that. A key
+     * press that began earlier is not meant for this title. Rebuffering, retries and quality changes keep it.
+     */
+    val titleStartedAt: Long = 0,
     val player: ExoPlayer? = null,
     /** The player with its ASS renderer, for the subtitle view. */
     val playback: GlacierPlayback? = null,
@@ -262,6 +269,9 @@ class PlayerViewModel @Inject constructor(
     /** Whether the file's sound is decoded on this device, once known; kept across the players of one title, see [TitleAudio]. */
     private var fileAudioDecoded: Boolean? = null
     private var started = false
+
+    /** Set until the current title first becomes ready, which stamps [PlayerUiState.titleStartedAt]. */
+    private var awaitingTitle = true
     private var closing = false
     private var ticker: Job? = null
     private var opening: Job? = null
@@ -394,7 +404,14 @@ class PlayerViewModel @Inject constructor(
                         awaitingStart = false
                         Log.i(TAG, "The stream handed over to plays")
                     }
-                    _state.update { it.copy(loading = false) }
+                    val firstOfTitle = awaitingTitle
+                    awaitingTitle = false
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            titleStartedAt = if (firstOfTitle) SystemClock.uptimeMillis() else it.titleStartedAt,
+                        )
+                    }
                     if (!started) {
                         started = true
                         playingSinceMs = SystemClock.elapsedRealtime()
@@ -801,9 +818,11 @@ class PlayerViewModel @Inject constructor(
         segments = null
         outputRecoveries = 0
         autoSkipped.clear()
+        awaitingTitle = true
         _state.update {
             it.copy(
                 details = null,
+                titleSerial = it.titleSerial + 1,
                 segments = emptyList(),
                 previous = null,
                 next = null,

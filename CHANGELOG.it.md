@@ -10,6 +10,7 @@ English.
 
 ### Correzioni
 - Le impostazioni mostrano di nuovo la versione attuale del server invece di quella salvata all’accesso
+- Un tasto ancora premuto quando inizia l’episodio successivo non fa più avanzare il nuovo episodio
 
 ## [0.13.0] - 2026-12-10
 

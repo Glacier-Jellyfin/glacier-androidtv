@@ -12,6 +12,7 @@ only in English.
 
 ### Correções
 - As configurações mostram de novo a versão atual do servidor em vez da salva ao entrar
+- Uma tecla ainda pressionada quando o próximo episódio começa não avança mais no novo episódio
 
 ## [0.13.0] - 2026-12-10
 
