@@ -250,6 +250,7 @@ class Film:
     fade_in: float = 0.35
     fade_out: tuple[float, float] = (28.4, 29.8)
     events: dict = field(default_factory=dict)       # named cut times for the report
+    lang: str = "en"                                 # picks the type's fonts (langs.FULL_FONT_LANGS, langs.CJK_LANGS)
 
     def shot_at(self, t: float) -> Shot:
         for s in self.shots:
@@ -547,34 +548,62 @@ def unpack_font(name: str) -> Path:
 
 
 class Type:
-    """Text as float masks (cached), with blur levels for the blur-to-sharp entrance."""
+    """Text as float masks (cached), with blur levels for the blur-to-sharp entrance.
+
+    en, de, es, fr, nl, it, pt-br and pt-pt use the website's Latin subsets (unchanged). pl, hu, ro and zh-cn need letters the subsets
+    lack (ł ą ő ű ș ț), so they use the complete Bricolage Grotesque and Caveat; Chinese text (zh-cn) is set in Noto Sans SC in both
+    roles, on the baseline of the Latin face, so a headline that mixes both (2160p HDR) stays level.
+    """
     BLURS = (0, 2, 4, 7, 11)
 
-    def __init__(self, k: float):
+    def __init__(self, k: float, lang: str = "en"):
         self.k = k
-        self.paths = {"display": unpack_font("bricolage-grotesque-latin"), "hand": unpack_font("caveat-latin")}
+        self.cjk = lang in promo.langs.CJK_LANGS
+        self.full = lang in promo.langs.FULL_FONT_LANGS
+        if self.full:
+            self.paths = {"display": promo.fetch(*promo.BRICOLAGE), "hand": promo.fetch(*promo.CAVEAT)}
+        else:
+            self.paths = {"display": unpack_font("bricolage-grotesque-latin"), "hand": unpack_font("caveat-latin")}
+
+    def is_cjk(self, text: str) -> bool:
+        return self.cjk and promo.has_cjk(text)
 
     @lru_cache(maxsize=64)
-    def font(self, family: str, size: int, weight: int) -> ImageFont.FreeTypeFont:
+    def font(self, family: str, size: int, weight: int, cjk: bool = False) -> ImageFont.FreeTypeFont:
+        if cjk:                                    # Noto Sans SC: one variable axis, weight 100 to 900
+            f = ImageFont.truetype(str(promo.fetch(*promo.NOTO_SC)), size)
+            f.set_variation_by_axes([min(max(weight, 100), 900)])
+            return f
         f = ImageFont.truetype(str(self.paths[family]), size)
-        f.set_variation_by_axes([96, weight] if family == "display" else [weight])
+        if family == "display":                    # the complete font has a width axis after weight, the subset does not
+            f.set_variation_by_axes([96, weight, 100] if self.full else [96, weight])
+        else:
+            f.set_variation_by_axes([weight])
         return f
 
     @lru_cache(maxsize=256)
     def mask(self, text: str, family: str, size: int, weight: int, blur: float) -> tuple[np.ndarray, int]:
-        font = self.font(family, max(1, round(size * self.k)), weight)
+        cjk = self.is_cjk(text)
+        px = max(1, round(size * self.k))
+        font = self.font(family, px, weight, cjk)
         pad = round(26 * self.k)
         asc, desc = font.getmetrics()
-        w = int(font.getlength(text)) + 2 * pad + 2
-        im = Image.new("L", (w, asc + desc + 2 * pad), 0)
-        ImageDraw.Draw(im).text((pad, pad), text, font=font, fill=255, anchor="la")
+        if cjk:                                    # the baseline of the Latin face, whatever the ascent of Noto Sans SC
+            lasc, ldesc = self.font(family, px, weight).getmetrics()
+            w = int(font.getlength(text)) + 2 * pad + 2
+            im = Image.new("L", (w, lasc + max(desc, ldesc) + 2 * pad), 0)
+            ImageDraw.Draw(im).text((pad, pad + lasc), text, font=font, fill=255, anchor="ls")
+        else:
+            w = int(font.getlength(text)) + 2 * pad + 2
+            im = Image.new("L", (w, asc + desc + 2 * pad), 0)
+            ImageDraw.Draw(im).text((pad, pad), text, font=font, fill=255, anchor="la")
         m = np.asarray(im, np.float32) / 255
         if blur > 0:
             m = cv2.GaussianBlur(m, (0, 0), blur * self.k)
         return m, pad
 
     def width(self, text: str, family: str, size: int, weight: int) -> float:
-        return self.font(family, max(1, round(size * self.k)), weight).getlength(text) / self.k
+        return self.font(family, max(1, round(size * self.k)), weight, self.is_cjk(text)).getlength(text) / self.k
 
     def blurred(self, text, family, size, weight, sigma: float):
         """Mask at blur sigma (1080p px), interpolated between cached levels."""
@@ -616,7 +645,7 @@ class Renderer:
         self.cw, self.ch = round(W * k), round(H * k)
         self.takes = Takes(takes_dir, film.grade)
         self.takes.smooth = film.smooth_takes
-        self.type = Type(k)
+        self.type = Type(k, film.lang)
         self.plates = {s.plate: Wall2Lib(k, *film.seq_plates[s.plate]) for s in film.shots if s.plate}
         yy, xx = np.mgrid[0:self.ch, 0:self.cw].astype(np.float32)
         r = np.hypot((xx / self.cw - 0.5) * 1.6, (yy / self.ch - 0.5) * 1.1)

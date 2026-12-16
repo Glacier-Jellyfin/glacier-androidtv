@@ -3,7 +3,7 @@
 
 Drives a debug build on an Android TV emulator over adb, against the Glacier demo
 server (github.com/Glacier-Jellyfin/glacier-demo), and keeps each take as a
-1080p recording in the --takes folder, <take>[-de|-es|-fr|-nl|-it|-pt-br|-pt-pt].mp4 per language.
+1080p recording in the --takes folder, <take>[-de|-es|-fr|-nl|-it|-pt-br|-pt-pt|-pl|-hu|-ro|-zh-cn].mp4 per language.
 scripts/media/make-promo-video.py turns them into the promo film and the website's
 media.
 
@@ -14,8 +14,8 @@ server.
 Before running:
   - the demo server runs on this machine (glacier-demo: demo.py server start)
   - an emulator with a 1920x1080 Google TV image runs with one snapshot per
-    language: "signed-in-family" and "signed-in-family-<lang>" for de, es, fr, nl, it, pt-br
-    and pt-pt (see langs.py): the debug build installed, the profiles Nora, Alex and Kids
+    language: "signed-in-family" and "signed-in-family-<lang>" for de, es, fr, nl, it, pt-br,
+    pt-pt, pl, hu, ro and zh-cn (see langs.py): the debug build installed, the profiles Nora, Alex and Kids
     signed in to the demo server (http://10.0.2.2:8098), in the other languages with
     Settings › Account › Interface language set to that language for each profile
     (the setting is per profile), the app stopped. Every take starts from a snapshot, so remembered

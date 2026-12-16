@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Glacier promo film (~2 min) and its highlight cut (~52 s) in eight languages (en, de, es, fr, nl, it, pt-br, pt-pt).
+"""The Glacier promo film (~2 min) and its highlight cut (~52 s) in twelve languages (en, de, es, fr, nl, it, pt-br, pt-pt, pl, hu, ro, zh-cn).
 
 What:   Builds both films from the screen recordings (takes), the 3D plates rendered in Blender, the music and the texts, and
         writes the 1080p masters, a silent highlight, a README GIF and contact sheets. With --website it also writes the media
@@ -21,15 +21,17 @@ Pipeline: see scripts/README.md ("The promo film"): record takes (capture-websit
 Inputs (all under build/promo/, the folder is git-ignored):
   cache/film-music.flac   the track, made with ACE-Step 1.5 (MIT; generated music, usable commercially). Copy it there or pass
                           --music FILE. sha256 a2fa4e197c88b85e30f52c7309ecb7686d1682d812d901a1c6719fd594ef970f
-  cache/film-takes/       <take>[-de|-es|-fr|-nl|-it|-pt-br|-pt-pt].mp4 for hero, family, library, detail, skip, upnext, trickplay, music, livetv, photos
+  cache/film-takes/       <take>[-de|-es|-fr|-nl|-it|-pt-br|-pt-pt|-pl|-hu|-ro|-zh-cn].mp4 for hero, family, library, detail, skip, upnext, trickplay, music, livetv, photos
                           (1920x1080 screen recordings of the demo server, variable frame rate; --takes DIR for another folder).
                           library.mp4 must be the take whose frame 0 the 3D plates end on (and the language's own for every other language).
-  blender/assemble/       the plates as PNG sequences: wall2lib_long[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt] (466 frames), wall2lib[...] (241),
+  blender/assemble/       the plates as PNG sequences: wall2lib_long[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt|_pl|_hu|_ro|_zh_cn] (466 frames), wall2lib[...] (241),
                           lib2logo[...] (241); a language without its own folder uses the English one
-  layers/LIB[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt]/keyframe.png   the library key frame (what the plates end on), shown before the end plate
+  layers/LIB[_de|_es|_fr|_nl|_it|_pt_br|_pt_pt|_pl|_hu|_ro|_zh_cn]/keyframe.png   the library key frame (what the plates end on), shown before the end plate
+Fonts:  the website's Bricolage Grotesque (en, de, es, fr, nl, it, pt-br, pt-pt); the complete Bricolage Grotesque and Caveat for pl, hu, ro
+        and zh-cn, and Noto Sans SC for Chinese, downloaded once into cache/ (pinned in make-promo-video.py, SIL OFL).
 Needs:  Python 3.9+, numpy, Pillow, OpenCV (opencv-python-headless), fontTools + brotli, ffmpeg and ffprobe on PATH.
 
-Usage:  film.py [--lang en,de,es,fr,nl,it,pt-br,pt-pt] [--cut full,highlight] [--preview] [--sheet] [--website] [--jobs N] [--out DIR]
+Usage:  film.py [--lang en,de,es,fr,nl,it,pt-br,pt-pt,pl,hu,ro,zh-cn] [--cut full,highlight] [--preview] [--sheet] [--website] [--jobs N] [--out DIR]
                 [--takes DIR] [--music FILE] [--frames T,T] [--range T0,T1]
         --cut site only encodes the website media from existing masters. --frames writes single frames as PNGs, --range renders
         a stretch without sound (both for checking).
@@ -75,83 +77,135 @@ TEXT = {
                "nl": "Je hele bibliotheek,|*mooi* geordend.",
                "it": "Tutta la tua libreria,|*ben* ordinata.",
                "pt-br": "Toda a sua biblioteca,|*bem* organizada.",
-               "pt-pt": "Toda a tua biblioteca,|*bem* organizada."},
+               "pt-pt": "Toda a tua biblioteca,|*bem* organizada.",
+                "pl": "Cała twoja biblioteka,|*ładnie* uporządkowana.",
+                "hu": "A teljes könyvtára,|*szépen* rendezve.",
+                "ro": "Toată biblioteca ta,|*frumos* aranjată.",
+                "zh-cn": "你的整个媒体库，|*井井有条。*"},
     "hero": {"en": "Pick up where|you *left off.*", "de": "Weiterschauen,|wo du *aufgehört* hast.", "es": "Sigue donde|lo *dejaste.*",
             "fr": "Reprenez là où|vous en *étiez.*",
             "nl": "Ga verder waar|je *gebleven* was.",
             "it": "Riprendi da dove|avevi *lasciato.*",
             "pt-br": "Continue de onde|você *parou.*",
-            "pt-pt": "Continua onde|*ficaste.*"},
+            "pt-pt": "Continua onde|*ficaste.*",
+                "pl": "Kontynuuj od|miejsca *przerwania.*",
+                "hu": "Folytassa ott,|ahol *abbahagyta.*",
+                "ro": "Continuă de unde|ai *rămas.*",
+                "zh-cn": "从上次停下的地方，|*继续观看。*"},
     "profiles": {"en": "A profile|for *everyone.*", "de": "Ein Profil|für *jeden.*", "es": "Un perfil|para *cada uno.*",
                 "fr": "Un profil|pour *chacun.*",
                 "nl": "Een profiel|voor *iedereen.*",
                 "it": "Un profilo|per *ognuno.*",
                 "pt-br": "Um perfil|para *cada um.*",
-                "pt-pt": "Um perfil|para *cada um.*"},
+                "pt-pt": "Um perfil|para *cada um.*",
+                "pl": "Profil|dla *każdego.*",
+                "hu": "Profil|*mindenkinek.*",
+                "ro": "Un profil|pentru *fiecare.*",
+                "zh-cn": "每个人都有|*自己的用户。*"},
     "kids": {"en": "Kids only see|what suits their *age.*", "de": "Kinder sehen nur,|was zu ihrem *Alter* passt.",
              "es": "Los niños solo ven|lo que va con su *edad.*",
             "fr": "Les enfants ne voient que|ce qui convient à leur *âge.*",
             "nl": "Kinderen zien alleen|wat bij hun *leeftijd* past.",
             "it": "I bambini vedono solo|ciò che è adatto alla loro *età.*",
             "pt-br": "As crianças só veem|o que é adequado à *idade.*",
-            "pt-pt": "As crianças só veem|o que é adequado à *idade.*"},
+            "pt-pt": "As crianças só veem|o que é adequado à *idade.*",
+                "pl": "Dzieci widzą tylko to,|co pasuje do ich *wieku.*",
+                "hu": "A gyerekek csak azt látják,|ami a *koruknak* megfelel.",
+                "ro": "Copiii văd doar ce|se potrivește *vârstei.*",
+                "zh-cn": "孩子只会看到|*适合年龄的内容。*"},
     "versions": {"en": "Pick the version:|*2160p HDR* or 1080p.", "de": "Die Fassung wählen:|*2160p HDR* oder 1080p.",
                  "es": "Elige la versión:|*2160p HDR* o 1080p.",
                 "fr": "Choisissez la version :|*2160p HDR* ou 1080p.",
                 "nl": "Kies de versie:|*2160p HDR* of 1080p.",
                 "it": "Scegli la versione:|*2160p HDR* o 1080p.",
                 "pt-br": "Escolha a versão:|*2160p HDR* ou 1080p.",
-                "pt-pt": "Escolhe a versão:|*2160p HDR* ou 1080p."},
+                "pt-pt": "Escolhe a versão:|*2160p HDR* ou 1080p.",
+                "pl": "Wybierz wersję:|*2160p HDR* lub 1080p.",
+                "hu": "Válassza ki a verziót:|*2160p HDR* vagy 1080p.",
+                "ro": "Alege versiunea:|*2160p HDR* sau 1080p.",
+                "zh-cn": "选择版本：|*2160p HDR* 或 1080p。"},
     "tracks": {"en": "Every track,|*clearly* marked.", "de": "Jede Spur,|klar *gekennzeichnet.*", "es": "Cada pista,|*bien* marcada.",
               "fr": "Chaque piste,|*clairement* nommée.",
               "nl": "Elke track,|*duidelijk* benoemd.",
               "it": "Ogni traccia,|con un nome *chiaro.*",
               "pt-br": "Cada faixa,|*bem* identificada.",
-              "pt-pt": "Cada faixa,|*bem* identificada."},
+              "pt-pt": "Cada faixa,|*bem* identificada.",
+                "pl": "Każda ścieżka,|*wyraźnie* opisana.",
+                "hu": "Minden sáv,|*egyértelműen* megnevezve.",
+                "ro": "Fiecare pistă,|*clar* denumită.",
+                "zh-cn": "每条音轨，|*标注清楚。*"},
     "disc": {"en": "Sound and picture|as on the *disc.*", "de": "Ton und Bild|wie auf der *Disc.*",
              "es": "Imagen y sonido|como en el *disco.*",
             "fr": "Le son et l’image|comme sur le *disque.*",
             "nl": "Geluid en beeld|zoals op de *disc.*",
             "it": "Audio e immagine|come sul *disco.*",
             "pt-br": "Som e imagem|como no *disco.*",
-            "pt-pt": "Som e imagem|como no *disco.*"},
+            "pt-pt": "Som e imagem|como no *disco.*",
+                "pl": "Dźwięk i obraz|jak na *płycie.*",
+                "hu": "Hang és kép,|mint a *lemezen.*",
+                "ro": "Sunet și imagine|ca pe *disc.*",
+                "zh-cn": "声音和画质，|*和光盘一致。*"},
     "intro": {"en": "Intro?|*One press.*", "de": "Intro?|Ein *Tastendruck.*", "es": "¿Intro?|*Una tecla.*",
              "fr": "L’intro ?|*Une pression.*",
              "nl": "Intro?|*Eén druk.*",
              "it": "Intro?|*Basta un tasto.*",
              "pt-br": "Intro?|*Um só toque.*",
-             "pt-pt": "Intro?|*Um só toque.*"},
+             "pt-pt": "Intro?|*Um só toque.*",
+                "pl": "Intro?|*Jedno naciśnięcie.*",
+                "hu": "Intró?|*Egy gombnyomás.*",
+                "ro": "Intro?|*O apăsare.*",
+                "zh-cn": "片头？|*按一下。*"},
     "seek": {"en": "Seek with|*preview* pictures.", "de": "Spulen mit|*Vorschaubildern.*", "es": "Avanza con|*miniaturas.*",
             "fr": "Avancez avec|des *aperçus.*",
             "nl": "Spoelen met|*voorbeeldbeelden.*",
             "it": "Scorri con le|*anteprime.*",
             "pt-br": "Avance com|*miniaturas.*",
-            "pt-pt": "Avança com|*miniaturas.*"},
+            "pt-pt": "Avança com|*miniaturas.*",
+                "pl": "Przewijaj z|*podglądem* klatek.",
+                "hu": "Tekerés|*előnézeti* képekkel.",
+                "ro": "Derulează cu|*previzualizări.*",
+                "zh-cn": "快进时有|*预览画面。*"},
     "next": {"en": "The next episode,|ready before the *credits.*", "de": "Die nächste Folge,|bereit vor dem *Abspann.*",
              "es": "El siguiente episodio,|listo antes de los *créditos.*",
             "fr": "L’épisode suivant,|prêt avant le *générique.*",
             "nl": "De volgende aflevering,|klaar vóór de *aftiteling.*",
             "it": "L’episodio successivo,|pronto prima dei *titoli di coda.*",
             "pt-br": "O próximo episódio,|pronto antes dos *créditos.*",
-            "pt-pt": "O próximo episódio,|pronto antes do *genérico.*"},
+            "pt-pt": "O próximo episódio,|pronto antes do *genérico.*",
+                "pl": "Następny odcinek,|gotowy przed *napisami końcowymi.*",
+                "hu": "A következő epizód,|kész a *stáblista* előtt.",
+                "ro": "Episodul următor,|gata înainte de *generic.*",
+                "zh-cn": "下一集，|*片尾前就已准备好。*"},
     "lyrics": {"en": "Lyrics, *large*|and in time.", "de": "Songtexte, *groß*|und im Takt.", "es": "Letras *grandes*|y al ritmo.",
               "fr": "Les paroles, *en grand*|et en rythme.",
               "nl": "Songteksten, *groot*|en in de maat.",
               "it": "Testi *grandi*|e a tempo.",
               "pt-br": "Letras *grandes*|e no ritmo.",
-              "pt-pt": "Letras *grandes*|e ao ritmo."},
+              "pt-pt": "Letras *grandes*|e ao ritmo.",
+                "pl": "Tekst, *duży*|i w rytm muzyki.",
+                "hu": "Dalszöveg, *nagyban*|és ütemre.",
+                "ro": "Versuri *mari*|și în ritm.",
+                "zh-cn": "*大字歌词，*|同步滚动。"},
     "photos": {"en": "Your photos|and *home videos.*", "de": "Deine Fotos|und *Heimvideos.*", "es": "Tus fotos|y *videos caseros.*",
               "fr": "Vos photos|et *vidéos perso.*",
               "nl": "Je foto’s|en *homevideo’s.*",
               "it": "Le tue foto|e i *video di casa.*",
               "pt-br": "Suas fotos|e *vídeos caseiros.*",
-              "pt-pt": "As tuas fotos|e *vídeos caseiros.*"},
+              "pt-pt": "As tuas fotos|e *vídeos caseiros.*",
+                "pl": "Twoje zdjęcia|i *domowe wideo.*",
+                "hu": "Az Ön fotói|és *házi videói.*",
+                "ro": "Fotografiile tale|și *video de acasă.*",
+                "zh-cn": "你的照片和|*家庭视频。*"},
     "live": {"en": "Live TV with|a *full guide.*", "de": "Live-TV mit|*Programmführer.*", "es": "TV en directo|con *guía.*",
             "fr": "La TV en direct|avec un *guide complet.*",
             "nl": "Live-tv met|een *complete gids.*",
             "it": "TV dal vivo con|una *guida completa.*",
             "pt-br": "TV ao vivo com|*guia completo.*",
-            "pt-pt": "TV em direto com|*guia completo.*"},
+            "pt-pt": "TV em direto com|*guia completo.*",
+                "pl": "TV na żywo|z *pełnym przewodnikiem.*",
+                "hu": "Élő TV|*teljes műsorújsággal.*",
+                "ro": "TV live|cu *ghid complet.*",
+                "zh-cn": "电视直播，|*附完整节目指南。*"},
 }
 CHIPS = ("TrueHD", "DTS-HD", "Dolby Vision")
 # Where each headline stays clear of the key element of its screen: x (left, right edge or centre), top y, alignment, scrim
@@ -182,7 +236,7 @@ EV["es"] = {**EV["en"], "family_focus": 3.13, "family_select": 5.33, "family_kid
             "skip_press": 11.6, "trick_start": 20.36, "trick_keys": (20.86, 21.66, 22.46, 23.26, 24.06), "upnext_start": 23.22,
             "lib_loaded": 10.68, "lib_hold": 12.48}
 
-# fr, nl, it, pt-br and pt-pt: no take timings measured yet, so they start from the English table (the take of such a language
+# fr, nl, it, pt-br and pt-pt were measured (below); a new language starts from the English table (the take of such a language
 # plays the same script). After recording their takes, compare each take against EV["en"] (contact sheet, the moment of the
 # first focus move, the skip press, the picker, the library) and put the differing values in EV_TUNING; any key of EV["en"] can be
 # overridden. Languages whose take plays 9 to 15 s later in the skip take (German: the server converts the audio) need skip_press.
@@ -196,6 +250,19 @@ EV_TUNING: dict[str, dict] = {
 }
 for _lang, _tuning in EV_TUNING.items():
     EV[_lang] = {**EV["en"], **_tuning}
+
+# pl, hu, ro and zh-cn: the take timings are NOT measured yet. They run on the English table (the takes play the same script), which
+# is only right while the take of that language runs as fast as the English one. Record the takes, measure them as described above
+# (frame differencing against the English takes, a contact sheet) and add the language to EV_TUNING; it then leaves UNMEASURED.
+UNMEASURED = tuple(lang for lang in LANGS if lang not in EV)
+for _lang in UNMEASURED:
+    EV[_lang] = dict(EV["en"])
+
+
+def warn_unmeasured(lang: str) -> None:
+    if lang in UNMEASURED:
+        print(f"WARNING: the take timings of '{lang}' are not measured: using the English table (EV['en']). Measure the takes and "
+              f"add '{lang}' to EV_TUNING in film.py, or the cuts in the film will be off.", file=sys.stderr, flush=True)
 
 
 def take_name(name: str, lang: str) -> str:
@@ -481,7 +548,7 @@ def build_full(lang: str, B: Bars) -> Film:
     shots = [Shot(0, T(32), "LONG"), Shot(T(32), T(210), scene=b.scene()), Shot(T(210), LENGTH_FULL, "L2L", plate_speed=1.0)]
     film = Film("film-full", LENGTH_FULL, shots, b.segments, b.headlines, breath=None, grade=False,
                 music="film-music.flac", lufs=-14.0, takes="film-takes", fade_out=(117.0, 119.6), fade_in=0.4, seq_plates=seq,
-                chips=b.chips, endlogo=end_logo(lang, T(226)), smooth_takes=True,
+                chips=b.chips, endlogo=end_logo(lang, T(226)), smooth_takes=True, lang=lang,
                 events=dict(opening_end=T(32), library=T(32), hero=T(48), profiles=T(64), detail=T(96), formats=T(128),
                             player=T(132), lyrics=T(164), photos=T(180), live=T(196), end=T(208), plate=T(210), wordmark=T(226),
                             press=T(137)))
@@ -521,7 +588,7 @@ def build_highlight(lang: str, B: Bars) -> Film:
     shots = [Shot(0, seam, "OPEN"), Shot(seam, t_plate, scene=b.scene()), Shot(t_plate, LENGTH_HIGHLIGHT, "L2L", plate_speed=1.0)]
     film = Film("film-highlight", LENGTH_HIGHLIGHT, shots, b.segments, b.headlines, breath=None, grade=False,
                 music="film-music.flac", lufs=-14.0, takes="film-takes", fade_out=(LENGTH_HIGHLIGHT - 2.2, LENGTH_HIGHLIGHT - 0.2),
-                fade_in=0.4, seq_plates=seq, endlogo=end_logo(lang, t_end), smooth_takes=True, music_edits=edits,
+                fade_in=0.4, seq_plates=seq, endlogo=end_logo(lang, t_end), smooth_takes=True, music_edits=edits, lang=lang,
                 events=dict(opening_end=seam, kids=seam + 3 * bar, skip=t_skip, photos=t_photos, still=t_still, plate=t_plate,
                             wordmark=t_end, press=t_skip + bar))
     film.sfx = b.sfx + [Sfx("thump", t_end, "wordmark hit"), Sfx("whoosh", t_still, "into the end", 1.4)]
@@ -697,6 +764,9 @@ def main() -> None:
     print(f"music: {B.g.bpm} bpm, beat {B.beat:.4f} s, bars of {4 * B.beat:.3f} s")
     cuts = [c for c in args.cut.split(",") if c in ("full", "highlight")]
     for lang in args.lang.split(","):
+        if lang not in LANGS:
+            sys.exit(f"Unknown language '{lang}', one of {','.join(LANGS)}")
+        warn_unmeasured(lang)
         for cut in cuts:
             film = build(cut, lang)
             print(f"[{cut} {lang}] " + ", ".join(f"{k} {v:.2f}" for k, v in film.events.items()))
