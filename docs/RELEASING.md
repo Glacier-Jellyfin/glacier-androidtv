@@ -287,7 +287,7 @@ Console are overwritten with the next release, so change the files instead.
 The Amazon submission fills each listing from the same files, with
 `fastlane/metadata/amazon` for what only Amazon has (feature bullets,
 keywords, small icon, Fire TV background) and the website's promo film
-(`website/assets/promo/glacier-promo[-de].mp4`) as video. The Fire TV icon is
+(`website/assets/promo/glacier-promo[-<lang>].mp4`) as video. The Fire TV icon is
 the TV banner, the promo image the feature graphic. Amazon has no checksums
 to compare, so every submission replaces all images. Changes in the Amazon
 Developer Console are overwritten as well. The video is the exception: Amazon's
@@ -296,16 +296,18 @@ promo film once by hand in the Developer Console. A video that is already there
 is kept.
 
 - Screenshots (1920×1080, one set per language in
-  `fastlane/metadata/android/{en-US,de-DE,es-ES}/images/tvScreenshots/`) come
+  `fastlane/metadata/android/<locale>/images/tvScreenshots/`, for all twelve
+  languages) come
   from the takes of the promo film: `scripts/media/make-promo-video.py --takes
   DIR --only store`. They show the same moments as the website's section
   pictures. A language without its own images shows the English ones in both
   stores.
 - Promo video: Google Play only takes a YouTube link. Upload the 1080p master
-  `build/promo/film/glacier-promo[-de|-es].mp4` (made by
+  `build/promo/film/glacier-promo[-<lang>].mp4` (made by
   `scripts/media/promo/film.py`) to YouTube (public or unlisted, ads off,
   with "Music: generated with ACE-Step 1.5 (MIT license)" in the description)
   and put the link into `fastlane/metadata/android/<language>/video.txt`.
+  Languages without their own upload point to the English video.
 
 ### Trying a store version locally
 
