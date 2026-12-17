@@ -1,0 +1,1 @@
+Glacier parle maintenant polonais, chinois (simplifié), hongrois et roumain. Les réglages affichent de nouveau la version actuelle du serveur. Une touche encore enfoncée au début de l’épisode suivant n’y avance plus. Droite sur la dernière carte reste dans la rangée et bas depuis la distribution mène directement à la rangée suivante.

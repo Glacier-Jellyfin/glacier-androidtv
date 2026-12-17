@@ -1,0 +1,1 @@
+Glacier now speaks Polish, Chinese (Simplified), Hungarian and Romanian. Settings show the server's current version again. A key still held when the next episode starts no longer seeks in it. Right on the last card of a row stays in the row, and down from the cast goes straight to the next row.

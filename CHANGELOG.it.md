@@ -8,6 +8,8 @@ English.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-17
+
 ### Novità
 - Glacier ora parla polacco, cinese (semplificato), ungherese e rumeno
 

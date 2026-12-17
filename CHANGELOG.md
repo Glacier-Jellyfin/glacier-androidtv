@@ -29,6 +29,8 @@ its language is one of them.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-17
+
 ### New
 - Glacier now speaks Polish, Chinese (Simplified), Hungarian and Romanian
 

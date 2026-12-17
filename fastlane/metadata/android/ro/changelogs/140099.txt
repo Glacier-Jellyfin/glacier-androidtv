@@ -1,0 +1,1 @@
+Glacier vorbește acum poloneză, chineză (simplificată), maghiară și română. Setările arată din nou versiunea actuală a serverului. O tastă ținută apăsată când începe episodul următor nu mai derulează în el. Dreapta pe ultimul card rămâne în rând, iar Jos din distribuție duce direct la rândul următor.

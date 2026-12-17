@@ -1,0 +1,1 @@
+Glacier ahora habla polaco, chino (simplificado), húngaro y rumano. Los ajustes vuelven a mostrar la versión actual del servidor. Una tecla que sigue pulsada cuando empieza el siguiente episodio ya no avanza en él. Derecha en la última tarjeta se queda en la fila y abajo desde el reparto lleva directamente a la fila siguiente.

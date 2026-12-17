@@ -7,6 +7,8 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-17
+
 ### Neu
 - Glacier spricht jetzt Polnisch, Chinesisch (vereinfacht), Ungarisch und Rumänisch
 

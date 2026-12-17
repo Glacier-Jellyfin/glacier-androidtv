@@ -1,0 +1,1 @@
+Glacier mówi teraz po polsku, chińsku (uproszczonym), węgiersku i rumuńsku. Ustawienia znów pokazują aktualną wersję serwera. Klawisz przytrzymany w chwili, gdy zaczyna się następny odcinek, nie przewija go już. Prawo na ostatniej karcie zostaje w rzędzie, a dół z obsady prowadzi prosto do następnego rzędu.

@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-17
+
 ### Újdonságok
 - A Glacier mostantól lengyel, kínai (egyszerűsített), magyar és román nyelven is elérhető
 
