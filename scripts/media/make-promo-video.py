@@ -233,6 +233,8 @@ STILLS = {"home": ("family", 26.0), "library": ("library", 5.0), "detail": ("det
           "player": ("skip", 10.6), "music": ("music", 24.5), "photos": ("photos", 18.2), "livetv": ("livetv", 10.8)}
 # Website-only pictures: the TV in the living room and the family scene (not in the stores).
 SITE_STILLS = {"picker": ("family", 2.0), "kids": ("family", 8.5), "trickplay": ("trickplay", 24.0)}
+# Another moment for a language whose take is not settled at the common one.
+STILL_AT = {("detail", "zh-cn"): 18.0}
 SITE_DIR = ROOT / "website" / "assets"
 STORE_DIR = ROOT / "fastlane" / "metadata" / "android"
 STORE_LOCALES = langs.STORE_LOCALES
@@ -800,6 +802,7 @@ def still(takes: Path, lang: str, take: str, at: float) -> Image.Image:
     no spinner), so one time serves all of them."""
     suffix = langs.suffix(lang)
     path = takes / f"{take}{suffix}.mp4"
+    at = STILL_AT.get((take, lang), at)
     reader = Reader(path, at, at + 0.2, 1.0)
     picture = reader.next()
     reader.close()
