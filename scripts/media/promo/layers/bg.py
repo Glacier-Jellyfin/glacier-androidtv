@@ -27,7 +27,8 @@ for n in N:
     if n["cls"]=="View" and n["click"] and (x1-x0)<250 and (y1-y0)>200: boxes.append((x0-12,y0-12,x1+12,y1+12))
     elif n["cls"]=="TextView" or (n["click"] and y1<340): boxes.append((x0-8,y0-8,x1+8,y1+8))
 _nv=[n for n in N if n['cls']=='View' and not n['click'] and n['b'][1]==35 and n['b'][3]==101 and n['b'][2]-n['b'][0]>600][0]['b']
-boxes+= [(_nv[0]-47,20,1460,150),(1835,360,1910,960)]
+orl=next(n['b'][1] for n in N if n['cls']=='TextView' and n['t']=='A' and n['b'][0]>=1800)-410   # rail shift (zh-CN)
+boxes+= [(_nv[0]-47,20,1460,150),(1835,360+orl,1910,960+orl)]
 excl=np.zeros((H,W),bool)
 for x0,y0,x1,y1 in boxes: excl[max(y0,0):y1,max(x0,0):x1]=True
 def feats(xs,ys,deg):

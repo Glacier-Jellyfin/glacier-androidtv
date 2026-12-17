@@ -236,7 +236,7 @@ EV["es"] = {**EV["en"], "family_focus": 3.13, "family_select": 5.33, "family_kid
             "skip_press": 11.6, "trick_start": 20.36, "trick_keys": (20.86, 21.66, 22.46, 23.26, 24.06), "upnext_start": 23.22,
             "lib_loaded": 10.68, "lib_hold": 12.48}
 
-# fr, nl, it, pt-br and pt-pt were measured (below); a new language starts from the English table (the take of such a language
+# The languages below were measured. A new language starts from the English table (the take of such a language
 # plays the same script). After recording their takes, compare each take against EV["en"] (contact sheet, the moment of the
 # first focus move, the skip press, the picker, the library) and put the differing values in EV_TUNING; any key of EV["en"] can be
 # overridden. Languages whose take plays 9 to 15 s later in the skip take (German: the server converts the audio) need skip_press.
@@ -247,13 +247,17 @@ EV_TUNING: dict[str, dict] = {
     "it": {'family_focus': 3.1, 'family_select': 4.8, 'family_kids': 7.0, 'family_picker2': 19.0, 'family_select2': 22.3, 'family_nora': 25.23, 'detail_start': 2.93, 'detail_clicks': (4.83, 7.5, 8.8, 12.4, 13.87, 16.33, 17.66), 'detail_end': 18.76, 'skip_press': 11.47, 'trick_start': 20.5, 'trick_keys': (21.0, 21.8, 22.6, 23.4, 24.2), 'upnext_start': 21.65, 'lib_loaded': 11.08, 'lib_hold': 12.92, 'live': (8.93, 17.6, 21.03)},
     "pt-br": {'family_focus': 3.1, 'family_select': 4.9, 'family_kids': 7.1, 'family_picker2': 19.1, 'family_select2': 22.4, 'family_nora': 25.33, 'detail_start': 2.93, 'detail_clicks': (4.93, 7.53, 8.86, 12.47, 13.94, 16.4, 17.66), 'detail_end': 18.76, 'skip_press': 11.5, 'trick_start': 20.47, 'trick_keys': (20.97, 21.77, 22.57, 23.37, 24.17), 'upnext_start': 21.65, 'lib_loaded': 10.72, 'lib_hold': 12.55, 'live': (9.1, 18.5, 21.6)},
     "pt-pt": {'family_focus': 3.1, 'family_select': 4.8, 'family_kids': 7.0, 'family_picker2': 19.0, 'family_select2': 22.1, 'family_nora': 25.03, 'detail_start': 2.93, 'detail_clicks': (4.87, 7.5, 8.86, 12.54, 14.0, 16.5, 17.86), 'detail_end': 18.96, 'skip_press': 11.44, 'trick_start': 20.43, 'trick_keys': (20.93, 21.73, 22.53, 23.33, 24.13), 'upnext_start': 21.82, 'lib_loaded': 10.45, 'lib_hold': 12.55, 'live': (8.97, 18.13, 21.0)},
+    # measured on the takes of 2026-12-16 (the same way). The zh-cn detail take scrolls at 18.5 s, so it starts earlier
+    "pl": {'family_focus': 3.2, 'family_select': 5.13, 'family_kids': 7.33, 'family_picker2': 19.5, 'family_select2': 22.57, 'family_nora': 25.5, 'detail_start': 3.0, 'detail_clicks': (5.07, 7.77, 9.3, 13.03, 14.57, 16.97, 18.43), 'detail_end': 19.27, 'skip_press': 11.43, 'trick_start': 20.77, 'trick_keys': (21.27, 22.07, 22.87, 23.67, 24.47), 'upnext_start': 24.22, 'lyrics_start': 26.1, 'hero_pre': 3.7, 'lib_loaded': 11.25, 'lib_hold': 12.92, 'live': (9.45, 17.57, 20.87), 'photos': ((4.6, 7.2), 9.3, 17.0, 21.93)},
+    "hu": {'family_focus': 3.17, 'family_select': 5.1, 'family_kids': 7.3, 'family_picker2': 19.5, 'family_select2': 22.57, 'family_nora': 25.5, 'detail_start': 3.13, 'detail_clicks': (5.13, 7.83, 9.3, 13.0, 14.53, 17.0, 18.47), 'detail_end': 19.4, 'skip_press': 11.13, 'trick_start': 20.57, 'trick_keys': (21.07, 21.87, 22.67, 23.47, 24.27), 'upnext_start': 24.52, 'lyrics_start': 26.03, 'hero_pre': 3.8, 'lib_loaded': 10.91, 'lib_hold': 12.79, 'live': (9.4, 17.3, 20.93), 'photos': ((4.6, 7.25), 9.2, 17.0, 21.93)},
+    "ro": {'family_focus': 3.2, 'family_select': 4.97, 'family_kids': 7.17, 'family_picker2': 19.13, 'family_select2': 22.2, 'family_nora': 25.13, 'detail_start': 3.0, 'detail_clicks': (5.0, 7.7, 9.1, 12.77, 14.27, 16.7, 18.1), 'detail_end': 19.27, 'skip_press': 11.6, 'trick_start': 20.53, 'trick_keys': (21.03, 21.83, 22.63, 23.43, 24.23), 'upnext_start': 22.88, 'lyrics_start': 25.7, 'hero_pre': 3.8, 'lib_loaded': 10.68, 'lib_hold': 12.59, 'live': (9.1, 17.27, 20.97), 'photos': ((4.6, 7.4), 9.35, 17.0, 21.93)},
+    "zh-cn": {'family_focus': 3.3, 'family_select': 4.9, 'family_kids': 7.1, 'family_picker2': 19.13, 'family_select2': 22.2, 'family_nora': 25.13, 'detail_start': 2.2, 'detail_clicks': (4.93, 7.57, 9.0, 12.6, 14.0, 16.4, 17.83), 'detail_end': 18.47, 'skip_press': 11.23, 'trick_start': 20.73, 'trick_keys': (21.23, 22.03, 22.83, 23.63, 24.43), 'upnext_start': 23.02, 'lyrics_start': 25.87, 'hero_pre': 3.8, 'lib_loaded': 10.91, 'lib_hold': 12.79, 'live': (9.3, 17.27, 20.9), 'photos': ((4.6, 7.2), 9.2, 17.0, 21.93)},
 }
 for _lang, _tuning in EV_TUNING.items():
     EV[_lang] = {**EV["en"], **_tuning}
 
-# pl, hu, ro and zh-cn: the take timings are NOT measured yet. They run on the English table (the takes play the same script), which
-# is only right while the take of that language runs as fast as the English one. Record the takes, measure them as described above
-# (frame differencing against the English takes, a contact sheet) and add the language to EV_TUNING; it then leaves UNMEASURED.
+# A language without measured take timings runs on the English table, which is only right while its takes run as fast as the
+# English ones. Measure them as described above and add the language to EV_TUNING. It then leaves UNMEASURED.
 UNMEASURED = tuple(lang for lang in LANGS if lang not in EV)
 for _lang in UNMEASURED:
     EV[_lang] = dict(EV["en"])

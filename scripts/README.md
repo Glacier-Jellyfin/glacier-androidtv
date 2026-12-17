@@ -81,9 +81,9 @@ committed.
    Amazon's `amazon-submit.sh` takes the same file), `website/assets/screenshots/demo[-lang].mp4` and `.webm`, `hero[-lang].jpg`
    and `demo.gif`. `--preview` renders at half size, `--frames 12.5,30` writes single frames to check.
 
-A language without its own plates uses the English ones, and one without its own take the English take. The take timings of pl, hu, ro
-and zh-cn are not measured yet: `film.py` runs them on the English table and prints a warning for each (`UNMEASURED`) until they are
-measured on the real takes and added to `EV_TUNING`.
+A language without its own plates uses the English ones, and one without its own take the English take. The take timings
+of every language are measured on its own takes (`EV` and `EV_TUNING`). A language without them runs on the English table, and
+`film.py` prints a warning for it (`UNMEASURED`).
 
 Fonts for the new languages: the website's Bricolage Grotesque and Caveat are Latin subsets without ł ą ő ű ș ț and without Chinese.
 For pl, hu, ro and zh-cn `film.py` therefore sets its type in the complete Bricolage Grotesque and Caveat, and Chinese text in Noto Sans SC

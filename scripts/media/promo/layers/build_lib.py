@@ -87,20 +87,25 @@ sb=sorted([n for n in N if n["cls"]=="View" and n["b"][1]==57 and n["b"][3]==79 
 add(id="nav_search",kind="nav",type="glyph",box=tuple(sb[0]["b"]),pad=5,level=1,z=20,group="nav",parent="nav_container")
 add(id="nav_settings",kind="nav",type="glyph",box=tuple(sb[-1]["b"]),pad=5,level=1,z=20,group="nav",parent="nav_container")
 add(id="nav_avatar",kind="avatar",type="shape",box=(1364,50,1400,86),r=18,level=1,z=20,group="nav",parent="nav_container")
-hd=sorted(text_nodes(lambda n:n["b"][0]==80 and 150<=n["b"][1]<=225),key=lambda n:n["b"][1])
+hd=sorted(text_nodes(lambda n:n["b"][0]==80 and 120<=n["b"][1]<=225),key=lambda n:n["b"][1])
 add(id="heading_movies",kind="text",type="glyph",box=tuple(hd[0]["b"]),pad=4,level=0,z=20,group="header",title=fx(hd[0]["t"]))
 add(id="heading_count",kind="text",type="glyph",box=tuple(hd[1]["b"]),pad=4,level=0,z=20,group="header",title=fx(hd[1]["t"]))
-ch=sorted([n for n in N if n["cls"]=="View" and n["b"][1]==281 and n["b"][3]==333],key=lambda n:n["b"][0])
+# Taller fonts (zh-CN) move the chip row, the poster rows and the letter rail vertically. Read the shifts from the dump.
+oc=min(n["b"][1] for n in N if n["cls"]=="View" and n["b"][3]-n["b"][1]==52 and 260<=n["b"][1]<=300)-281
+o0=min(n["b"][1] for n in N if n["cls"]=="View" and n["b"][0]==322 and 340<=n["b"][1]<=400)-371
+o1=min(n["b"][1] for n in N if n["cls"]=="View" and n["b"][0]==80 and 780<=n["b"][1]<=800)-794
+orl=next(n["b"][1] for n in N if n["cls"]=="TextView" and n["t"]=="A" and n["b"][0]>=1800)-410
+ch=sorted([n for n in N if n["cls"]=="View" and n["b"][1]==281+oc and n["b"][3]==333+oc],key=lambda n:n["b"][0])
 assert len(ch)==6
 for nm,n in zip(["all","collections","genres","unwatched","favorites","sort"],ch):
-    inside=[x for x in text_nodes(lambda t:True) if x["b"][0]>=n["b"][0] and x["b"][2]<=n["b"][2] and x["b"][1]>=281 and x["b"][3]<=333]
+    inside=[x for x in text_nodes(lambda t:True) if x["b"][0]>=n["b"][0] and x["b"][2]<=n["b"][2] and x["b"][1]>=281+oc and x["b"][3]<=333+oc]
     add(id=f"chip_{nm}",kind="chip",type="shape",box=tuple(n["b"]),r=26,level=0,z=15,group="chips",title=fx(inside[0]["t"]) if inside else "")
 # posters
-tit=text_nodes(lambda n:700<=n["b"][1]<=750 and n["b"][3]<=775)
-for row,y0 in enumerate([371,794]):
+tit=text_nodes(lambda n:700+o0<=n["b"][1]<=750+o0 and n["b"][3]<=775+o0)
+for row,y0 in enumerate([371+o0,794+o1]):
     for c in range(7):
         x0=80+242*c if row==1 else (322+242*(c-1) if c>0 else 72)
-        if row==0 and c==0: box=(68.0,353.5,308.0,708.4);r=27
+        if row==0 and c==0: box=(68.0,353.5+o0,308.0,708.4+o0);r=27
         else: box=(x0,y0,x0+216,y0+324);r=22
         pid=f"poster_r{row}c{c}"
         add(id=pid,kind="poster",type="shape",box=box,r=r,level=0,z=10,group=f"row{row}",row=row,col=c)
@@ -112,11 +117,11 @@ for row,y0 in enumerate([371,794]):
 for e in els:
     if e["kind"]=="poster" and e["row"]==0: e["title"]=next(x["title"] for x in els if x["id"]==f"title_r0c{e['col']}")
 # rail
-RAILB=(1850,371,1898,947)
+RAILB=(1850,371+orl,1898,947+orl)
 add(id="rail_container",kind="rail",type="shape",box=RAILB,r=24,level=0,z=5,group="rail")
-add(id="rail_hash",kind="rail",type="shape",box=(1857,389,1891,409),r=10,ringk=6,level=1,z=20,group="rail",parent="rail_container",title="#")
+add(id="rail_hash",kind="rail",type="shape",box=(1857,389+orl,1891,409+orl),r=10,ringk=6,level=1,z=20,group="rail",parent="rail_container",title="#")
 for i,ch in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
-    y=409+20*i
+    y=409+orl+20*i
     add(id=f"rail_{ch}",kind="rail",type="glyph",box=(1859,y+1,1889,y+19),pad=0,level=1,z=20,group="rail",parent="rail_container",title=ch)
 
 # ------------------------------------------------------------------ container fills
@@ -130,7 +135,7 @@ def fx_nav(x,y):
     xs=(x-NAVC[0])/(NAVC[2]-NAVC[0])*2-1;ys=(y-34)/68*2-1
     return np.stack([xs**i*ys**j for i in range(9) for j in range(3)],-1)
 def fx_rail(x,y):
-    ys=(y-371)/576*2-1;xs=(x-1850)/48*2-1
+    ys=(y-RAILB[1])/576*2-1;xs=(x-1850)/48*2-1
     return np.stack([ys**j*xs**i for j in range(3) for i in range(2)],-1)
 def inflate(b,p): return (b[0]-p,b[1]-p,b[2]+p,b[3]+p)
 def inbox(m,b,v=True):
@@ -197,7 +202,7 @@ def smooth_resid(R,M,sig=(5,16,48,140)):
         num=np.stack([cv2.GaussianBlur(Rf[...,c]*Mf,(0,0),s) for c in range(3)],-1);den=cv2.GaussianBlur(Mf,(0,0),s)
         ok=(den>0.2)&~done;out[ok]=(num/np.maximum(den[...,None],1e-6))[ok];done|=ok
     return out
-PARENT_IN={"nav_container":full_cov((NAVC[0]+1,35,NAVC[2]-1,101),33),"rail_container":full_cov((1851,372,1897,946),23)}
+PARENT_IN={"nav_container":full_cov((NAVC[0]+1,35,NAVC[2]-1,101),33),"rail_container":full_cov((1851,372+orl,1897,946+orl),23)}
 def hole_of(e,a):
     h=(a>0).astype(np.uint8);k=e.get("ringk",2 if e["type"]=="shape" else 1)
     d=cv2.dilate(h,np.ones((2*k+1,2*k+1),np.uint8))>0
