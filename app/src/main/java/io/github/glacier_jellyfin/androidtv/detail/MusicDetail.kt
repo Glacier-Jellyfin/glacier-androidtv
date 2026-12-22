@@ -401,7 +401,8 @@ fun MusicDetail(
                                 top = if (tracks.isEmpty() && state.artistAlbums.isEmpty()) FIRST_ROW_TOP.dp else 0.dp,
                             ),
                         ) {
-                            items(videos, key = { it.id }) { video ->
+                            // A playlist may hold a video twice; both play the same, so the row shows it once.
+                            items(videos.distinctBy { it.id }, key = { it.id }) { video ->
                                 ContinueCard(
                                     title = video.title,
                                     subtitle = listOfNotNull(

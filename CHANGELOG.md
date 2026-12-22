@@ -29,6 +29,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### Fixed
+- Glacier no longer crashes at startup when the server lists a title twice (#68)
+
 ## [0.14.0] - 2026-12-17
 
 ### New

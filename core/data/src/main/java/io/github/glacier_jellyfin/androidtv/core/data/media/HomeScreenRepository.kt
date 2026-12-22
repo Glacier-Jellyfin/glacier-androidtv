@@ -130,7 +130,7 @@ class HomeScreenRepository @Inject constructor(
         excludeItemTypes = listOf(BaseItemKind.MUSIC_VIDEO),
         fields = FIELDS,
         enableUserData = true,
-    ).content.items
+    ).content.items.uniqueBy("TV home resume")
 
     private suspend fun nextUp(api: ApiClient, userId: UUID): List<BaseItemDto> = api.showApi.getNextUp(
         userId = userId,
@@ -139,7 +139,7 @@ class HomeScreenRepository @Inject constructor(
         enableUserData = true,
         // Episodes already started are in the resume list.
         enableResumable = false,
-    ).content.items
+    ).content.items.uniqueBy("TV home next up")
 
     /**
      * Movies and shows of every movie and show library the user did not leave out

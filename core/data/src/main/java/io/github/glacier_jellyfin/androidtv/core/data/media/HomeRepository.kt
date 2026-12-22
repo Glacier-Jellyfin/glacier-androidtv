@@ -6,6 +6,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.HomeSettings
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightSource
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightType
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.runSuspendCatching
+import io.github.glacier_jellyfin.androidtv.core.log.Log
 import java.time.ZoneOffset
 import java.util.UUID
 import javax.inject.Inject
@@ -67,6 +68,7 @@ class HomeRepository @Inject constructor(
 
     /** Loads all home rows in parallel for the signed-in profile. */
     suspend fun load(): HomeContent = withContext(Dispatchers.IO) {
+        val startedAt = System.currentTimeMillis()
         val session = requireSession()
         val mapper = MediaMapper(session.api)
         val userId = session.userId
@@ -142,7 +144,10 @@ class HomeRepository @Inject constructor(
             favoriteSongs = favoriteSongs,
             liveChannels = liveChannels,
             recordings = recordings,
-        )
+        ).also {
+            val millis = System.currentTimeMillis() - startedAt
+            Log.i(TAG, "Home loaded in $millis ms: ${it.summary(resumeAsync.await().size, nextUpAsync.await().size)}")
+        }
     }
 
     /** The TV channels for the Live TV rows, favorites first, otherwise in the server's order. */
@@ -207,7 +212,7 @@ class HomeRepository @Inject constructor(
             fields = listOf(ItemFields.MEDIA_STREAMS),
             enableUserData = true,
             limit = FAVORITE_SONGS,
-        ).content.items.map(mapper::track)
+        ).content.items.uniqueBy("favorite songs").map(mapper::track)
 
     /**
      * The spotlight as Settings › Home asks for it, see [spotlightPool]. "Continue
@@ -308,6 +313,7 @@ class HomeRepository @Inject constructor(
     ): List<Library> = coroutineScope {
         val views = session.api.userViewApi.getUserViews(userId = session.userId).content.items
             .filterNot { it.id in recordingFolders }
+            .uniqueBy("libraries")
         _liveTv.value = views.any { it.collectionType == CollectionType.LIVETV }
         views
             .mapNotNull { view -> view.collectionType.toLibraryKind()?.let { view to it } }
@@ -338,7 +344,7 @@ class HomeRepository @Inject constructor(
         excludeItemTypes = listOf(BaseItemKind.MUSIC_VIDEO),
         fields = FIELDS,
         enableUserData = true,
-    ).content.items
+    ).content.items.uniqueBy("resume")
 
     private suspend fun nextUp(session: Session): List<BaseItemDto> = session.api.showApi.getNextUp(
         userId = session.userId,
@@ -347,7 +353,7 @@ class HomeRepository @Inject constructor(
         enableUserData = true,
         // Episodes already started are in the resume list.
         enableResumable = false,
-    ).content.items
+    ).content.items.uniqueBy("next up")
 
     private suspend fun latest(
         session: Session,
@@ -360,7 +366,7 @@ class HomeRepository @Inject constructor(
             fields = FIELDS,
             enableUserData = true,
             limit = ROW_LIMIT,
-        ).content
+        ).content.uniqueBy("latest ${library.kind} ${library.id}")
         return if (library.kind == LibraryKind.Shows) asShows(session, userId, items) else items
     }
 
@@ -403,6 +409,14 @@ class HomeRepository @Inject constructor(
         if (it.kind == LibraryKind.Movies || it.kind == LibraryKind.Shows) KindLibrary(it.id, it.kind) else null
     }
 
+    /** Counts only: no titles or names belong in the log. */
+    private fun HomeContent.summary(resume: Int, nextUp: Int): String {
+        val latestCounts = latest.joinToString("") { (library, items) -> ", latest ${library.kind} ${items.size}" }
+        return "libraries ${libraries.size}, resume $resume, next up $nextUp$latestCounts, " +
+            "favorites ${favorites.size}, recent albums ${recentAlbums.size}, favorite songs ${favoriteSongs.size}, " +
+            "channels ${liveChannels.size}, recordings ${recordings.size}"
+    }
+
     private fun requireSession(): Session = checkNotNull(sessions.session.value) { "No profile is signed in" }
 
     private val Session.userId: UUID get() = UUID.fromString(user.userId)
@@ -423,6 +437,7 @@ class HomeRepository @Inject constructor(
         }
 
     private companion object {
+        const val TAG = "Home"
         val DefaultKinds = listOf(LibraryKind.Movies, LibraryKind.Shows, LibraryKind.Music)
         const val ROW_LIMIT = 16
         const val RECENT_SONGS = 200
@@ -481,5 +496,7 @@ internal fun mergeContinueWatching(resume: List<BaseItemDto>, nextUp: List<BaseI
     val started = resume.distinctBy { it.seriesId ?: it.id }
     val seriesInResume = started.mapNotNullTo(HashSet()) { it.seriesId }
     val ids = started.mapTo(HashSet()) { it.id }
-    return started + nextUp.filter { it.id !in ids && (it.seriesId == null || it.seriesId !in seriesInResume) }
+    // The server may answer the same episode twice, and the row keys its cards by id.
+    val next = nextUp.distinctBy { it.id }
+    return started + next.filter { it.id !in ids && (it.seriesId == null || it.seriesId !in seriesInResume) }
 }

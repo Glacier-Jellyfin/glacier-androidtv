@@ -227,7 +227,7 @@ class FolderRepository @Inject constructor(
                 }
             }.flatMap { it.await() }
         }
-        media(session, items).filterIsInstance<FolderMedia.Video>()
+        media(session, items.uniqueBy("videos below a folder")).filterIsInstance<FolderMedia.Video>()
     }
 
     private suspend fun media(session: Session, items: List<BaseItemDto>): List<FolderMedia> {
@@ -251,6 +251,7 @@ class FolderRepository @Inject constructor(
         val recordings = recordingFolders.of(session.api, session.userId)
         return session.api.userViewApi.getUserViews(userId = session.userId).content.items
             .filter { it.collectionType == type && it.id !in recordings }
+            .uniqueBy("folder libraries")
     }
 
     /** [withDelete] also asks whether this user may delete each item, which the viewer and the folder page need. */
@@ -269,7 +270,7 @@ class FolderRepository @Inject constructor(
             ItemFields.CAN_DELETE.takeIf { withDelete },
         ),
         enableUserData = true,
-    ).content.items
+    ).content.items.uniqueBy("folder")
 
     /** From the folder's parent up to the server's root. */
     private suspend fun ancestors(session: Session, folderId: UUID) =

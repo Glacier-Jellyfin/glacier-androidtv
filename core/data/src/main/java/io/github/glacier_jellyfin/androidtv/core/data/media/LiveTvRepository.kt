@@ -266,7 +266,10 @@ class LiveTvRepository @Inject constructor(
             enableUserData = true,
             addCurrentProgram = true,
             fields = listOf(ItemFields.OVERVIEW),
-        ).content.items.map { it.toChannel(api, marks) }.let { sortedChannels(it, marks.sort, marks.descending) }
+        ).content.items
+            .uniqueBy("Live TV channels")
+            .map { it.toChannel(api, marks) }
+            .let { sortedChannels(it, marks.sort, marks.descending) }
     }
 
     /** The programmes of [channelId] from what airs now to [hours] ahead. */
@@ -286,7 +289,7 @@ class LiveTvRepository @Inject constructor(
             enableImageTypes = listOf(ImageType.PRIMARY, ImageType.THUMB),
             fields = listOf(ItemFields.OVERVIEW),
             enableTotalRecordCount = false,
-        ).content.items.mapNotNull { it.toProgram(api) }
+        ).content.items.uniqueBy("Live TV programmes").mapNotNull { it.toProgram(api) }
     }
 
     /** The guide of [channelIds] from [fromMs] to [toMs], by channel; channels without data are missing. */
@@ -308,7 +311,11 @@ class LiveTvRepository @Inject constructor(
             enableImages = false,
             fields = listOf(ItemFields.OVERVIEW),
             enableTotalRecordCount = false,
-        ).content.items.mapNotNull { it.toProgram(api) }.groupBy { it.channelId }
+        ).content.items
+            .mapNotNull { it.toProgram(api) }
+            // Per channel, so a programme two channels share stays on both.
+            .uniqueBy("Live TV guide") { it.channelId to it.id }
+            .groupBy { it.channelId }
     }
 
     suspend fun setFavorite(channelId: UUID, favorite: Boolean) = withContext(Dispatchers.IO) {
@@ -372,7 +379,7 @@ class LiveTvRepository @Inject constructor(
             enableImages = true,
             fields = listOf(ItemFields.OVERVIEW, ItemFields.GENRES, ItemFields.MEDIA_STREAMS),
             enableUserData = true,
-        ).content.items
+        ).content.items.uniqueBy("recordings")
     }
 
     suspend fun deleteRecording(id: UUID) = withContext(Dispatchers.IO) {
@@ -394,10 +401,19 @@ class LiveTvRepository @Inject constructor(
                     enableImageTypes = listOf(ImageType.PRIMARY, ImageType.THUMB),
                     fields = listOf(ItemFields.OVERVIEW, ItemFields.DATE_CREATED),
                     enableUserData = true,
-                ).content.items.mapNotNull { it.toRecording(api) }.sortedByDescending { it.startMs }
+                ).content.items
+                    .uniqueBy("recording list")
+                    .mapNotNull { it.toRecording(api) }
+                    .sortedByDescending { it.startMs }
             }
-            val timers = async { api.liveTvApi.getTimers().content.items.mapNotNull { it.toTimer() } }
-            val series = async { api.liveTvApi.getSeriesTimers().content.items.map { it.toSeriesTimer(api) } }
+            val timers = async {
+                api.liveTvApi.getTimers().content.items.mapNotNull { it.toTimer() }.uniqueBy("timers") { it.id }
+            }
+            val series = async {
+                api.liveTvApi.getSeriesTimers().content.items
+                    .map { it.toSeriesTimer(api) }
+                    .uniqueBy("series timers") { it.id }
+            }
             val done = recorded.await()
             // A running timer is already listed as its recording.
             val listed = done.mapNotNull { it.timerId }.toSet()

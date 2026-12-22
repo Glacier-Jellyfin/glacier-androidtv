@@ -48,4 +48,19 @@ class ContinueWatchingTest {
         )
         assertEquals(listOf("ep4", "movie9"), merged.map { it.name })
     }
+
+    @Test
+    fun `a next episode the server lists twice appears once`() {
+        val merged = mergeContinueWatching(
+            resume = emptyList(),
+            nextUp = listOf(episode(3, series = 2), episode(3, series = 2)),
+        )
+        assertEquals(listOf("ep3"), merged.map { it.name })
+    }
+
+    @Test
+    fun `a started movie the server lists twice appears once`() {
+        val merged = mergeContinueWatching(resume = listOf(movie(1), movie(1)), nextUp = emptyList())
+        assertEquals(listOf("movie1"), merged.map { it.name })
+    }
 }

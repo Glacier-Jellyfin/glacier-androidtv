@@ -144,6 +144,7 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
         val session = requireSession()
         session.get<SearchDto>("/search", mapOf("query" to term, "page" to 1, "language" to language()))
             .results.mapNotNull { it.toItem() }
+            .uniqueBy("Seerr search") { "${it.type} ${it.tmdbId}" }
     }
 
     suspend fun details(type: SeerrMediaType, tmdbId: Int): SeerrDetails = withContext(Dispatchers.IO) {
@@ -177,6 +178,7 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
             genres = dto.genres.map { it.name },
             seasons = dto.seasons
                 .filter { it.seasonNumber > 0 }
+                .uniqueBy("Seerr seasons") { it.seasonNumber }
                 .map { season ->
                     SeerrSeason(
                         number = season.seasonNumber,

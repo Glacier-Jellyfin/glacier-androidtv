@@ -83,7 +83,7 @@ class SearchRepository @Inject constructor(private val sessions: SessionManager,
             userId = session.userId,
             type = listOf(BaseItemKind.MOVIE, BaseItemKind.SERIES),
             limit = SUGGESTION_LIMIT,
-        ).content.items.map(mapper::item).let { ageFilter.screen(it) }
+        ).content.items.uniqueBy("suggestions").map(mapper::item).let { ageFilter.screen(it) }
     }
 
     private data class ItemFilter(

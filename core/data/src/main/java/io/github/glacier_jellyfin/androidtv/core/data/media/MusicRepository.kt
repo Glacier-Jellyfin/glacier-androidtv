@@ -58,7 +58,7 @@ class MusicRepository @Inject constructor(private val sessions: SessionManager) 
             enableUserData = true,
             sortBy = listOf(ItemSortBy.PRODUCTION_YEAR, ItemSortBy.PREMIERE_DATE, ItemSortBy.SORT_NAME),
             sortOrder = listOf(SortOrder.DESCENDING, SortOrder.DESCENDING, SortOrder.ASCENDING),
-        ).content.items.map(mapper::item)
+        ).content.items.uniqueBy("artist albums").map(mapper::item)
     }
 
     /** Every song of [albums], album after album: an artist's discography. */

@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correcciones
+- Glacier ya no se cierra al iniciar cuando el servidor incluye un título dos veces (#68)
+
 ## [0.14.0] - 2026-12-17
 
 ### Novedades

@@ -195,7 +195,7 @@ class DetailRepository @Inject constructor(
     suspend fun seasons(seriesId: UUID): List<Season> = withContext(Dispatchers.IO) {
         val session = requireSession()
         session.api.showApi.getSeasons(seriesId = seriesId, userId = session.userId, enableUserData = true)
-            .content.items.map {
+            .content.items.uniqueBy("seasons").map {
                 Season(
                     id = it.id,
                     number = it.indexNumber,
@@ -214,7 +214,7 @@ class DetailRepository @Inject constructor(
             seasonId = seasonId,
             fields = listOf(ItemFields.OVERVIEW, ItemFields.MEDIA_STREAMS),
             enableUserData = true,
-        ).content.items.let(::specialsOrder).map(mapper::item).let { ageFilter.screen(it) }
+        ).content.items.uniqueBy("episodes").let(::specialsOrder).map(mapper::item).let { ageFilter.screen(it) }
     }
 
     /** The episode to play for a show: in progress, else the next unwatched one. */
@@ -264,7 +264,7 @@ class DetailRepository @Inject constructor(
             enableUserData = true,
             sortBy = listOf(ItemSortBy.PRODUCTION_YEAR, ItemSortBy.PREMIERE_DATE, ItemSortBy.SORT_NAME),
             sortOrder = listOf(SortOrder.DESCENDING, SortOrder.DESCENDING, SortOrder.ASCENDING),
-        ).content.items.map(mapper::item)
+        ).content.items.uniqueBy("artist videos").map(mapper::item)
     }
 
     /** A playlist's videos in its order; songs are left out. */
@@ -313,7 +313,7 @@ class DetailRepository @Inject constructor(
         val session = requireSession()
         val mapper = MediaMapper(session.api)
         session.api.libraryApi.getSimilarItems(itemId = id, userId = session.userId, limit = SIMILAR_LIMIT)
-            .content.items.map(mapper::item).let { ageFilter.screen(it) }
+            .content.items.uniqueBy("similar").map(mapper::item).let { ageFilter.screen(it) }
     }
 
     /** Movies of a Jellyfin collection in release order (design: "chronological"). */
@@ -327,7 +327,7 @@ class DetailRepository @Inject constructor(
             enableUserData = true,
             sortBy = listOf(ItemSortBy.PRODUCTION_YEAR, ItemSortBy.PREMIERE_DATE, ItemSortBy.SORT_NAME),
             sortOrder = listOf(SortOrder.ASCENDING),
-        ).content.items.map(mapper::item).let { ageFilter.screen(it) }
+        ).content.items.uniqueBy("collection").map(mapper::item).let { ageFilter.screen(it) }
     }
 
     suspend fun person(id: UUID): PersonDetails = withContext(Dispatchers.IO) {
@@ -343,7 +343,7 @@ class DetailRepository @Inject constructor(
             enableUserData = true,
             sortBy = listOf(ItemSortBy.PRODUCTION_YEAR, ItemSortBy.PREMIERE_DATE, ItemSortBy.SORT_NAME),
             sortOrder = listOf(SortOrder.DESCENDING, SortOrder.DESCENDING, SortOrder.ASCENDING),
-        ).content.items.map { item ->
+        ).content.items.uniqueBy("person credits").map { item ->
             Credit(mapper.item(item), item.people?.firstOrNull { it.id == id }?.role?.takeIf { it.isNotBlank() })
         }.let { credits ->
             val kept = ageFilter.screen(credits.map { it.item }).associateBy { it.id }

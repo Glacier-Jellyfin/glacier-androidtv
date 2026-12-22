@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Corecții
+- Glacier nu se mai închide la pornire când serverul listează un titlu de două ori (#68)
+
 ## [0.14.0] - 2026-12-17
 
 ### Noutăți

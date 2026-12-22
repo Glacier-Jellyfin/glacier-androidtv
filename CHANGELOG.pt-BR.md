@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correções
+- O Glacier não trava mais ao iniciar quando o servidor lista um título duas vezes (#68)
+
 ## [0.14.0] - 2026-12-17
 
 ### Novidades

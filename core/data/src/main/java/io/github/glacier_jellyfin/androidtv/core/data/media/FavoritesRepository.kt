@@ -69,7 +69,7 @@ class FavoritesRepository @Inject constructor(
 
                 else -> requested
             }
-            val dtos = titles(session)
+            val dtos = titles(session).uniqueBy("favorites")
             val places = artistPlaces(session, dtos, articles)
             val items = ageFilter.screen(
                 dtos.map { dto ->
@@ -183,7 +183,7 @@ class FavoritesRepository @Inject constructor(
             fields = listOf(ItemFields.MEDIA_STREAMS),
             enableUserData = true,
             limit = SONGS,
-        ).content.items.map(mapper::track)
+        ).content.items.uniqueBy("favorite songs").map(mapper::track)
 
     private val Session.userId: UUID get() = UUID.fromString(user.userId)
 
