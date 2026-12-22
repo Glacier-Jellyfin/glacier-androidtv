@@ -1,0 +1,1 @@
+O Glacier já não falha no arranque quando o servidor apresenta um título duas vezes.

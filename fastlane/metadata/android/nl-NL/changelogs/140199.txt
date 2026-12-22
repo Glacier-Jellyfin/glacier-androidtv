@@ -1,0 +1,1 @@
+Glacier crasht niet meer bij het opstarten wanneer de server een titel twee keer aanlevert.

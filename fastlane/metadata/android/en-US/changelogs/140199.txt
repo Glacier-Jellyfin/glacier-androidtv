@@ -1,0 +1,1 @@
+Glacier no longer crashes at startup when the server lists a title twice.

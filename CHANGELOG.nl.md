@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-23
+
 ### Opgelost
 - Glacier crasht niet meer bij het opstarten wanneer de server een titel twee keer aanlevert (#68)
 

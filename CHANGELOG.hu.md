@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-23
+
 ### Javítások
 - A Glacier már nem omlik össze induláskor, ha a szerver kétszer adja vissza ugyanazt a címet (#68)
 

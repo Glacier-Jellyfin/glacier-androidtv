@@ -1,0 +1,1 @@
+Glacier stürzt beim Start nicht mehr ab, wenn der Server einen Titel doppelt liefert.

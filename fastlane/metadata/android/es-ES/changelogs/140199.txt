@@ -1,0 +1,1 @@
+Glacier ya no se cierra al iniciar cuando el servidor incluye un título dos veces.

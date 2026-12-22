@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-23
+
 ### Poprawki
 - Glacier nie zamyka się już przy uruchamianiu, gdy serwer podaje ten sam tytuł dwa razy (#68)
 

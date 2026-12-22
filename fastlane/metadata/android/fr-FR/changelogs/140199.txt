@@ -1,0 +1,1 @@
+Glacier ne plante plus au démarrage lorsque le serveur fournit deux fois le même titre.

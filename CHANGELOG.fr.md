@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-23
+
 ### Corrections
 - Glacier ne plante plus au démarrage lorsque le serveur fournit deux fois le même titre (#68)
 

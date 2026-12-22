@@ -7,6 +7,8 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-23
+
 ### Behoben
 - Glacier stürzt beim Start nicht mehr ab, wenn der Server einen Titel doppelt liefert (#68)
 
