@@ -34,8 +34,8 @@
     <ID>MagicNumber:PlaybackRepository.kt:PlaybackRepository$100_000</ID>
     <ID>MagicNumber:PlaybackRepository.kt:PlaybackRepository$1_000_000</ID>
     <ID>MagicNumber:PlaybackRepository.kt:PlaybackRepository$1e6</ID>
-    <ID>MagicNumber:PlaybackRepository.kt:PlaybackRepository$400</ID>
-    <ID>MagicNumber:PlaybackRepository.kt:PlaybackRepository$6</ID>
+    <ID>MagicNumber:TierPlaylist.kt:400</ID>
+    <ID>MagicNumber:TierPlaylist.kt:6</ID>
     <ID>MagicNumber:PlaybackRepository.kt:PlaybackRepository$8</ID>
     <ID>MagicNumber:ProfileSettings.kt:AudioChannels.Surround51$6</ID>
     <ID>MagicNumber:ProfileSettings.kt:AudioChannels.Surround71$8</ID>
