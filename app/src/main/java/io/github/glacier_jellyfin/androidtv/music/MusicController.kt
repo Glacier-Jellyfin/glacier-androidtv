@@ -630,7 +630,6 @@ class MusicController @Inject constructor(
     }
 
     private fun startPlayer(order: QueueOrder<QueueEntry>) {
-        val old = activePlayer
         val headers = sources.values.first().headers
         val p = GlacierPlayer.createAudio(context, headers)
         p.addListener(listener)
@@ -640,10 +639,7 @@ class MusicController @Inject constructor(
         p.setMediaItems(order.items.map(::mediaItem), order.index, 0)
         p.prepare()
         p.play()
-        // The service moves its session over before the old player goes.
-        _player.value = p
-        old?.let(::release)
-        context.startService(Intent(context, MusicService::class.java))
+        handOver(p)
         syncIndex()
         startTicker()
     }
@@ -1138,7 +1134,7 @@ class MusicController @Inject constructor(
         _events.tryEmit(UiEvent.Toast(message))
     }
 
-    /** Makes [p], the radio's new player, the app's. */
+    /** Makes [p], a new player of songs or of the radio, the app's. */
     private fun handOver(p: ExoPlayer) {
         val old = activePlayer
         // The service moves its session over before the old player goes.
