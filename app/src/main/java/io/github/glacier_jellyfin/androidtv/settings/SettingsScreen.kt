@@ -51,6 +51,7 @@ import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.mergeActivityPeople
 import io.github.glacier_jellyfin.androidtv.core.data.settings.Choice
 import io.github.glacier_jellyfin.androidtv.core.data.settings.FavoriteRow
+import io.github.glacier_jellyfin.androidtv.core.data.settings.HomeRow
 import io.github.glacier_jellyfin.androidtv.core.data.settings.arranged
 import io.github.glacier_jellyfin.androidtv.core.data.settings.withMoved
 import io.github.glacier_jellyfin.androidtv.core.data.settings.withShown
@@ -577,3 +578,15 @@ private enum class ListDialog { LibraryCards, FavoriteRows, ActivityPeople, Plac
 
 /** Whether the profile can pick this favorites row here: recordings need a server with Live TV. */
 internal fun Choice.offered(hasLiveTv: Boolean): Boolean = hasLiveTv || id != FavoriteRow.Recordings.name
+
+/** Whether Settings › Home offers this row here: music needs a music library, live rows a server with Live TV. */
+internal fun HomeRow.offered(
+    hasMusic: Boolean,
+    hasLiveTv: Boolean,
+    activityAvailable: Boolean,
+): Boolean = when (this) {
+    HomeRow.RecentAlbums, HomeRow.FavoriteSongs -> hasMusic
+    HomeRow.LiveTvOnNow, HomeRow.LiveTvChannels, HomeRow.Recordings -> hasLiveTv
+    HomeRow.Activity -> activityAvailable
+    else -> true
+}

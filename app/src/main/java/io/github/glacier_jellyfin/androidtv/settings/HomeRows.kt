@@ -42,12 +42,8 @@ internal fun homeRows(
     // The music rows only exist on servers with a music library.
     val hasMusic = LibraryKind.Music in LocalLibraryKinds.current
     val visible = { choice: HomeRowChoice ->
-        when (choice.row) {
-            HomeRow.RecentAlbums, HomeRow.FavoriteSongs -> hasMusic
-            HomeRow.LiveTvOnNow, HomeRow.LiveTvChannels, HomeRow.Recordings -> hasLiveTv
-            HomeRow.Activity -> state.activityAvailable
-            else -> true
-        }
+        // A row without a type is dropped further down, not here.
+        choice.row?.offered(hasMusic, hasLiveTv, state.activityAvailable) != false
     }
     val libraries by viewModel.latestLibraries.collectAsStateWithLifecycle()
     val allLibraries by viewModel.libraries.collectAsStateWithLifecycle()
