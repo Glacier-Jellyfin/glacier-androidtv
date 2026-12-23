@@ -11,9 +11,13 @@ app ──► core:designsystem
  └────► core:data ──► core:jellyfin ──► Jellyfin Kotlin SDK
 ```
 
+Two things are left out of the picture: `app`, `core:data`, `core:player` and
+`core:updater` also use `core:log`, and `core:data` exposes `core:jellyfin`, so
+`app` can use its types.
+
 | Module | Responsibility |
 |---|---|
-| `app` | Entry point, navigation, screens. Each feature is a package: `setup`, `profiles`, `parental` (PIN and age lock), `home`, `activity`, `library`, `detail`, `search`, `seerr`, `player`, `trailer`, `music`, `channels`, `settings`, `diagnostics`, `update`. `navigation` holds the nav host and top bar; `ui` holds the few app-level building blocks that need app strings or data types (cards, toasts, media text formatting). |
+| `app` | Entry point, navigation, screens. Each feature is a package: `setup`, `profiles`, `parental` (PIN and age lock), `home`, `favorites`, `activity`, `library`, `livetv`, `detail`, `search`, `seerr`, `player`, `trailer`, `music`, `channels`, `settings`, `diagnostics`, `update`. `navigation` holds the nav host and top bar; `ui` holds the building blocks that several features share and that need app strings or data types: cards, toasts, media text formatting, channel parts, and in sub-packages the info panel (`info`), the controls over a picture (`osd`), page headers (`page`) and the track picker (`tracks`). |
 | `core:designsystem` | Glacier tokens (colours, accents, shapes) and the Compose theme, plus the focus-aware components shared by all screens: action button, toggle chip, modal sheet, options panel, overlay card, marquee text, row and card scrolling, and key blocking. |
 | `core:jellyfin` | Server discovery, authentication, API access and the device profile sent to the server. |
 | `core:data` | Repositories, local settings, and syncing the preferences Jellyfin stores per user. |
@@ -21,6 +25,24 @@ app ──► core:designsystem
 | `core:ffmpeg` | Vendored Media3 FFmpeg audio decoder extension (see [core/ffmpeg/README.md](../core/ffmpeg/README.md)). Only linked into the app when the prebuilt `.so` files are present. |
 | `core:updater` | Self-update from GitHub releases. |
 | `core:log` | Logging to logcat and a small log file on the device, with tokens and passwords removed. Used by the diagnostics upload. |
+
+## Dependencies between features
+
+`ui` imports no feature. What two features share moves to `ui`, or to `core`
+when it needs no app strings. A feature may import another one only along the
+one-way dependencies listed for the detekt rule `FeatureImports` in
+[detekt.yml](../config/detekt/detekt.yml); `navigation` and the root package tie
+the features together and may import all of them. Before adding an entry to the
+list, check whether the shared part belongs in `ui`. The list must stay free of
+cycles. The rule reads imports only, so it does not see fully qualified names.
+
+`app` does not call the Jellyfin SDK's API itself: requests live in `core:data`
+and `core:jellyfin`. It only uses a few of the SDK's types and its UUID parsing.
+
+Decisions that need no device are plain functions and classes next to the class
+that uses them, with their own unit tests, for example `MusicQueue` (queue
+arithmetic), `BufferPlan` (buffer sizes), `TierPlaylist` (quality ladder) and
+`PlaybackErrors` (what follows a player error).
 
 ## Key decisions
 
