@@ -29,7 +29,9 @@ import io.github.glacier_jellyfin.androidtv.core.data.playback.TranscodeStatus
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayer
+import io.github.glacier_jellyfin.androidtv.core.player.LiveRetry
 import io.github.glacier_jellyfin.androidtv.core.player.SongMetadata
+import io.github.glacier_jellyfin.androidtv.core.player.ZAP_DELAY_MS
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import java.util.UUID
 import javax.inject.Inject
@@ -275,7 +277,7 @@ class MusicController @Inject constructor(
     private var radioStarted = false
     private var tuneJob: Job? = null
     private var programsJob: Job? = null
-    private var lastRadioRetry = 0L
+    private val radioRetry = LiveRetry()
 
     private val radioListener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -589,9 +591,7 @@ class MusicController @Inject constructor(
     /** A stream can stall for a moment (tuner, network): tune again once before giving up. */
     private fun radioFailed(error: PlaybackException?) {
         val station = _state.value.radio?.station ?: return
-        val now = System.currentTimeMillis()
-        if (now - lastRadioRetry > AUTO_RETRY_WINDOW_MS) {
-            lastRadioRetry = now
+        if (radioRetry.mayRetry(System.currentTimeMillis())) {
             Log.w(TAG, "Radio playback failed, tuning again", error)
             // After the callback, not inside it.
             scope.launch { tune(station, delayMs = 0) }
@@ -1414,11 +1414,6 @@ class MusicController @Inject constructor(
         const val REPORT_INTERVAL_MS = 10_000L
         const val IDLE_STOP_MS = 10 * 60_000L
 
-        /** Switching stations rests this long on one before its stream opens (as in Live TV). */
-        const val ZAP_DELAY_MS = 450L
-
-        /** A second radio failure within this time shows the error instead of tuning again. */
-        const val AUTO_RETRY_WINDOW_MS = 60_000L
         const val RADIO_GUIDE_HOURS = 6L
 
         /** How long the video track stays on after the last picture went, see applyPicture. */

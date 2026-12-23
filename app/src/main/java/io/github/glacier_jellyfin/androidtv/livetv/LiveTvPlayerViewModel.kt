@@ -28,7 +28,9 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepositor
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayback
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayer
+import io.github.glacier_jellyfin.androidtv.core.player.LiveRetry
 import io.github.glacier_jellyfin.androidtv.core.player.StreamRequest
+import io.github.glacier_jellyfin.androidtv.core.player.ZAP_DELAY_MS
 import io.github.glacier_jellyfin.androidtv.music.MusicController
 import io.github.glacier_jellyfin.androidtv.navigation.LiveTvPlayerRoute
 import io.github.glacier_jellyfin.androidtv.navigation.MusicRoute
@@ -140,8 +142,8 @@ class LiveTvPlayerViewModel @Inject constructor(
     /** The app went to the background and freed the tuner; coming back tunes again. */
     private var backgrounded = false
 
-    /** When playback last failed and was tuned again by itself. */
-    private var lastAutoRetry = 0L
+    /** Whether a failed stream is tuned again by itself. */
+    private val autoRetry = LiveRetry()
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -192,9 +194,7 @@ class LiveTvPlayerViewModel @Inject constructor(
                 return
             }
             // A live stream can stall for a moment (tuner, network): tune again once before giving up.
-            val now = System.currentTimeMillis()
-            if (now - lastAutoRetry > AUTO_RETRY_WINDOW_MS) {
-                lastAutoRetry = now
+            if (autoRetry.mayRetry(System.currentTimeMillis())) {
                 Log.w(TAG, "Live TV playback failed, tuning again", error)
                 retry()
                 return
@@ -592,17 +592,11 @@ class LiveTvPlayerViewModel @Inject constructor(
         const val TICK_MS = 1_000L
         const val REPORT_INTERVAL_MS = 10_000L
 
-        /** Zapping rests this long on a channel before its stream opens. */
-        const val ZAP_DELAY_MS = 450L
-
         /** A seek this close to the edge goes to the edge itself. */
         const val LIVE_SNAP_MS = 5_000L
 
         /** How far ahead the programme list reaches. */
         const val GUIDE_HOURS = 12L
-
-        /** A second failure within this time shows the error instead of tuning again. */
-        const val AUTO_RETRY_WINDOW_MS = 60_000L
 
         /** How long a channel plays before its tracks count: a picture may come a little after the sound. */
         const val RADIO_CHECK_MS = 2_000L
