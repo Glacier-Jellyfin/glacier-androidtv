@@ -66,8 +66,8 @@ import io.github.glacier_jellyfin.androidtv.core.player.StreamRequest
 import io.github.glacier_jellyfin.androidtv.core.player.TitleAudio
 import io.github.glacier_jellyfin.androidtv.core.player.TrackControl
 import io.github.glacier_jellyfin.androidtv.diagnostics.Diagnostics
-import io.github.glacier_jellyfin.androidtv.diagnostics.LogServer
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
+import io.github.glacier_jellyfin.androidtv.diagnostics.LogSharing
 import io.github.glacier_jellyfin.androidtv.music.MusicController
 import io.github.glacier_jellyfin.androidtv.navigation.PlayerRoute
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
@@ -269,6 +269,12 @@ class PlayerViewModel @Inject constructor(
     private var closing = false
     private var ticker: Job? = null
     private var opening: Job? = null
+
+    // Ahead of the init block: opening the first title closes the log offer.
+    private val logSharing = LogSharing(diagnostics::shareOnNetwork) {
+        Log.w(TAG, "Offering the log after a playback failure failed", it)
+    }
+    private var sharing: Job? = null
 
     /** Segments already skipped automatically; seeking back into one plays it. */
     private val autoSkipped = mutableSetOf<MediaSegment>()
@@ -1815,9 +1821,6 @@ class PlayerViewModel @Inject constructor(
         closeLogShare()
     }
 
-    private var logServer: LogServer? = null
-    private var sharing: Job? = null
-
     /**
      * Shows the failure and offers the log on the local network at once, so a phone can fetch it
      * for an issue straight from the dialog. The log already holds the failure, written just before.
@@ -1826,34 +1829,25 @@ class PlayerViewModel @Inject constructor(
         // A failure is final: a watchdog still running must not lower the quality or open the title again.
         stallWatch?.cancel()
         _state.update { it.copy(failed = true, failedOnDevice = onDevice, failureCode = code, loading = false) }
-        if (logServer != null || sharing?.isActive == true) return
+        if (logSharing.isOpen || sharing?.isActive == true) return
         sharing = viewModelScope.launch {
-            val server = try {
-                diagnostics.shareOnNetwork()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Offering the log after a playback failure failed", e)
-                null
-            }
-            if (server == null) {
+            val share = logSharing.start()
+            if (share == null) {
                 _state.update { it.copy(logOffline = it.failed) }
                 return@launch
             }
             if (!_state.value.failed) {
-                server.close()
+                logSharing.close()
                 return@launch
             }
-            logServer = server
-            _state.update { it.copy(logShare = LogShare(server.url, server.fileName, server.sizeBytes)) }
+            _state.update { it.copy(logShare = share) }
         }
     }
 
     private fun closeLogShare() {
         sharing?.cancel()
         sharing = null
-        logServer?.close()
-        logServer = null
+        logSharing.close()
         _state.update { it.copy(logShare = null, logOffline = false) }
     }
 

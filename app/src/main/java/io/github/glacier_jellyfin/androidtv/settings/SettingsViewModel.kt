@@ -52,8 +52,8 @@ import io.github.glacier_jellyfin.androidtv.core.updater.UpdateManager
 import io.github.glacier_jellyfin.androidtv.core.updater.UpdateState
 import io.github.glacier_jellyfin.androidtv.core.updater.WhatsNew
 import io.github.glacier_jellyfin.androidtv.diagnostics.Diagnostics
-import io.github.glacier_jellyfin.androidtv.diagnostics.LogServer
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
+import io.github.glacier_jellyfin.androidtv.diagnostics.LogSharing
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.ProfilesRoute
 import io.github.glacier_jellyfin.androidtv.navigation.navEvent
@@ -520,44 +520,32 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(diagnostics = it.diagnostics.copy(verboseUntil = Log.verboseUntil())) }
     }
 
-    private var logServer: LogServer? = null
+    private val logSharing = LogSharing(diagnostics::shareOnNetwork) {
+        Log.w(TAG, "Offering the log on the network failed", it)
+    }
     private var opening: Job? = null
 
     fun shareLog() {
-        if (logServer != null || opening?.isActive == true) return
+        if (logSharing.isOpen || opening?.isActive == true) return
         opening = viewModelScope.launch {
-            val server = try {
-                diagnostics.shareOnNetwork()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Offering the log on the network failed", e)
-                null
-            }
-            if (server == null) {
+            val share = logSharing.start()
+            if (share == null) {
                 _events.send(UiEvent.Toast(R.string.diag_share_no_network))
                 return@launch
             }
-            logServer = server
             _state.update {
-                it.copy(
-                    diagnostics = it.diagnostics.copy(
-                        share = LogShare(server.url, server.fileName, server.sizeBytes),
-                        lastCrash = null,
-                    ),
-                )
+                it.copy(diagnostics = it.diagnostics.copy(share = share, lastCrash = null))
             }
         }
     }
 
     fun closeShare() {
-        logServer?.close()
-        logServer = null
+        logSharing.close()
         _state.update { it.copy(diagnostics = it.diagnostics.copy(share = null)) }
     }
 
     override fun onCleared() {
-        logServer?.close()
+        logSharing.close()
     }
 
     private suspend fun loadServerSummary() {

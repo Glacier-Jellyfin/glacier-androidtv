@@ -127,7 +127,7 @@
     <ID>TooGenericExceptionCaught:LibraryViewModel.kt:LibraryViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LiveTvPlayerViewModel.kt:LiveTvPlayerViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LiveTvViewModel.kt:LiveTvViewModel$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:MainActivity.kt:StartViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LogSharing.kt:LogSharing$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MusicActions.kt:MusicActions$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MusicController.kt:MusicController$e: Exception</ID>
     <ID>TooGenericExceptionCaught:PersonScreen.kt:PersonViewModel$e: Exception</ID>

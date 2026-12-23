@@ -69,9 +69,9 @@ import io.github.glacier_jellyfin.androidtv.core.updater.UpdateState
 import io.github.glacier_jellyfin.androidtv.core.updater.WhatsNew
 import io.github.glacier_jellyfin.androidtv.core.updater.pending
 import io.github.glacier_jellyfin.androidtv.diagnostics.Diagnostics
-import io.github.glacier_jellyfin.androidtv.diagnostics.LogServer
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShareScreen
+import io.github.glacier_jellyfin.androidtv.diagnostics.LogSharing
 import io.github.glacier_jellyfin.androidtv.music.LocalMusicController
 import io.github.glacier_jellyfin.androidtv.music.LocalMusicProgress
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
@@ -104,7 +104,6 @@ import io.github.glacier_jellyfin.androidtv.update.DownloadingOverlay
 import io.github.glacier_jellyfin.androidtv.update.InstallingOverlay
 import io.github.glacier_jellyfin.androidtv.update.text
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -195,7 +194,9 @@ class StartViewModel @Inject constructor(
     /** After a crash, the log offered for download before the first screen opens. */
     val crashShare = _crashShare.asStateFlow()
 
-    private var crashServer: LogServer? = null
+    private val logSharing = LogSharing(diagnostics::shareOnNetwork) {
+        Log.w(TAG, "Offering the log after a crash failed", it)
+    }
 
     /** Shown once after a crash, when the log could not be offered on the network. */
     private val _crashNotice = Channel<Unit>(Channel.CONFLATED)
@@ -230,32 +231,23 @@ class StartViewModel @Inject constructor(
     }
 
     fun closeCrashShare() {
-        crashServer?.close()
-        crashServer = null
+        logSharing.close()
         _crashShare.value = null
     }
 
     override fun onCleared() {
-        crashServer?.close()
+        logSharing.close()
     }
 
     /** After a crash, the log for a GitHub issue; without a network, a notice pointing to Settings › System. */
     private suspend fun offerCrashLog() {
         val crashedAt = withContext(Dispatchers.IO) { if (Log.takeCrashNotice()) Log.lastCrash() else null } ?: return
-        val server = try {
-            diagnostics.shareOnNetwork()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Offering the log after a crash failed", e)
-            null
-        }
-        if (server == null) {
+        val share = logSharing.start(crashedAt)
+        if (share == null) {
             _crashNotice.trySend(Unit)
             return
         }
-        crashServer = server
-        _crashShare.value = LogShare(server.url, server.fileName, server.sizeBytes, crashedAt)
+        _crashShare.value = share
     }
 
     private companion object {
