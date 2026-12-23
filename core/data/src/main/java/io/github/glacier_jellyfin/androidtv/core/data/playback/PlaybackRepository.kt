@@ -629,6 +629,15 @@ class PlaybackRepository @Inject constructor(
             ).also { patient = api to it }
     }
 
+    /** Only the subtitle that shows counts ([subtitleIndex], else the server's default): a burned-in one needs a new picture. */
+    private fun showsBurnedInSubtitle(source: MediaSourceInfo, subtitleIndex: Int?): Boolean {
+        val subtitle = (subtitleIndex ?: source.defaultSubtitleStreamIndex)?.takeIf { it >= 0 }
+        return source.mediaStreams.orEmpty().any {
+            it.type == MediaStreamType.SUBTITLE && it.index == subtitle &&
+                it.deliveryMethod == SubtitleDeliveryMethod.ENCODE
+        }
+    }
+
     private suspend fun openNow(
         itemId: UUID,
         startMs: Long,
@@ -737,15 +746,7 @@ class PlaybackRepository @Inject constructor(
                     return false
                 }
                 val streams = first.mediaStreams.orEmpty()
-                // Only the subtitle that shows counts: a burned-in one needs a new picture.
-                val subtitle = (subtitleIndex ?: first.defaultSubtitleStreamIndex)?.takeIf { it >= 0 }
-                if (streams.any {
-                        it.type == MediaStreamType.SUBTITLE && it.index == subtitle &&
-                            it.deliveryMethod == SubtitleDeliveryMethod.ENCODE
-                    }
-                ) {
-                    return false
-                }
+                if (showsBurnedInSubtitle(first, subtitleIndex)) return false
                 val videoBitrate = streams.firstOrNull { it.type == MediaStreamType.VIDEO }?.bitRate ?: return false
                 val audio = streams.firstOrNull {
                     it.type == MediaStreamType.AUDIO &&
@@ -811,11 +812,7 @@ class PlaybackRepository @Inject constructor(
                             )}, the link carries ${StreamBudget.describe(budget)}: asking for a stream that fits",
                         )
                         // Judged on the unlimited answer, before it is replaced. A burned-in subtitle needs a new picture whatever the link.
-                        val subtitle = (subtitleIndex ?: first.defaultSubtitleStreamIndex)?.takeIf { it >= 0 }
-                        val burnedIn = first.mediaStreams.orEmpty().any {
-                            it.type == MediaStreamType.SUBTITLE && it.index == subtitle &&
-                                it.deliveryMethod == SubtitleDeliveryMethod.ENCODE
-                        }
+                        val burnedIn = showsBurnedInSubtitle(first, subtitleIndex)
                         fileFits = (first.supportsDirectPlay || first.supportsDirectStream) && !burnedIn
                         if (!keepPicture(first, first.bitrate!!, budget)) askAgain(budget)
                     }
