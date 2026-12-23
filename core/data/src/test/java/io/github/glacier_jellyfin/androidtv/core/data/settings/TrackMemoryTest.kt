@@ -2,6 +2,8 @@ package io.github.glacier_jellyfin.androidtv.core.data.settings
 
 import io.github.glacier_jellyfin.androidtv.core.data.media.Track
 import io.github.glacier_jellyfin.androidtv.core.data.media.TrackChoices
+import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackSubtitle
+import io.github.glacier_jellyfin.androidtv.core.data.playback.SubtitleDelivery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -79,5 +81,34 @@ class TrackMemoryTest {
     fun `nothing remembered leaves the choice to the server`() {
         assertEquals(RememberedTracks(null, null), rememberedTracks(LastTracks(), ServerPreferences(), choices))
         assertEquals(RememberedTracks(null, null), rememberedTracks(null, ServerPreferences(), choices))
+    }
+
+    @Test
+    fun `picks are found by their stream index, not by their place in the list`() {
+        val last = lastTracksOf(choices, audio = 2, subtitle = 4)
+        assertEquals(LastTracks(audio = japanese.toKey(), subtitle = germanFull.toKey()), last)
+    }
+
+    @Test
+    fun `subtitles off is not the same as no known subtitle`() {
+        assertEquals(LastTracks(audio = german.toKey(), subtitlesOff = true), lastTracksOf(choices, 1, null))
+        assertEquals(LastTracks(audio = german.toKey(), subtitlesOff = false), lastTracksOf(choices, 1, 9))
+    }
+
+    @Test
+    fun `an unknown or missing audio index leaves no audio`() {
+        assertNull(lastTracksOf(choices, audio = 9, subtitle = 4).audio)
+        assertNull(lastTracksOf(choices, audio = null, subtitle = 4).audio)
+    }
+
+    @Test
+    fun `the player's lists leave the same as the detail page's choices`() {
+        val subtitles = choices.subtitles.map { PlaybackSubtitle(it, SubtitleDelivery.External, url = null) }
+        listOf(1 to 5, 2 to null, 9 to 9).forEach { (audio, subtitle) ->
+            assertEquals(
+                lastTracksOf(choices, audio, subtitle),
+                lastTracksOf(choices.audio, subtitles.map { it.track }, audio, subtitle),
+            )
+        }
     }
 }
