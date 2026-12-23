@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Opgelost
+- Films met meerdere audio- of ondertitelsporen in verschillende formaten spelen nu het gekozen spoor af
+
 ## [0.15.0] - 2026-12-23
 
 ### Nieuw

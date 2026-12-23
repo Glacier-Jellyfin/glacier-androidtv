@@ -1,17 +1,22 @@
 package io.github.glacier_jellyfin.androidtv.core.player
 
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.TrackGroupArray
 
 /**
  * Switches Media3's audio and text tracks. Tracks inside the file are
  * addressed by their position among tracks of the same kind (the order the
  * server's stream indices have too); side-loaded subtitles by their id.
  */
+@OptIn(UnstableApi::class)
 object TrackControl {
 
     private const val EXTERNAL_PREFIX = "jellyfin-subtitle:"
@@ -19,18 +24,34 @@ object TrackControl {
     fun externalId(index: Int) = "$EXTERNAL_PREFIX$index"
 
     /** False while the tracks are not known yet (before the player is prepared). */
-    fun selectAudio(player: Player, ordinal: Int): Boolean {
-        val group = player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.getOrNull(
-            ordinal,
-        ) ?: return false
+    fun selectAudio(player: ExoPlayer, ordinal: Int): Boolean {
+        val group = embeddedTrack(player.currentTracks, player.currentTrackGroups, C.TRACK_TYPE_AUDIO, ordinal)
+            ?: return false
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, 0))
             .build()
         return true
     }
 
-    fun selectEmbeddedText(player: Player, ordinal: Int): Boolean =
-        selectText(player, textGroups(player).filterNot { it.isExternal() }.getOrNull(ordinal))
+    fun selectEmbeddedText(player: ExoPlayer, ordinal: Int): Boolean =
+        selectText(player, embeddedTrack(player.currentTracks, player.currentTrackGroups, C.TRACK_TYPE_TEXT, ordinal))
+
+    /**
+     * The track of [type] at [ordinal] among those inside the file, or null.
+     * [tracks] lists them renderer by renderer, so a film whose tracks go to
+     * different decoders is out of order there; [fileOrder] is the order the
+     * media was read in. The player only offers that as currentTrackGroups,
+     * deprecated as it is.
+     */
+    internal fun embeddedTrack(
+        tracks: Tracks,
+        fileOrder: TrackGroupArray,
+        type: @C.TrackType Int,
+        ordinal: Int,
+    ): Tracks.Group? = tracks.groups
+        .filter { it.type == type && !it.isExternal() }
+        .sortedBy { fileOrder.indexOf(it.mediaTrackGroup) }
+        .getOrNull(ordinal)
 
     fun selectExternalText(player: Player, index: Int): Boolean = selectText(
         player,

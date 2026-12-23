@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Behoben
+- Bei Filmen mit mehreren Ton- oder Untertitelspuren in verschiedenen Formaten läuft jetzt die gewählte Spur
+
 ## [0.15.0] - 2026-12-23
 
 ### Neu

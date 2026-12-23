@@ -29,6 +29,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### Fixed
+- Films with several audio or subtitle tracks in different formats now play the track you chose
+
 ## [0.15.0] - 2026-12-23
 
 ### New

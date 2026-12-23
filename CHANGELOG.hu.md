@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Javítások
+- A több, eltérő formátumú hang- vagy feliratsávot tartalmazó filmeknél most a kiválasztott sáv szól vagy jelenik meg
+
 ## [0.15.0] - 2026-12-23
 
 ### Újdonságok

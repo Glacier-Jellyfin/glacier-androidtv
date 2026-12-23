@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Poprawki
+- W filmach z kilkoma ścieżkami dźwięku lub napisów w różnych formatach odtwarzana jest teraz wybrana ścieżka
+
 ## [0.15.0] - 2026-12-23
 
 ### Nowości

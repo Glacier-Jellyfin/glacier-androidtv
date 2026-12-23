@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Corecții
+- Filmele cu mai multe piste audio sau de subtitrare în formate diferite redau acum pista aleasă
+
 ## [0.15.0] - 2026-12-23
 
 ### Noutăți

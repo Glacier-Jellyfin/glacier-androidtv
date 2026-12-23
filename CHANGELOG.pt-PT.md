@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correções
+- Os filmes com várias faixas de áudio ou de legendas em formatos diferentes reproduzem agora a faixa escolhida
+
 ## [0.15.0] - 2026-12-23
 
 ### Novidades

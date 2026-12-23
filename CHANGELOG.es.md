@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correcciones
+- Las películas con varias pistas de audio o subtítulos en distintos formatos reproducen ahora la pista que eliges
+
 ## [0.15.0] - 2026-12-23
 
 ### Novedades

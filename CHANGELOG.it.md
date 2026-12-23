@@ -8,6 +8,9 @@ English.
 
 ## [Unreleased]
 
+### Correzioni
+- Nei film con più tracce audio o sottotitoli in formati diversi ora viene riprodotta la traccia scelta
+
 ## [0.15.0] - 2026-12-23
 
 ### Novità
