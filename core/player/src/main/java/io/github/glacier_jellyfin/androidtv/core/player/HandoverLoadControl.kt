@@ -11,10 +11,11 @@ import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 
 /**
- * The load control of a title, set as the builder of [GlacierPlayer.create] does it (min = max buffer, time not over size). Media3
- * preloads the next item of the playlist only while no player loads, which the stream that plays always does on a link slower
- * than the stream; during a hand over ([GlacierPlayback.handOver]) it is wanted at once, and the stream that plays stops
- * loading a little beyond the hand over point, so the connection goes to the one that is loaded ahead.
+ * The load control of a title (min = max buffer, time not over size: the byte limit must keep deciding, or a full heap ends
+ * in an OutOfMemoryError). Media3 preloads the next item of the playlist only while no player loads, which the stream that
+ * plays always does on a link slower than the stream; during a hand over ([GlacierPlayback.handOver]) it is wanted at once,
+ * and the stream that plays stops loading a little beyond the hand over point, so the connection goes to the one that is
+ * loaded ahead.
  */
 @OptIn(UnstableApi::class)
 class HandoverLoadControl(

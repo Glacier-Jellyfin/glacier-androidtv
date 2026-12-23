@@ -746,17 +746,12 @@ object GlacierPlayer {
             // FFmpeg (core/ffmpeg) for audio formats no platform decoder or passthrough handles, e.g. DTS.
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
         // Live has no stock to buffer, previews must start fast: only a title gets the big buffer, which carries a tier
-        // switch (a new transcode takes 16 to 29 s) and the high bitrates of direct play.
-        val bigBuffer = request.title && !request.live
-        // The stream of a title may be handed over to another one while it plays.
-        val handOverable = bigBuffer
+        // switch (a new transcode takes 16 to 29 s) and the high bitrates of direct play. Its stream may also be handed
+        // over to another one while it plays.
+        val handOverable = request.title && !request.live
         val maxMemory = Runtime.getRuntime().maxMemory()
         val plan = BufferPlan.of(request.title, request.live, request.patient, maxMemory)
-        val loadControlBuilder = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(plan.minMs, plan.maxMs, plan.playbackMs, plan.rebufferMs)
         if (plan.targetBytes != null) {
-            // The byte limit must keep deciding (not the time), or a full heap ends in an OutOfMemoryError.
-            loadControlBuilder.setTargetBufferBytes(plan.targetBytes).setPrioritizeTimeOverSizeThresholds(false)
             Log.i(
                 "Player",
                 "Buffer: ${plan.maxMs / 1000} s, ${plan.targetBytes / MB} MB target, ${maxMemory / MB} MB heap",
@@ -776,7 +771,9 @@ object GlacierPlayer {
         } else {
             null
         }
-        val loadControl = handOverLoadControl ?: loadControlBuilder.build()
+        val loadControl = handOverLoadControl ?: DefaultLoadControl.Builder()
+            .setBufferDurationsMs(plan.minMs, plan.maxMs, plan.playbackMs, plan.rebufferMs)
+            .build()
         // Tiers of one transcode: quality comes first, so it moves up as soon as the link allows and down only when
         // the buffer runs low, and uses more of the measured speed than Media3's default 70 %.
         val trackSelector = DefaultTrackSelector(
