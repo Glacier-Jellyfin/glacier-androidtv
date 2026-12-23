@@ -39,7 +39,7 @@
     <ID>MagicNumber:DownloadRate.kt:DownloadRate$8_000</ID>
     <ID>MagicNumber:GlacierPlayer.kt:GlacierPlayer$2160</ID>
     <ID>MagicNumber:GlacierPlayer.kt:GlacierPlayer$3840</ID>
-    <ID>MagicNumber:GlacierPlayer.kt:GlacierPlayer.&lt;no name provided&gt;$8</ID>
+    <ID>MagicNumber:SegmentLog.kt:SegmentLog$8</ID>
     <ID>MagicNumber:SteeredBandwidthMeter.kt:SteeredBandwidthMeter$1.05</ID>
     <ID>MagicNumber:Iec61937.kt:Iec61937Bursts$0xff</ID>
     <ID>MagicNumber:Iec61937.kt:Iec61937Bursts$8</ID>
@@ -57,9 +57,9 @@
     <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayback$"Hand over point reached at $position ms, the next stream has ${loaded / 1000} s (load control ${fromLoadControl / 1000} s, completed loads ${loadedToLog()}): waiting, now $postponedMs ms past the plan"</ID>
     <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayback.&lt;no name provided&gt;$}</ID>
     <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayer$bufferForPlaybackMs = if (request.patient) RUN_UP_MS else DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS</ID>
-    <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayer.&lt;no name provided&gt;$"$kind ${loadEventInfo.bytesLoaded / 1024} KiB in $ms ms (${loadEventInfo.bytesLoaded * 8 / ms} kbit/s), "</ID>
-    <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayer.&lt;no name provided&gt;$"load starts: tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, estimate ${meter.bitrateEstimate / 1000} kbit/s, "</ID>
-    <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayer.&lt;no name provided&gt;$"tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, at ${mediaLoadData.mediaStartTimeMs / 1000} s, "</ID>
+    <ID>MaxLineLength:SegmentLog.kt:SegmentLog$"$kind ${loadEventInfo.bytesLoaded / 1024} KiB in $ms ms (${loadEventInfo.bytesLoaded * 8 / ms} kbit/s), "</ID>
+    <ID>MaxLineLength:SegmentLog.kt:SegmentLog$"load starts: tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, estimate ${meter.bitrateEstimate / 1000} kbit/s, "</ID>
+    <ID>MaxLineLength:SegmentLog.kt:SegmentLog$"tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, at ${mediaLoadData.mediaStartTimeMs / 1000} s, "</ID>
     <ID>MaxLineLength:SyncPoints.kt:SyncPoints$"Seek points of $key: known, around ${mid / 1_000_000} s ${points.first.timeUs / 1000} to ${points.second.timeUs / 1000} ms"</ID>
     <ID>MaxLineLength:ThrottledDataSource.kt:ThrottledDataSource$"$name: waited ${headersAtMs - openedAtMs} ms for the answer, ${bytes / 1024} KiB in ${now - headersAtMs} ms"</ID>
     <ID>ReturnCount:DolbyVisionRpu.kt:DolbyVisionRpu$fun convert: ByteArray?</ID>
