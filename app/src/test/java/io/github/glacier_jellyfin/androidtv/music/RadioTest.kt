@@ -6,7 +6,9 @@ import io.github.glacier_jellyfin.androidtv.livetv.LiveTvState
 import io.github.glacier_jellyfin.androidtv.navigation.LiveTvView
 import java.util.UUID
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RadioTest {
@@ -55,5 +57,28 @@ class RadioTest {
         val listed = channel("WDR 2", radio = true)
         val station = listed.copy(now = program(listed.id, "Morning", 0, 1_000))
         assertNull(RadioState(listOf(station), station).nowAndNextAt(1_500).first)
+    }
+
+    @Test
+    fun `programmes are loaded again once none of them is on air`() {
+        val station = channel("WDR 2", radio = true)
+        val radio = RadioState(listOf(station), station, programs = listOf(program(station.id, "Noon", 1_000, 2_000)))
+        assertFalse(radio.programsRanOut(1_500))
+        assertTrue(radio.programsRanOut(2_000))
+    }
+
+    @Test
+    fun `a station without loaded programmes is not asked again`() {
+        val station = channel("WDR 2", radio = true)
+        assertFalse(RadioState(listOf(station), station, programsLoaded = true).programsRanOut(1_500))
+    }
+
+    @Test
+    fun `the programme of the channel list counts as on air`() {
+        val listed = channel("WDR 2", radio = true)
+        val station = listed.copy(now = program(listed.id, "Morning", 0, 2_000))
+        val later = program(station.id, "Evening", 3_000, 4_000)
+        assertFalse(RadioState(listOf(station), station, programs = listOf(later)).programsRanOut(1_500))
+        assertTrue(RadioState(listOf(station), station, programs = listOf(later)).programsRanOut(2_500))
     }
 }

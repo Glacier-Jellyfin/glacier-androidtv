@@ -261,9 +261,8 @@ internal class RadioPlayback(
                 delay(REPORT_INTERVAL_MS)
                 val radio = state.value.radio ?: break
                 if (radioStarted) radioSource?.let { playback.reportProgress(it, radioPosition()) }
-                val now = radio.nowAndNextAt(System.currentTimeMillis()).first
-                if (now == null || now.endMs <= System.currentTimeMillis()) {
-                    if (programsJob?.isActive != true && radio.programs.isNotEmpty()) loadPrograms(radio.station.id)
+                if (radio.programsRanOut(System.currentTimeMillis()) && programsJob?.isActive != true) {
+                    loadPrograms(radio.station.id)
                 }
                 // A new programme may be on air: the mini player follows.
                 _clock.value = System.currentTimeMillis()

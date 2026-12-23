@@ -112,6 +112,13 @@ data class RadioState(
         val (now, next) = nowAndNext(programs, timeMs)
         return (now ?: station.now?.takeIf { it.airsAt(timeMs) }) to next
     }
+
+    /** The loaded programmes ran out at [timeMs]: none of them is on air, so they are to be loaded again. */
+    fun programsRanOut(timeMs: Long): Boolean {
+        if (programs.isEmpty()) return false
+        val now = nowAndNextAt(timeMs).first
+        return now == null || now.endMs <= timeMs
+    }
 }
 
 /** Position data, kept apart from [MusicUiState] so ticking only redraws what moves. */
