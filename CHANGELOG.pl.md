@@ -11,6 +11,7 @@ only in English.
 ### Poprawki
 - W filmach z kilkoma ścieżkami dźwięku lub napisów w różnych formatach odtwarzana jest teraz wybrana ścieżka
 - Przewinięcie do przodu podczas krótkiej przerwy w sieci nie kończy już odtwarzania błędem
+- „Spróbuj ponownie” po błędzie odtwarzania wznawia teraz od miejsca, w którym odtwarzanie się zatrzymało
 
 ## [0.15.0] - 2026-12-23
 

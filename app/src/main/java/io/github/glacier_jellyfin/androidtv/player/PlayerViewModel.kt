@@ -215,8 +215,8 @@ class PlayerViewModel @Inject constructor(
     private var itemId = UUID.fromString(route.itemId)
     private var fromStart = route.fromStart
 
-    /** Where the first open starts, given by the caller; later opens use the resume point. */
-    private var startOverride = route.startMs
+    /** Where the next [load] starts: given by the caller at first, after a failure where it happened. */
+    private val startPoint = StartPoint(route.startMs)
 
     /** The file that plays of a title with several; null until known, and for a single file. */
     private var versionId: String? = null
@@ -486,7 +486,11 @@ class PlayerViewModel @Inject constructor(
             }
             if (recover(error)) return
             Log.w(TAG, "Playback failed", error)
-            source?.let { playback.reportStopped(it, currentPositionMs(), failed = true) }
+            source?.let {
+                val position = currentPositionMs()
+                playback.reportStopped(it, position, failed = true)
+                startPoint.failedAt(position, it.live)
+            }
             fail(error.failureCode(), onDevice = error.isDeviceFailure())
         }
     }
@@ -579,16 +583,17 @@ class PlayerViewModel @Inject constructor(
         returns = 0
         stalls.clear()
         val selection = trackSelections.get(itemId)
-        versionId = selection?.versionId
+        // Without a choice of the user the file picked on open stays: a retry does not ask for it again.
+        versionId = selection?.versionId ?: versionId
+        val start = startPoint.take()
         // A choice made on the detail page wins; "off" there is sent as -1 so the server does not pick one.
         open(
-            startMs = startOverride,
+            startMs = start.startMs,
             audio = selection?.audio,
             subtitle = selection?.let { it.subtitle ?: NO_SUBTITLE },
             fromLastTitle = selection == null,
-            snapStart = true,
+            snapStart = start.snap,
         )
-        startOverride = null
     }
 
     /**
@@ -683,6 +688,7 @@ class PlayerViewModel @Inject constructor(
                     return@launch
                 }
                 Log.w(TAG, "Opening playback failed", e)
+                startPoint.failedOpen(startMs, snapStart)
                 fail(e.javaClass.simpleName, onDevice = false)
             }
         }
@@ -848,6 +854,7 @@ class PlayerViewModel @Inject constructor(
         itemId = item.id
         fromStart = route.shuffleSeed != null
         segments = null
+        startPoint.forget()
         outputRecoveries = 0
         autoSkipped.clear()
         awaitingTitle = true
