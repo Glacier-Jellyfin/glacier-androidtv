@@ -10,6 +10,7 @@ only in English.
 
 ### Corecții
 - Filmele cu mai multe piste audio sau de subtitrare în formate diferite redau acum pista aleasă
+- Saltul înainte în timpul unei scurte căderi a rețelei nu mai oprește redarea cu o eroare
 
 ## [0.15.0] - 2026-12-23
 

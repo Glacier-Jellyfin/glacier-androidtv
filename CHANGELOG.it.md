@@ -10,6 +10,7 @@ English.
 
 ### Correzioni
 - Nei film con più tracce audio o sottotitoli in formati diversi ora viene riprodotta la traccia scelta
+- Saltare in avanti durante una breve interruzione di rete non termina più la riproduzione con un errore
 
 ## [0.15.0] - 2026-12-23
 

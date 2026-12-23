@@ -10,6 +10,7 @@ only in English.
 
 ### Corrections
 - Les films avec plusieurs pistes audio ou de sous-titres de formats différents lisent désormais la piste choisie
+- Avancer pendant une courte coupure réseau n’arrête plus la lecture avec une erreur
 
 ## [0.15.0] - 2026-12-23
 

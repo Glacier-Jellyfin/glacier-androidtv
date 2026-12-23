@@ -10,6 +10,7 @@ only in English.
 
 ### Javítások
 - A több, eltérő formátumú hang- vagy feliratsávot tartalmazó filmeknél most a kiválasztott sáv szól vagy jelenik meg
+- Az előreugrás rövid hálózatkimaradás közben már nem állítja le hibával a lejátszást
 
 ## [0.15.0] - 2026-12-23
 

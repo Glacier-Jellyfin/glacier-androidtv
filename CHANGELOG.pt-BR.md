@@ -12,6 +12,7 @@ only in English.
 
 ### Correções
 - Filmes com várias faixas de áudio ou legendas em formatos diferentes agora reproduzem a faixa escolhida
+- Avançar durante uma breve queda de rede não encerra mais a reprodução com um erro
 
 ## [0.15.0] - 2026-12-23
 

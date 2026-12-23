@@ -725,14 +725,12 @@ object GlacierPlayer {
             "Player",
             "Setup: Dolby Vision profile 7 $profile7, IEC 61937 ${if (request.setup.iec61937) "on" else "off"}",
         )
-        val mediaSources = DefaultMediaSourceFactory(
-            sources,
-            if (profile7 == DolbyVisionProfile7.AsIs) {
-                extractors
-            } else {
-                DolbyVisionProfile7Extractors(extractors, profile7)
-            },
-        )
+        val playing = if (profile7 == DolbyVisionProfile7.AsIs) {
+            extractors
+        } else {
+            DolbyVisionProfile7Extractors(extractors, profile7)
+        }
+        val mediaSources = DefaultMediaSourceFactory(sources, playing.withSeekRetryFix())
             // Side-loaded .ass files go through the same parser.
             .setSubtitleParserFactory(assParsers)
         // A silent bitstream track: a seek to where the player stands flushes the sink, which opens a new one.
@@ -918,7 +916,7 @@ object GlacierPlayer {
             .setEnableDecoderFallback(true)
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
         return ExoPlayer.Builder(context, renderers)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource, DefaultExtractorsFactory().withSeekRetryFix()))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

@@ -31,6 +31,7 @@ its language is one of them.
 
 ### Fixed
 - Films with several audio or subtitle tracks in different formats now play the track you chose
+- Skipping ahead during a short network loss no longer ends playback with an error
 
 ## [0.15.0] - 2026-12-23
 

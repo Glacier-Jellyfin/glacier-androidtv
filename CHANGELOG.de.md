@@ -9,6 +9,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ### Behoben
 - Bei Filmen mit mehreren Ton- oder Untertitelspuren in verschiedenen Formaten läuft jetzt die gewählte Spur
+- Vorspringen während eines kurzen Netzausfalls beendet die Wiedergabe nicht mehr mit einem Fehler
 
 ## [0.15.0] - 2026-12-23
 
