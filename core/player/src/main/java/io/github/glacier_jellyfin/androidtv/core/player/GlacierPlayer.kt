@@ -636,12 +636,7 @@ class GlacierPlayback(
 /** Creates the ExoPlayers for video and music, set up for TV playback. */
 object GlacierPlayer {
 
-    private const val REBUFFER_MS = 10_000
-    private const val RUN_UP_MS = 8_000
     private const val MB = 1024L * 1024L
-
-    /** The server delivers a transcode about 2.8 times faster than real time; 120 s of it lasts through a tier switch. */
-    private const val VIDEO_BUFFER_MS = 120_000
 
     /**
      * Media3 moves to a smaller tier only while less than this is buffered (15 s by default). The app decides when to move, after
@@ -750,45 +745,33 @@ object GlacierPlayer {
             .setEnableDecoderFallback(true)
             // FFmpeg (core/ffmpeg) for audio formats no platform decoder or passthrough handles, e.g. DTS.
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-        // After a stall it takes more buffer to start again (default 5 s), so a link that just kept up
-        // does not run dry again at once.
         // Live has no stock to buffer, previews must start fast: only a title gets the big buffer, which carries a tier
         // switch (a new transcode takes 16 to 29 s) and the high bitrates of direct play.
         val bigBuffer = request.title && !request.live
         // The stream of a title may be handed over to another one while it plays.
         val handOverable = bigBuffer
-        val bufferMs = if (bigBuffer) VIDEO_BUFFER_MS else DefaultLoadControl.DEFAULT_MAX_BUFFER_MS
         val maxMemory = Runtime.getRuntime().maxMemory()
-        var targetBytes: Int? = null
+        val plan = BufferPlan.of(request.title, request.live, request.patient, maxMemory)
         val loadControlBuilder = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(
-                // Min = max: Media3 keeps loading instead of pausing between the two.
-                if (bigBuffer) bufferMs else DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                bufferMs,
-                // A transcode produces its segments at the server's pace: it starts with more in the buffer.
-                if (request.patient) RUN_UP_MS else DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
-                REBUFFER_MS,
+            .setBufferDurationsMs(plan.minMs, plan.maxMs, plan.playbackMs, plan.rebufferMs)
+        if (plan.targetBytes != null) {
+            // The byte limit must keep deciding (not the time), or a full heap ends in an OutOfMemoryError.
+            loadControlBuilder.setTargetBufferBytes(plan.targetBytes).setPrioritizeTimeOverSizeThresholds(false)
+            Log.i(
+                "Player",
+                "Buffer: ${plan.maxMs / 1000} s, ${plan.targetBytes / MB} MB target, ${maxMemory / MB} MB heap",
             )
-        if (bigBuffer) {
-            // Sized by the heap: a high-bitrate remux hits the default byte limit after about 14 s. The byte limit
-            // must keep deciding (not the time), or a full heap ends in an OutOfMemoryError.
-            targetBytes = BufferSizing.targetBytes(
-                maxMemory,
-                DefaultLoadControl.DEFAULT_VIDEO_BUFFER_SIZE + DefaultLoadControl.DEFAULT_AUDIO_BUFFER_SIZE,
-            )
-            loadControlBuilder.setTargetBufferBytes(targetBytes).setPrioritizeTimeOverSizeThresholds(false)
-            Log.i("Player", "Buffer: ${bufferMs / 1000} s, ${targetBytes / MB} MB target, ${maxMemory / MB} MB heap")
         } else {
-            Log.i("Player", "Buffer: ${bufferMs / 1000} s, default byte target, ${maxMemory / MB} MB heap")
+            Log.i("Player", "Buffer: ${plan.maxMs / 1000} s, default byte target, ${maxMemory / MB} MB heap")
         }
         // A title takes a hand over: its load control also loads the next item while the playing one loads.
         val handOverLoadControl = if (handOverable) {
             HandoverLoadControl(
-                minBufferMs = bufferMs,
-                maxBufferMs = bufferMs,
-                bufferForPlaybackMs = if (request.patient) RUN_UP_MS else DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
-                bufferForPlaybackAfterRebufferMs = REBUFFER_MS,
-                targetBufferBytes = targetBytes ?: C.LENGTH_UNSET,
+                minBufferMs = plan.minMs,
+                maxBufferMs = plan.maxMs,
+                bufferForPlaybackMs = plan.playbackMs,
+                bufferForPlaybackAfterRebufferMs = plan.rebufferMs,
+                targetBufferBytes = plan.targetBytes ?: C.LENGTH_UNSET,
             )
         } else {
             null
@@ -901,7 +884,7 @@ object GlacierPlayer {
             decodeSwitch = decodeSwitch,
             subtitleRenderer = guarded.subtitles,
         )
-        playback.maxBufferMs = bufferMs
+        playback.maxBufferMs = plan.maxMs
         if (predicted != null) playback.setFileDecoded(predicted, announce = titleAudio?.decoded == null)
         return playback
     }
