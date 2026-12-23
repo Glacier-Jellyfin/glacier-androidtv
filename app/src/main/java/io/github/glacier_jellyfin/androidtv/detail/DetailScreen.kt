@@ -90,10 +90,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowFocus
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
-import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
 import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
-import io.github.glacier_jellyfin.androidtv.navigation.MINI_PLAYER_END
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CastCard
@@ -103,6 +101,8 @@ import io.github.glacier_jellyfin.androidtv.ui.FilterChip
 import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
+import io.github.glacier_jellyfin.androidtv.ui.MINI_PLAYER_END
+import io.github.glacier_jellyfin.androidtv.ui.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar

@@ -81,8 +81,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberEdgeSpec
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
-import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
+import io.github.glacier_jellyfin.androidtv.ui.MINI_PLAYER_END
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.TOAST_WIDTH
 import io.github.glacier_jellyfin.androidtv.ui.navTitle
@@ -365,9 +365,6 @@ private fun DrawScope.fadeEdge(fade: Float, left: Boolean) {
     }
 }
 
-/** The mini player's distance from the right edge of the screen: the same as from the top. */
-const val MINI_PLAYER_END = MINI_PLAYER_TOP
-
 @Composable
 private fun NavItem(
     target: NavTarget,
@@ -523,6 +520,9 @@ fun navTargets(
     .mapNotNull { navTargetOf(it.id) }
 
 const val NAV_HOME = "Home"
+
 const val NAV_FAVORITES = "Favorites"
+
 const val NAV_LIVE_TV = "LiveTv"
+
 const val NAV_ACTIVITY = "Activity"

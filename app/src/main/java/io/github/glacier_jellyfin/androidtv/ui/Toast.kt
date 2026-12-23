@@ -35,11 +35,6 @@ import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
-import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_HEIGHT
-import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
-import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
-import io.github.glacier_jellyfin.androidtv.music.MiniPlayerOnScreen
-import io.github.glacier_jellyfin.androidtv.navigation.MINI_PLAYER_END
 import kotlinx.coroutines.delay
 
 /** Shows short notices; see [ToastHost]. */
@@ -60,7 +55,7 @@ const val TOAST_WIDTH = 440
 
 /**
  * The design's toast outside the player: a card at the top right that
- * disappears after 2.2 s, below the [MiniPlayer] while music is loaded. Only
+ * disappears after 2.2 s, below the mini player while music is loaded. Only
  * the "notice" tone is used so far.
  */
 @Composable

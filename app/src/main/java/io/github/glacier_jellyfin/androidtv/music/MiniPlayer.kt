@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,6 +57,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalReduceMotion
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.MINI_PLAYER_HEIGHT
+import io.github.glacier_jellyfin.androidtv.ui.MiniPlayerOnScreen
 import io.github.glacier_jellyfin.androidtv.ui.title
 import kotlinx.coroutines.flow.StateFlow
 
@@ -69,28 +70,6 @@ val LocalMusicProgress = staticCompositionLocalOf<StateFlow<MusicProgress>?> { n
 
 /** The music, for the picture of a music video in the [MiniPlayer]. */
 val LocalMusicController = staticCompositionLocalOf<MusicController?> { null }
-
-/** Height of the [MiniPlayer]; toasts move below it while it shows. */
-const val MINI_PLAYER_HEIGHT = 84
-
-/** The mini player's distance from the top of the screen, where the navigation pill sits too. */
-const val MINI_PLAYER_TOP = 34
-
-/** Whether a [MiniPlayer] is on screen; pages without the top navigation show none. */
-object MiniPlayerOnScreen {
-    var count by mutableIntStateOf(0)
-        private set
-
-    val shown: Boolean get() = count > 0
-
-    internal fun enter() {
-        count++
-    }
-
-    internal fun leave() {
-        count--
-    }
-}
 
 /**
  * The mini player at the top right, laid out like the toast: cover, title,
