@@ -3,7 +3,7 @@ package io.github.glacier_jellyfin.androidtv.music
 import io.github.glacier_jellyfin.androidtv.core.data.media.LiveChannel
 import io.github.glacier_jellyfin.androidtv.core.data.media.LiveProgram
 import io.github.glacier_jellyfin.androidtv.livetv.LiveTvState
-import io.github.glacier_jellyfin.androidtv.livetv.LiveTvView
+import io.github.glacier_jellyfin.androidtv.navigation.LiveTvView
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

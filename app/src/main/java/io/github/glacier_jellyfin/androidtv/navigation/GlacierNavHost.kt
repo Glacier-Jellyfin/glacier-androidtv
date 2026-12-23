@@ -21,7 +21,6 @@ import io.github.glacier_jellyfin.androidtv.detail.DetailScreen
 import io.github.glacier_jellyfin.androidtv.detail.PersonScreen
 import io.github.glacier_jellyfin.androidtv.favorites.FavoritesScreen
 import io.github.glacier_jellyfin.androidtv.home.HomeScreen
-import io.github.glacier_jellyfin.androidtv.library.FolderMemory
 import io.github.glacier_jellyfin.androidtv.library.FolderScreen
 import io.github.glacier_jellyfin.androidtv.library.LibraryScreen
 import io.github.glacier_jellyfin.androidtv.library.PhotoScreen

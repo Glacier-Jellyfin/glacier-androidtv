@@ -72,8 +72,6 @@ import io.github.glacier_jellyfin.androidtv.diagnostics.Diagnostics
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogServer
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShareScreen
-import io.github.glacier_jellyfin.androidtv.library.BrowseMemory
-import io.github.glacier_jellyfin.androidtv.library.FolderMemory
 import io.github.glacier_jellyfin.androidtv.music.LocalMusicController
 import io.github.glacier_jellyfin.androidtv.music.LocalMusicProgress
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
@@ -81,6 +79,8 @@ import io.github.glacier_jellyfin.androidtv.music.MusicController
 import io.github.glacier_jellyfin.androidtv.music.NowPlaying
 import io.github.glacier_jellyfin.androidtv.music.NowPlayingSaver
 import io.github.glacier_jellyfin.androidtv.music.SAVER_IDLE_MS
+import io.github.glacier_jellyfin.androidtv.navigation.BrowseMemory
+import io.github.glacier_jellyfin.androidtv.navigation.FolderMemory
 import io.github.glacier_jellyfin.androidtv.navigation.GlacierNavHost
 import io.github.glacier_jellyfin.androidtv.navigation.HomeRoute
 import io.github.glacier_jellyfin.androidtv.navigation.LocalActivity

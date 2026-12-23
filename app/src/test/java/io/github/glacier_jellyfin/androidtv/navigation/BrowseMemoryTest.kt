@@ -1,9 +1,8 @@
-package io.github.glacier_jellyfin.androidtv.library
+package io.github.glacier_jellyfin.androidtv.navigation
 
 import io.github.glacier_jellyfin.androidtv.core.data.media.LibraryKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.LibraryScope
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaFolder
-import io.github.glacier_jellyfin.androidtv.livetv.LiveTvView
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
