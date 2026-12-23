@@ -213,22 +213,6 @@ data class SourceAudio(
     val bitrate: Int?,
 )
 
-/** The video stream as the server describes it. */
-fun MediaStream.toSourceVideo() = SourceVideo(
-    codec = codec,
-    profile = profile,
-    width = width,
-    height = height,
-    bitDepth = bitDepth,
-    frameRate = realFrameRate ?: averageFrameRate,
-    rangeType = videoRangeType.serialName,
-    dolbyVisionProfile = dvProfile,
-    rotation = rotation,
-)
-
-/** The audio stream as the server describes it. */
-fun MediaStream.toSourceAudio() = SourceAudio(index, codec, profile, channels, sampleRate, bitRate)
-
 /** What the server's transcoder is doing for this device right now. */
 data class TranscodeStatus(
     /** Frames per second the transcoder produces. */
@@ -1019,6 +1003,7 @@ class PlaybackRepository @Inject constructor(
                     streamAudio?.let { ", stream audio $it" }.orEmpty(),
             )
             if (Log.verbose) Log.d(TAG, "Streams of $itemId: " + streams.joinToString { it.describe() })
+            val ladderStart = ladder?.let { resolutions[startTier] }
             PlaybackSource(
                 itemId = itemId,
                 mediaSourceId = source.id,
@@ -1033,31 +1018,18 @@ class PlaybackRepository @Inject constructor(
                 tierSessions = ladder?.sessions.orEmpty(),
                 tierDemand = ladder?.resolutions?.mapValues { demandOf.getValue(it.value) }.orEmpty(),
                 // A ladder starts at what it was built for; the file's bitrate is no guide for a transcode to the display.
-                streamBitrate = when {
-                    // The picture as it is, plus the converted audio.
-                    copyDemand != null -> copyDemand
-
-                    ladder != null -> resolutions[startTier].bitrate
-
-                    else -> listOfNotNull(
-                        source.bitrate,
-                        limit.takeIf { method != PlaybackMethod.DirectPlay },
-                    ).minOrNull()
-                },
+                streamBitrate = streamBitrate(method, copyDemand, ladderStart?.bitrate, source.bitrate, limit),
                 videoCopied = copyDemand != null,
                 // Only a stream the budget reduced: the file itself (direct play) has nothing to go back to.
                 fileFitsDevice = fileFits && method != PlaybackMethod.DirectPlay,
-                pictureHeight = when {
-                    // A copied picture keeps the source's height, even where the server calls the stream a direct stream.
-                    copyDemand != null -> sourceVideo?.height
-
-                    // The height the server delivers, not the one asked for (960x540 for a 1008x560 box).
-                    ladder != null -> ladder.deliveredHeights[resolutions[startTier]] ?: resolutions[startTier].height
-
-                    method == PlaybackMethod.Transcode -> sourceVideo?.height?.let { minOf(it, displayHeight) }
-
-                    else -> null
-                },
+                pictureHeight = pictureHeight(
+                    method,
+                    copied = copyDemand != null,
+                    ladderStart = ladderStart,
+                    deliveredHeights = ladder?.deliveredHeights.orEmpty(),
+                    sourceHeight = sourceVideo?.height,
+                    displayHeight = displayHeight,
+                ),
                 method = method,
                 headers = mapOf("Authorization" to session.authorization()),
                 // A stream carries the audio the server put in it, whatever was asked for.
@@ -1067,38 +1039,8 @@ class PlaybackRepository @Inject constructor(
                 audioTracks = streams.filter {
                     it.type == MediaStreamType.AUDIO && !it.isExternal
                 }.map { it.toTrack() },
-                subtitles = streams.filter { it.type == MediaStreamType.SUBTITLE }.mapNotNull { stream ->
-                    val delivery = when (stream.deliveryMethod) {
-                        SubtitleDeliveryMethod.EMBED -> SubtitleDelivery.Embedded
-
-                        SubtitleDeliveryMethod.EXTERNAL, SubtitleDeliveryMethod.HLS -> SubtitleDelivery.External
-
-                        SubtitleDeliveryMethod.ENCODE -> SubtitleDelivery.BurnIn
-
-                        // Drop and unknown methods cannot be shown.
-                        else -> return@mapNotNull null
-                    }
-                    val url = stream.deliveryUrl?.let { if (it.startsWith("http")) it else baseUrl + it }
-                    if (delivery == SubtitleDelivery.External && url == null) {
-                        null
-                    } else {
-                        PlaybackSubtitle(stream.toTrack(), delivery, url)
-                    }
-                },
-                file = SourceFile(
-                    container = source.container,
-                    sizeBytes = source.size,
-                    bitrate = source.bitrate,
-                    streamContainer = source.transcodingContainer?.uppercase()?.takeIf {
-                        method != PlaybackMethod.DirectPlay
-                    }?.let {
-                        if (source.transcodingSubProtocol == MediaStreamProtocol.HLS) "HLS · $it" else it
-                    },
-                    video = streams.firstOrNull { it.type == MediaStreamType.VIDEO }?.toSourceVideo(),
-                    audio = streams.filter { it.type == MediaStreamType.AUDIO && !it.isExternal }
-                        .map { it.toSourceAudio() },
-                    transcodeReasons = reasons?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
-                ),
+                subtitles = subtitlesOf(streams, baseUrl),
+                file = sourceFile(source, method, reasons),
             )
         } catch (e: Throwable) {
             if (!handedOn) closeLiveStreams(api, info)
