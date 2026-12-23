@@ -16,8 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -79,6 +77,7 @@ private const val SKIP_FADE_MS = 1_000
 
 /** Room around the skip button inside its fading layer: the focus scale-up and ring at the sides, the drop shadow below. */
 private val SKIP_LAYER_SIDE = 40.dp
+
 private val SKIP_LAYER_BOTTOM = 64.dp
 
 @OptIn(UnstableApi::class)
@@ -562,17 +561,3 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         if (state.failed) PlaybackFailureCard(state, onRetry = viewModel::load, onBack = viewModel::stop)
     }
 }
-
-/**
- * The gradients keep the OSD legible on bright pictures. Taller and darker than
- * the design (420 high): its lighter version left the controls hard to see on snow or daylight.
- */
-internal fun Modifier.osdScrim(top: Boolean): Modifier = fillMaxWidth()
-    .height(if (top) 280.dp else 560.dp)
-    .background(
-        if (top) {
-            Brush.verticalGradient(0f to Color(0xF0050910), 0.55f to Color(0x99050910), 1f to Color.Transparent)
-        } else {
-            Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color(0xA6050910), 1f to Color(0xF5050910))
-        },
-    )

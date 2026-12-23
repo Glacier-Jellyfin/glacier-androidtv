@@ -51,7 +51,6 @@ import io.github.glacier_jellyfin.androidtv.player.AudioOutput
 import io.github.glacier_jellyfin.androidtv.player.BufferRow
 import io.github.glacier_jellyfin.androidtv.player.DeliveryHeader
 import io.github.glacier_jellyfin.androidtv.player.InfoPanelFrame
-import io.github.glacier_jellyfin.androidtv.player.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.player.StreamStats
 import io.github.glacier_jellyfin.androidtv.player.StreamTable
 import io.github.glacier_jellyfin.androidtv.player.TranscodeCard
@@ -59,6 +58,7 @@ import io.github.glacier_jellyfin.androidtv.player.VideoCard
 import io.github.glacier_jellyfin.androidtv.player.audioOutput
 import io.github.glacier_jellyfin.androidtv.player.streamStats
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive

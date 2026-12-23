@@ -51,7 +51,6 @@ import io.github.glacier_jellyfin.androidtv.player.FactRow
 import io.github.glacier_jellyfin.androidtv.player.InfoCard
 import io.github.glacier_jellyfin.androidtv.player.InfoPanelFrame
 import io.github.glacier_jellyfin.androidtv.player.InfoSurface
-import io.github.glacier_jellyfin.androidtv.player.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.player.StreamRow
 import io.github.glacier_jellyfin.androidtv.player.StreamRowsTable
 import io.github.glacier_jellyfin.androidtv.player.StreamStats
@@ -60,9 +59,10 @@ import io.github.glacier_jellyfin.androidtv.player.TranscodeCard
 import io.github.glacier_jellyfin.androidtv.player.audioDetails
 import io.github.glacier_jellyfin.androidtv.player.audioHeadline
 import io.github.glacier_jellyfin.androidtv.player.bitrateText
-import io.github.glacier_jellyfin.androidtv.player.formatTime
 import io.github.glacier_jellyfin.androidtv.player.streamStats
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
+import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.delay

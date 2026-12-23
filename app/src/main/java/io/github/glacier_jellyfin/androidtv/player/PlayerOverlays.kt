@@ -81,6 +81,7 @@ import io.github.glacier_jellyfin.androidtv.detail.TrackKind
 import io.github.glacier_jellyfin.androidtv.detail.TrackPanel
 import io.github.glacier_jellyfin.androidtv.detail.trackOptions
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
 
 /** The detail page's track sheet, applied immediately while playing. */
 @Composable

@@ -124,10 +124,10 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.core.designsystem.onMenuKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.player.formatTime
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
+import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter

@@ -38,26 +38,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.Chapter
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.Trickplay
 import io.github.glacier_jellyfin.androidtv.core.data.playback.MediaSegment
-import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierClickable
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierIcons
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
@@ -65,10 +61,15 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LeftToRight
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
+import io.github.glacier_jellyfin.androidtv.ui.osd.ControlButton
+import io.github.glacier_jellyfin.androidtv.ui.osd.LabelButton
+import io.github.glacier_jellyfin.androidtv.ui.osd.OsdGlass
+import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
+import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
+import io.github.glacier_jellyfin.androidtv.ui.osd.osdScrim
 import io.github.glacier_jellyfin.androidtv.ui.seasonLabel
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 @Composable
@@ -472,92 +473,6 @@ private fun ScrubPreview(
     }
 }
 
-/** Pill with icon and label, 62 high (design: Audio, Subtitles, Chapters; the trailer's "Play movie" is [primary]). */
-@Composable
-internal fun LabelButton(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    primary: Boolean = false,
-) {
-    val accent = LocalAccent.current
-    GlacierClickable(
-        onClick = onClick,
-        shape = PillShape,
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) { focused ->
-        Row(
-            Modifier
-                .height(62.dp)
-                .clip(PillShape)
-                .background(
-                    if (focused) {
-                        accent.main
-                    } else if (primary) {
-                        accent.deep
-                    } else {
-                        OsdGlass
-                    },
-                )
-                .border(
-                    2.dp,
-                    if (focused) {
-                        accent.main
-                    } else if (primary) {
-                        accent.deep
-                    } else {
-                        GlacierColors.GlassBorder2
-                    },
-                    PillShape,
-                )
-                .padding(horizontal = 22.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            val color = if (focused || primary) GlacierColors.Void else GlacierColors.Ice
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(23.dp))
-            Text(label, style = GlacierText.body(19, FontWeight.SemiBold), color = color)
-        }
-    }
-}
-
-/** Round OSD button: 62 across, the play button 78 (design). */
-@Composable
-internal fun ControlButton(
-    icon: ImageVector,
-    description: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    big: Boolean = false,
-) {
-    val accent = LocalAccent.current.main
-    val size = if (big) 78.dp else 62.dp
-    GlacierClickable(
-        onClick = onClick,
-        shape = CircleShape,
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) { focused ->
-        Box(
-            Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(if (focused) accent else OsdGlass)
-                .border(2.dp, if (focused) accent else GlacierColors.GlassBorder2, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                icon,
-                contentDescription = description,
-                tint = if (focused) GlacierColors.Void else GlacierColors.Ice,
-                modifier = Modifier.size(if (big) 30.dp else 24.dp),
-            )
-        }
-    }
-}
-
 /** Diagonal stripes, 5 px ice and 5 px clear (design: repeating 115° gradient). */
 private val SegmentHatch = Brush.linearGradient(
     0f to Color(0x57E8F4F7),
@@ -569,25 +484,8 @@ private val SegmentHatch = Brush.linearGradient(
     tileMode = TileMode.Repeated,
 )
 
-/**
- * Glass behind OSD controls: the design's light glass, a step stronger. The
- * contrast on bright pictures comes from the darker scrims ([osdScrim]).
- */
-internal val OsdGlass = GlacierColors.GlassFill2
-
-/** Secondary OSD text; lighter than Mist so it holds up over the picture. */
-internal val OsdSecondary = Color(0xFFC4D4DC)
-
 private fun fraction(value: Long, total: Long): Float = (value.toFloat() / total).coerceIn(0f, 1f)
 
 private val ClockFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-private const val CLOCK_TICK_MS = 1_000L
 
-/** 1:02:03 or 12:34. */
-internal fun formatTime(ms: Long): String {
-    val total = (ms.coerceAtLeast(0) / 1000)
-    val h = total / 3600
-    val m = total % 3600 / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
-}
+private const val CLOCK_TICK_MS = 1_000L

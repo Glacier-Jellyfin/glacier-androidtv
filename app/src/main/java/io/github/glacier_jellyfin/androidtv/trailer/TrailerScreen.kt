@@ -105,9 +105,6 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.startGradient
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.detail.TrackPanel
 import io.github.glacier_jellyfin.androidtv.detail.TrackRow
-import io.github.glacier_jellyfin.androidtv.player.ControlButton
-import io.github.glacier_jellyfin.androidtv.player.LabelButton
-import io.github.glacier_jellyfin.androidtv.player.formatTime
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.FactBadge
@@ -115,6 +112,9 @@ import io.github.glacier_jellyfin.androidtv.ui.KenBurns
 import io.github.glacier_jellyfin.androidtv.ui.LocalToaster
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.ageRatingText
+import io.github.glacier_jellyfin.androidtv.ui.osd.ControlButton
+import io.github.glacier_jellyfin.androidtv.ui.osd.LabelButton
+import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import io.github.glacier_jellyfin.androidtv.ui.yearText
 import java.time.LocalTime

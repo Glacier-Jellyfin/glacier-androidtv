@@ -53,12 +53,12 @@
     <ID>LoopWithTooManyJumpStatements:LibraryViewModel.kt:LibraryViewModel$while</ID>
     <ID>LoopWithTooManyJumpStatements:PlayerViewModel.kt:PlayerViewModel$while</ID>
     <ID>MagicNumber:FrameRateMatch.kt:0.005f</ID>
-    <ID>MagicNumber:PlayerScreen.kt:0.4f</ID>
-    <ID>MagicNumber:PlayerScreen.kt:0.55f</ID>
-    <ID>MagicNumber:PlayerScreen.kt:0x99050910</ID>
-    <ID>MagicNumber:PlayerScreen.kt:0xA6050910</ID>
-    <ID>MagicNumber:PlayerScreen.kt:0xF0050910</ID>
-    <ID>MagicNumber:PlayerScreen.kt:0xF5050910</ID>
+    <ID>MagicNumber:OsdScrim.kt:0.4f</ID>
+    <ID>MagicNumber:OsdScrim.kt:0.55f</ID>
+    <ID>MagicNumber:OsdScrim.kt:0x99050910</ID>
+    <ID>MagicNumber:OsdScrim.kt:0xA6050910</ID>
+    <ID>MagicNumber:OsdScrim.kt:0xF0050910</ID>
+    <ID>MagicNumber:OsdScrim.kt:0xF5050910</ID>
     <ID>MagicNumber:PlayerStats.kt:0.0005f</ID>
     <ID>MagicNumber:PlayerStats.kt:1_000_000</ID>
     <ID>MagicNumber:PlayerStats.kt:1_000_000.0</ID>

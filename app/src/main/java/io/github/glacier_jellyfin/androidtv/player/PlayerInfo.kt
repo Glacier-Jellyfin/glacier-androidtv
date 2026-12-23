@@ -91,6 +91,8 @@ import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.FactBadge
 import io.github.glacier_jellyfin.androidtv.ui.FactsRow
 import io.github.glacier_jellyfin.androidtv.ui.episodeText
+import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
+import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle

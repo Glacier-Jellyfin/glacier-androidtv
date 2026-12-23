@@ -44,13 +44,13 @@ import io.github.glacier_jellyfin.androidtv.player.DecoderInfo
 import io.github.glacier_jellyfin.androidtv.player.FactRow
 import io.github.glacier_jellyfin.androidtv.player.InfoCard
 import io.github.glacier_jellyfin.androidtv.player.InfoPanelFrame
-import io.github.glacier_jellyfin.androidtv.player.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.player.ServerCards
 import io.github.glacier_jellyfin.androidtv.player.StreamStats
 import io.github.glacier_jellyfin.androidtv.player.TechnicalCards
 import io.github.glacier_jellyfin.androidtv.player.sizeText
 import io.github.glacier_jellyfin.androidtv.player.streamStats
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
