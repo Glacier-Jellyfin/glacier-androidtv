@@ -33,7 +33,6 @@
     <ID>CyclomaticComplexMethod:PlayerViewModel.kt:PlayerViewModel$private fun open</ID>
     <ID>CyclomaticComplexMethod:PlayerViewModel.kt:PlayerViewModel$private fun watchBuffer</ID>
     <ID>CyclomaticComplexMethod:PlayerViewModel.kt:PlayerViewModel$private fun watchRecovery</ID>
-    <ID>CyclomaticComplexMethod:PlayerViewModel.kt:PlayerViewModel$private suspend fun probeSegments</ID>
     <ID>ExplicitItLambdaMultipleParameters:Anonymizer.kt:Anonymizer${ result, it -&gt; it.pattern.replace(result, it.label) }</ID>
     <ID>ExplicitItLambdaMultipleParameters:LiveTvPlayerScreen.kt:{ _, it -&gt; it.id }</ID>
     <ID>Kdoc:LiveTvPlayerScreen.kt:/** Moves the knob; the buttons -10/+30 do it too, without taking the keys to the bar. */</ID>
@@ -62,9 +61,9 @@
     <ID>MagicNumber:PlayerStats.kt:1_000_000_000</ID>
     <ID>MagicNumber:PlayerStats.kt:1_000_000_000.0</ID>
     <ID>MagicNumber:PlayerViewModel.kt:PlayerViewModel$110L</ID>
-    <ID>MagicNumber:PlayerViewModel.kt:PlayerViewModel$15_000</ID>
+    <ID>MagicNumber:SegmentProbe.kt:15_000</ID>
     <ID>MagicNumber:PlayerViewModel.kt:PlayerViewModel$1_000_000</ID>
-    <ID>MagicNumber:PlayerViewModel.kt:PlayerViewModel$60_000</ID>
+    <ID>MagicNumber:SegmentProbe.kt:60_000</ID>
     <ID>MagicNumber:ProfilesViewModel.kt:ProfilesViewModel$260</ID>
     <ID>MagicNumber:SettingsControls.kt:0xF2000000</ID>
     <ID>MagicNumber:StreamSwitch.kt:2160</ID>
@@ -100,8 +99,8 @@
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$"Handed over at ${handover.atMs / 1000} s to ${opened.method}, ${(opened.streamBitrate ?: 0) / 1_000_000} Mbit/s"</ID>
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$"The link carries ${budget / 1_000_000} Mbit/s again, back to the file's ${wanted / 1_000_000}"</ID>
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$"The link loads ${rate / 1000} kbit/s, the stream asks ${streamBps / 1000} kbit/s, ${ahead / 1000} s buffered"</ID>
-    <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$"asking for ${if (DebugOptions.probeOld) "old " else ""}segments $next to ${next + PROBE_COUNT - 1} at once, buffered $buffered ms"</ID>
-    <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$"segment ${next + k}: answered after $answered ms, ${bytes / 1024} KiB, done after ${SystemClock.elapsedRealtime() - t0} ms (code $code)"</ID>
+    <ID>MaxLineLength:SegmentProbe.kt:"asking for ${if (DebugOptions.probeOld) "old " else ""}segments $next to ${next + PROBE_COUNT - 1} at once, buffered $bufferedMs ms"</ID>
+    <ID>MaxLineLength:SegmentProbe.kt:"segment ${next + k}: answered after $answered ms, ${bytes / 1024} KiB, done after ${SystemClock.elapsedRealtime() - t0} ms (code $code)"</ID>
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$lowering &amp;&amp; (opened.streamBitrate ?: 0) &gt;= (before.streamBitrate ?: Int.MAX_VALUE) -&gt; "the server did not give a smaller stream"</ID>
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel.&lt;no name provided&gt;$"Two segments in a row loaded slower than they play (${loadEventInfo.loadDurationMs} ms for $playMs ms), measuring the link"</ID>
     <ID>MaxLineLength:SettingsScreen.kt:is SettingRow.Movable -&gt; MovableCard(row.label, row.sub, row.checked, row.onToggle, row.moving, row.onMoving, row.onMove, row.dimmed, row.onConfigure, row.configureValue, row.configureFocus)</ID>
@@ -134,6 +133,7 @@
     <ID>TooGenericExceptionCaught:PersonScreen.kt:PersonViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:RadioPlayback.kt:RadioPlayback$e: Exception</ID>
     <ID>TooGenericExceptionCaught:PlayerViewModel.kt:PlayerViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SegmentProbe.kt:e: Exception</ID>
     <ID>TooGenericExceptionCaught:SearchViewModel.kt:SearchViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SeerrViewModel.kt:SeerrViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SettingsViewModel.kt:SettingsViewModel$e: Exception</ID>

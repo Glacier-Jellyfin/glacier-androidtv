@@ -84,9 +84,6 @@ import io.github.glacier_jellyfin.androidtv.ui.info.streamLabel
 import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackKind
 import io.github.glacier_jellyfin.androidtv.ui.wantsBlurredBackdrop
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URI
-import java.net.URL
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -94,10 +91,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -111,7 +105,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 data class PlayerUiState(
     val details: ItemDetails? = null,
@@ -428,7 +421,7 @@ class PlayerViewModel @Inject constructor(
                         if (DebugOptions.segmentLog && DebugOptions.probe) {
                             viewModelScope.launch {
                                 delay(PROBE_DELAY_MS)
-                                probeSegments()
+                                probePlayingSegments()
                             }
                         }
                         if (DebugOptions.pauseOnStart) _state.value.player?.playWhenReady = false
@@ -1485,56 +1478,15 @@ class PlayerViewModel @Inject constructor(
         if (source.ladder != null) tierHeight ?: source.pictureHeight else source.pictureHeight,
     )
 
-    /**
-     * Debug: asks the server for the next segments of the playing tier all at once and logs when each answers. If they answer
-     * together, the wait is a fixed delay per request and loading ahead in parallel would fill the buffer; if one after the
-     * other, the server hands them out at its own pace.
-     */
-    private suspend fun probeSegments() {
+    /** Reads what [probeSegments] needs from the player, on the main thread. */
+    private suspend fun probePlayingSegments() {
         val current = source ?: return
         val player = _state.value.player ?: return
-        val variant = current.ladder?.lines()?.firstOrNull { it.isNotBlank() && !it.startsWith("#") } ?: return
-        // The player is read on the main thread, the requests run on another.
-        val ahead = (time.position(player.bufferedPosition) / PROBE_SEGMENT_MS).toInt()
-        // Old segments exist already: how fast they are handed out tells the server's own delay per request.
-        val next = if (DebugOptions.probeOld) maxOf(0, ahead - PROBE_OLD_BEHIND) else ahead
-        val buffered = player.bufferedPosition - player.currentPosition
-        try {
-            withContext(Dispatchers.IO) {
-                fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
-                    current.headers.forEach { (name, value) -> setRequestProperty(name, value) }
-                    connectTimeout = 15_000
-                    readTimeout = 60_000
-                }
-                val segments = open(variant).run { inputStream.bufferedReader().use { it.readLines() } }
-                    .filter { it.isNotBlank() && !it.startsWith("#") }
-                val base = URI(variant)
-                val t0 = SystemClock.elapsedRealtime()
-                Log.i(
-                    "Probe",
-                    "asking for ${if (DebugOptions.probeOld) "old " else ""}segments $next to ${next + PROBE_COUNT - 1} at once, buffered $buffered ms",
-                )
-                coroutineScope {
-                    (0 until PROBE_COUNT).map { k ->
-                        async {
-                            val connection = open(base.resolve(segments[next + k]).toString())
-                            val code = connection.responseCode
-                            val answered = SystemClock.elapsedRealtime() - t0
-                            val bytes = connection.inputStream.use { it.readBytes().size }
-                            Log.i(
-                                "Probe",
-                                "segment ${next + k}: answered after $answered ms, ${bytes / 1024} KiB, done after ${SystemClock.elapsedRealtime() - t0} ms (code $code)",
-                            )
-                        }
-                    }.awaitAll()
-                }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // A debug aid: whatever goes wrong with it must not end the playback.
-            Log.w("Probe", "failed: ${e.javaClass.simpleName} ${e.message}")
-        }
+        probeSegments(
+            current,
+            bufferedToMs = time.position(player.bufferedPosition),
+            bufferedMs = player.bufferedPosition - player.currentPosition,
+        )
     }
 
     /**
@@ -2007,11 +1959,6 @@ class PlayerViewModel @Inject constructor(
         /** Playing this close to the point of a hand over, the wait for the new stream is the hand over, not a stall. */
         const val HANDOVER_EDGE_MS = 2_000L
 
-        /** The segment probe (debug): when it runs after the first picture, how long a segment is, how many it asks for. */
-        const val PROBE_DELAY_MS = 25_000L
-        const val PROBE_SEGMENT_MS = 10_000L
-        const val PROBE_COUNT = 6
-        const val PROBE_OLD_BEHIND = 6
         const val OPEN_RETRY_DELAY_MS = 3_000L
 
         /** A new stream must show a picture within this time. */
