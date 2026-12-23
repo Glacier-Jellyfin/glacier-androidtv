@@ -12,6 +12,7 @@ only in English.
 - Les films avec plusieurs pistes audio ou de sous-titres de formats différents lisent désormais la piste choisie
 - Avancer pendant une courte coupure réseau n’arrête plus la lecture avec une erreur
 - « Réessayer » après une erreur de lecture reprend désormais là où la lecture s’est arrêtée
+- OK sur « Réessayer » après une erreur de lecture fonctionne désormais dès la première pression
 
 ## [0.15.0] - 2026-12-23
 

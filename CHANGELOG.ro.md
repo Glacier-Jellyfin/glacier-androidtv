@@ -12,6 +12,7 @@ only in English.
 - Filmele cu mai multe piste audio sau de subtitrare în formate diferite redau acum pista aleasă
 - Saltul înainte în timpul unei scurte căderi a rețelei nu mai oprește redarea cu o eroare
 - „Încearcă din nou” după o eroare de redare continuă acum de unde s-a oprit redarea
+- OK pe „Încearcă din nou” după o eroare de redare funcționează acum de la prima apăsare
 
 ## [0.15.0] - 2026-12-23
 

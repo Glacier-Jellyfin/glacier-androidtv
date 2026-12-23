@@ -12,6 +12,7 @@ only in English.
 - A több, eltérő formátumú hang- vagy feliratsávot tartalmazó filmeknél most a kiválasztott sáv szól vagy jelenik meg
 - Az előreugrás rövid hálózatkimaradás közben már nem állítja le hibával a lejátszást
 - Lejátszási hiba után az „Újrapróbálás” most ott folytatja, ahol a lejátszás megállt
+- Lejátszási hiba után az „Újrapróbálás” gombon az OK most már elsőre működik
 
 ## [0.15.0] - 2026-12-23
 

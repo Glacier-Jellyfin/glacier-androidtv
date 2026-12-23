@@ -33,6 +33,7 @@ its language is one of them.
 - Films with several audio or subtitle tracks in different formats now play the track you chose
 - Skipping ahead during a short network loss no longer ends playback with an error
 - "Try again" after a playback error now continues where playback stopped
+- OK on "Try again" after a playback error now works on the first press
 
 ## [0.15.0] - 2026-12-23
 

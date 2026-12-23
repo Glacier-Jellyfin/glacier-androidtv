@@ -14,6 +14,7 @@ only in English.
 - Filmes com várias faixas de áudio ou legendas em formatos diferentes agora reproduzem a faixa escolhida
 - Avançar durante uma breve queda de rede não encerra mais a reprodução com um erro
 - “Tentar novamente” após um erro de reprodução agora continua de onde a reprodução parou
+- OK em “Tentar novamente” após um erro de reprodução agora funciona no primeiro toque
 
 ## [0.15.0] - 2026-12-23
 

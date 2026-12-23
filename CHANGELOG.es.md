@@ -12,6 +12,7 @@ only in English.
 - Las películas con varias pistas de audio o subtítulos en distintos formatos reproducen ahora la pista que eliges
 - Saltar hacia delante durante un breve corte de red ya no termina la reproducción con un error
 - «Reintentar» tras un error de reproducción ahora continúa donde se detuvo la reproducción
+- Pulsar OK en «Reintentar» tras un error de reproducción ahora funciona a la primera
 
 ## [0.15.0] - 2026-12-23
 

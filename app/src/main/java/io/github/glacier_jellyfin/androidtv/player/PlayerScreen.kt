@@ -136,6 +136,8 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         else -> null
     }
     var promptFocused by remember { mutableStateOf(false) }
+    // Set while the failure card shows, until the player has taken the focus back from it.
+    var backFromFailure by remember { mutableStateOf(false) }
     var playFocused by remember { mutableStateOf(false) }
     val currentPrompt by rememberUpdatedState(prompt)
     var osdVisible by remember { mutableStateOf(true) }
@@ -284,15 +286,21 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         ignoreErrors { rootFocus.requestFocus() }
     }
     // Hidden, a prompt or the root takes the keys.
-    LaunchedEffect(osdVisible, prompt, asking) {
-        // The prompt "Are you still watching?" focuses its own button.
-        if (asking) {
+    LaunchedEffect(osdVisible, prompt, asking, state.failed) {
+        // The failure card and "Are you still watching?" focus their own buttons.
+        if (state.failed) backFromFailure = true
+        if (asking || state.failed) {
             promptFocused = false
             return@LaunchedEffect
         }
         if (osdVisible) {
-            // A prompt that went away while focused hands focus back to the OSD.
-            if (prompt == null && promptFocused) {
+            // The card left with the focus.
+            if (backFromFailure) {
+                withFrameNanos { }
+                ignoreErrors { osdTarget.requestFocus() }
+                backFromFailure = false
+            } else if (prompt == null && promptFocused) {
+                // A prompt that went away while focused hands focus back to the OSD.
                 promptFocused = false
                 withFrameNanos { }
                 ignoreErrors { playFocus.requestFocus() }
@@ -302,6 +310,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         if (prompt == null) promptFocused = false
         withFrameNanos { }
         ignoreErrors { (prompt ?: rootFocus).requestFocus() }
+        backFromFailure = false
     }
     // A prompt that appears while the OSD rests on the play button takes the focus, e.g. an intro at the start
     // or a recap right after skipping the intro. Runs after the effects above, which may focus the play button first.
@@ -329,7 +338,8 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
                 if (event.key != Key.Back && pressedBeforeTitle(event.nativeKeyEvent.downTime, state.titleStartedAt)) {
                     return@onPreviewKeyEvent true
                 }
-                if (offsetOpen) return@onPreviewKeyEvent offsetKey(event)
+                // A failure can leave the pill open; the card has the keys then.
+                if (offsetOpen && !state.failed) return@onPreviewKeyEvent offsetKey(event)
                 // Back on the "Are you still watching?" prompt stops like anywhere else, see below.
                 if (overlayOpen && !(asking && event.key == Key.Back)) return@onPreviewKeyEvent false
                 // Compose turns an unhandled Back into "exit focus": with focus on an OSD control it would
@@ -344,6 +354,8 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
                     }
                     return@onPreviewKeyEvent true
                 }
+                // The failure card has the focus; its keys must not reach the player.
+                if (state.failed) return@onPreviewKeyEvent false
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 interaction++
                 when (event.key) {

@@ -12,6 +12,7 @@ only in English.
 - Films met meerdere audio- of ondertitelsporen in verschillende formaten spelen nu het gekozen spoor af
 - Vooruitspringen tijdens een korte netwerkstoring beëindigt het afspelen niet meer met een fout
 - ‘Opnieuw proberen’ na een afspeelfout gaat nu verder waar het afspelen was gestopt
+- OK op ‘Opnieuw proberen’ na een afspeelfout werkt nu bij de eerste druk
 
 ## [0.15.0] - 2026-12-23
 

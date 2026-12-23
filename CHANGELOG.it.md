@@ -12,6 +12,7 @@ English.
 - Nei film con più tracce audio o sottotitoli in formati diversi ora viene riprodotta la traccia scelta
 - Saltare in avanti durante una breve interruzione di rete non termina più la riproduzione con un errore
 - «Riprova» dopo un errore di riproduzione ora continua da dove si era fermata la riproduzione
+- OK su «Riprova» dopo un errore di riproduzione ora funziona alla prima pressione
 
 ## [0.15.0] - 2026-12-23
 
