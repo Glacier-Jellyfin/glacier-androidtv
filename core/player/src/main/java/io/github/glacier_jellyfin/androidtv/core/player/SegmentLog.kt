@@ -28,10 +28,11 @@ internal class SegmentLog(private val meter: SteeredBandwidthMeter, private val 
             else -> "type ${mediaLoadData.dataType}"
         }
         val ms = loadEventInfo.loadDurationMs.coerceAtLeast(1)
+        val speed = loadEventInfo.bytesLoaded * 8 / ms
         Log.i(
             "Segment",
-            "$kind ${loadEventInfo.bytesLoaded / 1024} KiB in $ms ms (${loadEventInfo.bytesLoaded * 8 / ms} kbit/s), " +
-                "tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, at ${mediaLoadData.mediaStartTimeMs / 1000} s, " +
+            "$kind ${loadEventInfo.bytesLoaded / 1024} KiB in $ms ms ($speed kbit/s), " +
+                "tier ${tierOf(mediaLoadData)}, at ${mediaLoadData.mediaStartTimeMs / 1000} s, " +
                 "ahead ${(eventTime.totalBufferedDurationMs) / 1000} s",
         )
     }
@@ -45,7 +46,7 @@ internal class SegmentLog(private val meter: SteeredBandwidthMeter, private val 
         if (!DebugOptions.segmentLog || mediaLoadData.dataType != C.DATA_TYPE_MEDIA) return
         Log.i(
             "Segment",
-            "load starts: tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, estimate ${meter.bitrateEstimate / 1000} kbit/s, " +
+            "load starts: tier ${tierOf(mediaLoadData)}, estimate ${meter.bitrateEstimate / 1000} kbit/s, " +
                 "ahead ${eventTime.totalBufferedDurationMs / 1000} s",
         )
     }
@@ -89,4 +90,7 @@ internal class SegmentLog(private val meter: SteeredBandwidthMeter, private val 
             )
         }
     }
+
+    private fun tierOf(data: MediaLoadData): String =
+        "${data.trackFormat?.height}p ${(data.trackFormat?.bitrate ?: 0) / 1000} kbit/s"
 }

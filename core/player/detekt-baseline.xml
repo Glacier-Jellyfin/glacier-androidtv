@@ -57,9 +57,6 @@
     <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayback$"Hand over point reached at $position ms, the next stream has ${loaded / 1000} s (load control ${fromLoadControl / 1000} s, completed loads ${loadedToLog()}): waiting, now $postponedMs ms past the plan"</ID>
     <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayback.&lt;no name provided&gt;$}</ID>
     <ID>MaxLineLength:GlacierPlayer.kt:GlacierPlayer$bufferForPlaybackMs = if (request.patient) RUN_UP_MS else DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS</ID>
-    <ID>MaxLineLength:SegmentLog.kt:SegmentLog$"$kind ${loadEventInfo.bytesLoaded / 1024} KiB in $ms ms (${loadEventInfo.bytesLoaded * 8 / ms} kbit/s), "</ID>
-    <ID>MaxLineLength:SegmentLog.kt:SegmentLog$"load starts: tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, estimate ${meter.bitrateEstimate / 1000} kbit/s, "</ID>
-    <ID>MaxLineLength:SegmentLog.kt:SegmentLog$"tier ${mediaLoadData.trackFormat?.height}p ${(mediaLoadData.trackFormat?.bitrate ?: 0) / 1000} kbit/s, at ${mediaLoadData.mediaStartTimeMs / 1000} s, "</ID>
     <ID>MaxLineLength:SyncPoints.kt:SyncPoints$"Seek points of $key: known, around ${mid / 1_000_000} s ${points.first.timeUs / 1000} to ${points.second.timeUs / 1000} ms"</ID>
     <ID>MaxLineLength:ThrottledDataSource.kt:ThrottledDataSource$"$name: waited ${headersAtMs - openedAtMs} ms for the answer, ${bytes / 1024} KiB in ${now - headersAtMs} ms"</ID>
     <ID>ReturnCount:DolbyVisionRpu.kt:DolbyVisionRpu$fun convert: ByteArray?</ID>
