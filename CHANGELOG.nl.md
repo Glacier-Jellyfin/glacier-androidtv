@@ -13,6 +13,9 @@ only in English.
 - Glacier vraagt na 3 afleveringen of 90 minuten zonder toetsdruk of je nog kijkt. Via Instellingen › Afspelen kun je dit aanpassen of uitzetten
 - Films en afleveringen kun je op hun pagina aan afspeellijsten toevoegen en op de pagina van de afspeellijst weer verwijderen
 
+### Opgelost
+- Als je een titel uit een afspeellijst verwijdert, gaat de focus naar de volgende in plaats van naar boven
+
 ## [0.14.1] - 2026-12-23
 
 ### Opgelost

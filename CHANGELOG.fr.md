@@ -13,6 +13,9 @@ only in English.
 - Glacier demande si vous regardez toujours après 3 épisodes ou 90 minutes sans appuyer sur une touche. Vous pouvez le modifier ou le désactiver dans Réglages › Lecture
 - Les films et les épisodes peuvent être ajoutés à des playlists depuis leur page, puis retirés depuis la page de la playlist
 
+### Corrections
+- Quand vous retirez un titre d’une playlist, le focus passe au suivant au lieu de remonter en haut de la page
+
 ## [0.14.1] - 2026-12-23
 
 ### Corrections

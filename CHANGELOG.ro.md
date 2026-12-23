@@ -13,6 +13,9 @@ only in English.
 - Glacier întreabă dacă mai urmărești după 3 episoade sau 90 de minute fără nicio apăsare de tastă. Poți schimba sau dezactiva asta în Setări › Redare
 - Filmele și episoadele pot fi adăugate în liste de redare din pagina lor și scoase din nou din pagina listei de redare
 
+### Corecții
+- Când scoți un titlu dintr-o listă de redare, focalizarea trece la următorul, nu în partea de sus a paginii
+
 ## [0.14.1] - 2026-12-23
 
 ### Corecții

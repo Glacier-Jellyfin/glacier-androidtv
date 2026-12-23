@@ -13,6 +13,9 @@ only in English.
 - Po 3 odcinkach lub 90 minutach bez naciśnięcia klawisza Glacier pyta, czy nadal oglądasz. Zmienisz to lub wyłączysz w Ustawienia › Odtwarzanie
 - Filmy i odcinki można dodawać do list odtwarzania z ich stron i usuwać z powrotem na stronie listy odtwarzania
 
+### Poprawki
+- Po usunięciu tytułu z listy odtwarzania fokus przechodzi na następny, a nie na górę strony
+
 ## [0.14.1] - 2026-12-23
 
 ### Poprawki

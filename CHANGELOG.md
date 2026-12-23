@@ -34,6 +34,9 @@ its language is one of them.
 - Glacier asks if you are still watching after 3 episodes or 90 minutes without a key press. Change it or switch it off under Settings › Playback
 - Movies and episodes can be added to playlists from their page, and taken out again on the playlist's page
 
+### Fixed
+- Removing a title from a playlist moves the focus to the next one instead of the top of the page
+
 ## [0.14.1] - 2026-12-23
 
 ### Fixed

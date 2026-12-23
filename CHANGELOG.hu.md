@@ -13,6 +13,9 @@ only in English.
 - A Glacier 3 epizód vagy 90 perc gombnyomás nélkül eltelt idő után megkérdezi, hogy még nézed-e. Módosíthatod vagy kikapcsolhatod itt: Beállítások › Lejátszás
 - A filmek és epizódok a saját oldalukról lejátszási listához adhatók, és a lista oldalán újra kivehetők belőle
 
+### Javítások
+- Ha kivesz valamit egy lejátszási listából, a fókusz a következő elemre ugrik, nem az oldal tetejére
+
 ## [0.14.1] - 2026-12-23
 
 ### Javítások

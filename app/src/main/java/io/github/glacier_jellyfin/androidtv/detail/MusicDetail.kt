@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.ROW_PIVOT
 import io.github.glacier_jellyfin.androidtv.core.designsystem.hasFocusable
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
+import io.github.glacier_jellyfin.androidtv.library.focusAfterReload
 import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_GAP
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_HEIGHT
@@ -74,6 +76,7 @@ import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
+import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -89,6 +92,49 @@ private const val CAPTION_HEIGHT = 90
 
 /** Focus key of the options button (the others are song ids, or null for Play). */
 private const val MORE_KEY = "more"
+
+/** What a reload of a playlist compares with. Not state: it is only read when the entries change. */
+private class PageFocus {
+    var songs = emptyList<String>()
+    var videos = emptyList<String>()
+
+    /** The entry that has the focus right now; [MusicDetail]'s focus key stays when the focus moves on. */
+    var entry: String? = null
+    var play = false
+}
+
+/** Where the focus goes after the focused entry left the page; null is Play. */
+internal data class LostFocus(val target: String?)
+
+/**
+ * The focus stays among the songs or among the videos, and crosses over only when its own part is empty.
+ * Null when [held] is still there or never was an entry: then the focus is left alone.
+ */
+internal fun lostFocus(
+    held: String,
+    songsBefore: List<String>,
+    songsAfter: List<String>,
+    videosBefore: List<String>,
+    videosAfter: List<String>,
+): LostFocus? = when {
+    held in songsAfter || held in videosAfter -> null
+    held in songsBefore -> LostFocus(focusAfterReload(held, songsBefore, songsAfter) ?: videosAfter.firstOrNull())
+    held in videosBefore -> LostFocus(focusAfterReload(held, videosBefore, videosAfter) ?: songsAfter.lastOrNull())
+    else -> null
+}
+
+/**
+ * List keys of the song rows that survive the removal of another row, or the focused row would be composed
+ * anew. A playlist may hold a song twice, so the key counts the occurrences.
+ */
+internal fun trackKeys(ids: List<UUID>): List<String> {
+    val seen = HashMap<UUID, Int>()
+    return ids.map { id ->
+        val occurrence = seen.getOrDefault(id, 0)
+        seen[id] = occurrence + 1
+        "track-$id-$occurrence"
+    }
+}
 
 /** Album, artist and playlist pages (design: `det.isAlbum`, `isArtist`, `isPlaylist`). */
 @OptIn(ExperimentalFoundationApi::class)
@@ -145,10 +191,53 @@ fun MusicDetail(
     } else {
         emptySet()
     }
+    val rowKeys = remember(tracks) { trackKeys(tracks.map { it.id }) }
     val sheet by viewModel.musicActions.sheet.collectAsStateWithLifecycle()
+    // Removing the focused entry of a playlist would throw the focus to the top of the page.
+    val pageFocus = remember(item.id) { PageFocus() }
+    var keyAtSheet by remember { mutableStateOf<String?>(null) }
+    val songIds = if (playlist) tracks.map { it.id.toString() }.distinct() else emptyList()
+    val videoIds = if (playlist) state.playlistVideos.map { it.id.toString() }.distinct() else emptyList()
+    // Worked out while composing: the entry is still there, so it has not lost the focus yet.
+    val lost = remember(songIds, videoIds) {
+        (pageFocus.entry ?: keyAtSheet)?.let {
+            lostFocus(it, pageFocus.songs, songIds, pageFocus.videos, videoIds)
+        }
+    }
+    SideEffect {
+        pageFocus.songs = songIds
+        pageFocus.videos = videoIds
+    }
+    // Keyed by the lists: two removals in a row may end on the same entry.
+    LaunchedEffect(songIds, videoIds) {
+        val target = (lost ?: return@LaunchedEffect).target
+        trackFocus.keys.retainAll { it.toString() in songIds || it.toString() in videoIds }
+        focusKey = target
+        // The options sheet may still be open or closing: it then returns to the target too.
+        if (keyAtSheet != null) keyAtSheet = target
+        // A song to go to may be out of view (from the videos below), and its row then does not exist.
+        val song = tracks.indexOfFirst { it.id.toString() == target }
+        if (song >= 0) {
+            withFrameNanos { }
+            // Before the songs: the header and their title.
+            if (listState.layoutInfo.visibleItemsInfo.none { it.key == rowKeys[song] }) listState.scrollToItem(2 + song)
+        }
+        if (sheet != null) return@LaunchedEffect
+        requestFocusUntilHeld(
+            holds = { if (target == null) pageFocus.play else pageFocus.entry == target },
+            request = {
+                val requester = if (target == null) {
+                    playFocus
+                } else {
+                    trackFocus.entries.firstOrNull { it.key.toString() == target }?.value
+                }
+                ignoreErrors { requester?.requestFocus() }
+            },
+        )
+    }
+
     // Also once the options sheet closes, which takes the focus with it. The key is kept from when it
     // opened: on closing, focus falls on Play for a moment before this runs.
-    var keyAtSheet by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(item.id, sheet == null) {
         if (sheet != null) {
             keyAtSheet = focusKey
@@ -227,7 +316,10 @@ fun MusicDetail(
                                 primary = true,
                                 modifier = Modifier
                                     .focusRequester(playFocus)
-                                    .onFocusChanged { if (it.isFocused) focusKey = null },
+                                    .onFocusChanged {
+                                        pageFocus.play = it.isFocused
+                                        if (it.isFocused) focusKey = null
+                                    },
                             )
                             // Shuffle and an instant mix next to Play, as in Jellyfin's web client.
                             if (!videosOnly) {
@@ -318,7 +410,7 @@ fun MusicDetail(
                                 )
                             }
                         }
-                        item(key = "track-" + index + "-" + track.id) {
+                        item(key = rowKeys[index]) {
                             val focus = remember(track.id) { FocusRequester() }.also { trackFocus[track.id] = it }
                             SongRow(
                                 title = track.title,
@@ -345,7 +437,15 @@ fun MusicDetail(
                                         bottom = SONG_ROW_GAP.dp,
                                     )
                                     .focusRequester(focus)
-                                    .onFocusChanged { if (it.isFocused) focusKey = track.id.toString() },
+                                    .onFocusChanged {
+                                        val key = track.id.toString()
+                                        if (it.isFocused) {
+                                            focusKey = key
+                                            pageFocus.entry = key
+                                        } else if (pageFocus.entry == key) {
+                                            pageFocus.entry = null
+                                        }
+                                    },
                             )
                         }
                     }
@@ -421,7 +521,15 @@ fun MusicDetail(
                                         .focusRequester(
                                             remember(video.id) { FocusRequester() }.also { trackFocus[video.id] = it },
                                         )
-                                        .onFocusChanged { if (it.isFocused) focusKey = video.id.toString() },
+                                        .onFocusChanged {
+                                            val key = video.id.toString()
+                                            if (it.isFocused) {
+                                                focusKey = key
+                                                pageFocus.entry = key
+                                            } else if (pageFocus.entry == key) {
+                                                pageFocus.entry = null
+                                            }
+                                        },
                                 )
                             }
                         }

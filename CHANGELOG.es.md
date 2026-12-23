@@ -13,6 +13,9 @@ only in English.
 - Glacier pregunta si sigues viendo tras 3 episodios o 90 minutos sin pulsar ninguna tecla. Puedes cambiarlo o desactivarlo en Ajustes › Reproducción
 - Las películas y los episodios se pueden añadir a listas desde su página y quitar de nuevo en la página de la lista
 
+### Correcciones
+- Al quitar un título de una lista, el foco pasa al siguiente en lugar de saltar al principio de la página
+
 ## [0.14.1] - 2026-12-23
 
 ### Correcciones

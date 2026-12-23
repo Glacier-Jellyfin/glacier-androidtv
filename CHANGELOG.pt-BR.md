@@ -15,6 +15,9 @@ only in English.
 - O Glacier pergunta se você ainda está assistindo após 3 episódios ou 90 minutos sem apertar nenhuma tecla. Altere ou desative em Configurações › Reprodução
 - Filmes e episódios podem ser adicionados a playlists pela página deles e removidos de novo na página da playlist
 
+### Correções
+- Ao remover um título de uma playlist, o foco vai para o próximo em vez de voltar ao topo da página
+
 ## [0.14.1] - 2026-12-23
 
 ### Correções

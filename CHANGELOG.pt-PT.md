@@ -15,6 +15,9 @@ only in English.
 - O Glacier pergunta se ainda estás a ver após 3 episódios ou 90 minutos sem premir nenhuma tecla. Altera ou desativa em Definições › Reprodução
 - Os filmes e episódios podem ser adicionados a listas de reprodução na respetiva página e retirados na página da lista de reprodução
 
+### Correções
+- Ao retirar um título de uma lista de reprodução, o foco passa para o seguinte em vez de ir para o topo da página
+
 ## [0.14.1] - 2026-12-23
 
 ### Correções
