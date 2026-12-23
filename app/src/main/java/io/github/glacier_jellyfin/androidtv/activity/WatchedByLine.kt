@@ -19,6 +19,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.AvatarStack
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
+import io.github.glacier_jellyfin.androidtv.ui.toAvatar
 
 /** How many names a summary spells out before it counts the rest. */
 private const val NAMED = 2

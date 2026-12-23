@@ -1,4 +1,4 @@
-package io.github.glacier_jellyfin.androidtv.parental
+package io.github.glacier_jellyfin.androidtv.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

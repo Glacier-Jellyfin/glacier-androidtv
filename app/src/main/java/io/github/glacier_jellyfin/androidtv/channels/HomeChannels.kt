@@ -21,7 +21,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.HomeScreenTitle
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.VideoFrames
 import io.github.glacier_jellyfin.androidtv.core.log.Log
-import io.github.glacier_jellyfin.androidtv.settings.UiLocale
+import io.github.glacier_jellyfin.androidtv.ui.UiLocale
 
 /**
  * Writes [HomeScreenContent] to the Android TV home screen: "Watch next" and

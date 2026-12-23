@@ -72,7 +72,6 @@ import io.github.glacier_jellyfin.androidtv.core.player.TrackControl
 import io.github.glacier_jellyfin.androidtv.diagnostics.Diagnostics
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogServer
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
-import io.github.glacier_jellyfin.androidtv.library.wantsBlurredBackdrop
 import io.github.glacier_jellyfin.androidtv.music.MusicController
 import io.github.glacier_jellyfin.androidtv.navigation.PlayerRoute
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
@@ -84,6 +83,7 @@ import io.github.glacier_jellyfin.androidtv.ui.info.StreamSwitch
 import io.github.glacier_jellyfin.androidtv.ui.info.SwitchReason
 import io.github.glacier_jellyfin.androidtv.ui.info.streamLabel
 import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackKind
+import io.github.glacier_jellyfin.androidtv.ui.wantsBlurredBackdrop
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI

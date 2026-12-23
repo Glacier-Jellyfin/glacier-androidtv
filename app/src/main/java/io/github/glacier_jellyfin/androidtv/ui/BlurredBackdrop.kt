@@ -1,4 +1,4 @@
-package io.github.glacier_jellyfin.androidtv.library
+package io.github.glacier_jellyfin.androidtv.ui
 
 import android.graphics.Bitmap
 import android.os.Build

@@ -39,6 +39,7 @@ import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.toAvatar
 import java.util.Date
 
 private const val ROW_WATCHING = "watching"

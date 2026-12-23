@@ -95,7 +95,6 @@ import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
 import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.navigation.MINI_PLAYER_END
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
-import io.github.glacier_jellyfin.androidtv.parental.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CastCard
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
@@ -120,6 +119,7 @@ import io.github.glacier_jellyfin.androidtv.ui.qualityText
 import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import io.github.glacier_jellyfin.androidtv.ui.seasonLabel
+import io.github.glacier_jellyfin.androidtv.ui.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackChip
 import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackChipContent
 import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackKind

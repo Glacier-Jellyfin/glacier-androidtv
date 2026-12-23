@@ -32,7 +32,6 @@ import io.github.glacier_jellyfin.androidtv.activity.PersonStatus
 import io.github.glacier_jellyfin.androidtv.activity.barOf
 import io.github.glacier_jellyfin.androidtv.activity.dayLabel
 import io.github.glacier_jellyfin.androidtv.activity.statusOf
-import io.github.glacier_jellyfin.androidtv.activity.toAvatar
 import io.github.glacier_jellyfin.androidtv.core.designsystem.Avatar
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierIcons
@@ -42,6 +41,7 @@ import io.github.glacier_jellyfin.androidtv.ui.info.InfoBar
 import io.github.glacier_jellyfin.androidtv.ui.info.InfoOk
 import io.github.glacier_jellyfin.androidtv.ui.info.InfoSurface
 import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
+import io.github.glacier_jellyfin.androidtv.ui.toAvatar
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

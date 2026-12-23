@@ -80,12 +80,12 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberEdgeSpec
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.library.navTitle
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
 import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.TOAST_WIDTH
+import io.github.glacier_jellyfin.androidtv.ui.navTitle
 
 /** The library kinds the server has (HomeRepository.kinds): one navigation entry each. */
 val LocalLibraryKinds = staticCompositionLocalOf { listOf(LibraryKind.Movies, LibraryKind.Shows, LibraryKind.Music) }

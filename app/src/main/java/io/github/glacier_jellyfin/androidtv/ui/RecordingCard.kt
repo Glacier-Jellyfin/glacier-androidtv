@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
-import io.github.glacier_jellyfin.androidtv.parental.showsLock
 
 /**
  * A recording on the home and favorites pages. An episode goes by its series, with

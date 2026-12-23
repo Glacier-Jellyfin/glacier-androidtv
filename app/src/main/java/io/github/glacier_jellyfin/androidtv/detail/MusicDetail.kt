@@ -68,7 +68,6 @@ import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_GAP
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_HEIGHT
 import io.github.glacier_jellyfin.androidtv.music.SongRow
 import io.github.glacier_jellyfin.androidtv.music.audioFormatText
-import io.github.glacier_jellyfin.androidtv.parental.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.CardShape
 import io.github.glacier_jellyfin.androidtv.ui.ContinueCard
 import io.github.glacier_jellyfin.androidtv.ui.FactsRow
@@ -83,6 +82,7 @@ import io.github.glacier_jellyfin.androidtv.ui.page.Title
 import io.github.glacier_jellyfin.androidtv.ui.page.crumbLevel
 import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
+import io.github.glacier_jellyfin.androidtv.ui.showsLock
 import java.util.UUID
 import kotlinx.coroutines.launch
 

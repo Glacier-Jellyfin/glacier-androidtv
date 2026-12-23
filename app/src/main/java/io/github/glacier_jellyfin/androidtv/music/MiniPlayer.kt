@@ -57,8 +57,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalReduceMotion
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusScale
-import io.github.glacier_jellyfin.androidtv.library.title
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.title
 import kotlinx.coroutines.flow.StateFlow
 
 /** The song that plays, for the [MiniPlayer]; null while no music is loaded. */

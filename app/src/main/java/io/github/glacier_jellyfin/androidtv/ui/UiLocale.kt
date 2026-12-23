@@ -1,4 +1,4 @@
-package io.github.glacier_jellyfin.androidtv.settings
+package io.github.glacier_jellyfin.androidtv.ui
 
 import android.content.Context
 import android.content.res.Configuration

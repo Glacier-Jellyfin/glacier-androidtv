@@ -1,7 +1,6 @@
 package io.github.glacier_jellyfin.androidtv.favorites
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +46,6 @@ import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.TopNav
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
-import io.github.glacier_jellyfin.androidtv.parental.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.ContinueCard
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
@@ -56,6 +54,8 @@ import io.github.glacier_jellyfin.androidtv.ui.PosterCard
 import io.github.glacier_jellyfin.androidtv.ui.RecordingCard
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
+import io.github.glacier_jellyfin.androidtv.ui.showsLock
+import io.github.glacier_jellyfin.androidtv.ui.title
 import io.github.glacier_jellyfin.androidtv.ui.yearText
 
 /** Everything marked with the heart: a row per kind, empty kinds left out. */
@@ -205,19 +205,6 @@ fun FavoritesScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: Favorites
         pinPrompt?.let { PinDialog(it, onKey = viewModel.pin::key, onDismiss = viewModel.pin::dismiss) }
     }
 }
-
-/** Heading of a row on the favorites page, also its name in Settings. */
-@get:StringRes
-val FavoriteRow.title: Int
-    get() = when (this) {
-        FavoriteRow.Movies -> R.string.library_movies
-        FavoriteRow.Shows -> R.string.library_shows
-        FavoriteRow.Episodes -> R.string.favorites_episodes
-        FavoriteRow.Albums -> R.string.scope_albums
-        FavoriteRow.Artists -> R.string.scope_artists
-        FavoriteRow.Songs -> R.string.favorites_songs
-        FavoriteRow.Recordings -> R.string.livetv_recordings
-    }
 
 /** The titles of a row; songs are [Favorites.songs]. */
 private fun Favorites.titles(row: FavoriteRow): List<MediaItem> = when (row) {

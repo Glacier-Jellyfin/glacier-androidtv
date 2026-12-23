@@ -13,7 +13,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.Accent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierTheme
 import io.github.glacier_jellyfin.androidtv.core.player.DolbyVisionProfile7
 import io.github.glacier_jellyfin.androidtv.core.player.PlaybackSetup
-import io.github.glacier_jellyfin.androidtv.settings.UiLocale
+import io.github.glacier_jellyfin.androidtv.ui.UiLocale
 
 /**
  * The playback check, in a process of its own (":playbackcheck" in the

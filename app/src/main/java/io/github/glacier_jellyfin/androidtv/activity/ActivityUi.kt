@@ -8,20 +8,17 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityTitle
-import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityUser
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
-import io.github.glacier_jellyfin.androidtv.core.designsystem.AvatarPerson
-import io.github.glacier_jellyfin.androidtv.parental.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.ContinueCard
+import io.github.glacier_jellyfin.androidtv.ui.showsLock
+import io.github.glacier_jellyfin.androidtv.ui.toAvatar
 import io.github.glacier_jellyfin.androidtv.ui.yearText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-fun ActivityUser.toAvatar() = AvatarPerson(name = name, initials = initials, imageUrl = imageUrl)
 
 /** "S1 · E3 · Name" for an episode, else the year. */
 @Composable

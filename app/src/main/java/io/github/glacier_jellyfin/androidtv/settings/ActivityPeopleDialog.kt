@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.R
-import io.github.glacier_jellyfin.androidtv.activity.toAvatar
 import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityUser
 import io.github.glacier_jellyfin.androidtv.core.designsystem.Avatar
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
@@ -43,6 +42,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
+import io.github.glacier_jellyfin.androidtv.ui.toAvatar
 
 /**
  * "Show activity from": the people of the feed, each switched on or off, with their avatar.

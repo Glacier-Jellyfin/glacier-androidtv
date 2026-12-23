@@ -45,7 +45,7 @@ import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.diagnostics.ISSUES_URL
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShare
 import io.github.glacier_jellyfin.androidtv.diagnostics.QrImage
-import io.github.glacier_jellyfin.androidtv.update.DialogMark
+import io.github.glacier_jellyfin.androidtv.ui.DialogMark
 
 /**
  * Playback failed for good: the player's own recoveries are used up. A raised card over the

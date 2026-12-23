@@ -120,9 +120,6 @@ import io.github.glacier_jellyfin.androidtv.core.updater.UpdateState
 import io.github.glacier_jellyfin.androidtv.core.updater.pending
 import io.github.glacier_jellyfin.androidtv.diagnostics.LogShareScreen
 import io.github.glacier_jellyfin.androidtv.diagnostics.PlaybackCheckActivity
-import io.github.glacier_jellyfin.androidtv.favorites.title
-import io.github.glacier_jellyfin.androidtv.library.libraryTitle
-import io.github.glacier_jellyfin.androidtv.library.navTitle
 import io.github.glacier_jellyfin.androidtv.navigation.LocalActivity
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLiveTv
@@ -135,6 +132,10 @@ import io.github.glacier_jellyfin.androidtv.player.subtitleTypeface
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.TvPlatform
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.UiLocale
+import io.github.glacier_jellyfin.androidtv.ui.libraryTitle
+import io.github.glacier_jellyfin.androidtv.ui.navTitle
+import io.github.glacier_jellyfin.androidtv.ui.title
 import io.github.glacier_jellyfin.androidtv.update.UpdateDialog
 import io.github.glacier_jellyfin.androidtv.update.megabytes
 import io.github.glacier_jellyfin.androidtv.update.message

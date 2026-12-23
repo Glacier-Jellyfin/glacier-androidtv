@@ -35,7 +35,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SystemTextInput
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.setup.InputField
+import io.github.glacier_jellyfin.androidtv.ui.InputField
 
 /** The panel of [MusicActions], over whatever page opened it. */
 @Composable

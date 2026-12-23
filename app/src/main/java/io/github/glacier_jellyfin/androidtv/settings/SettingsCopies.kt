@@ -53,8 +53,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.ModalSheet
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.update.DialogMark
-import io.github.glacier_jellyfin.androidtv.update.FactLine
+import io.github.glacier_jellyfin.androidtv.ui.DialogMark
+import io.github.glacier_jellyfin.androidtv.ui.FactLine
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
