@@ -103,7 +103,7 @@
     <ID>MaxLineLength:SegmentProbe.kt:"segment ${next + k}: answered after $answered ms, ${bytes / 1024} KiB, done after ${SystemClock.elapsedRealtime() - t0} ms (code $code)"</ID>
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel$lowering &amp;&amp; (opened.streamBitrate ?: 0) &gt;= (before.streamBitrate ?: Int.MAX_VALUE) -&gt; "the server did not give a smaller stream"</ID>
     <ID>MaxLineLength:PlayerViewModel.kt:PlayerViewModel.&lt;no name provided&gt;$"Two segments in a row loaded slower than they play (${loadEventInfo.loadDurationMs} ms for $playMs ms), measuring the link"</ID>
-    <ID>MaxLineLength:SettingsScreen.kt:is SettingRow.Movable -&gt; MovableCard(row.label, row.sub, row.checked, row.onToggle, row.moving, row.onMoving, row.onMove, row.dimmed, row.onConfigure, row.configureValue, row.configureFocus)</ID>
+    <ID>MaxLineLength:SettingCard.kt:is SettingRow.Movable -&gt; MovableCard(row.label, row.sub, row.checked, row.onToggle, row.moving, row.onMoving, row.onMove, row.dimmed, row.onConfigure, row.configureValue, row.configureFocus)</ID>
     <ID>MaxLineLength:SettingsViewModel.kt:SettingsViewModel$(start.mode == StartMode.Fixed &amp;&amp; user.serverId == start.serverId &amp;&amp; user.userId == start.userId)</ID>
     <ID>MaxLineLength:Toast.kt:top = if (MiniPlayerOnScreen.shown) (MINI_PLAYER_TOP + MINI_PLAYER_HEIGHT + 12).dp else MINI_PLAYER_TOP.dp</ID>
     <ID>MaxLineLength:TrailerViewModel.kt:TrailerViewModel$playWhenReady = true</ID>
