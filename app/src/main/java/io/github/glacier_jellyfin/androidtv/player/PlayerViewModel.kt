@@ -1868,12 +1868,13 @@ class PlayerViewModel @Inject constructor(
 
     private fun upNext(positionMs: Long, durationMs: Long): UpNextCountdown? {
         val state = _state.value
-        if (state.next == null || state.upNextDismissed || state.loading) return null
-        if (queue?.upNextPrompt == false) return null
-        val at = policy.upNextAtMs(state.segments, durationMs) ?: return null
-        if (positionMs < at) return null
-        val remaining = (durationMs - positionMs).coerceAtLeast(0)
-        return UpNextCountdown(remaining, (durationMs - at).coerceAtLeast(1))
+        val gate = UpNextGate(
+            hasNext = state.next != null,
+            dismissed = state.upNextDismissed,
+            loading = state.loading,
+            promptAllowed = queue?.upNextPrompt != false,
+        )
+        return upNextCountdown(gate, positionMs, durationMs) { policy.upNextAtMs(state.segments, durationMs) }
     }
 
     /** Once per segment; seeking back into it later plays it. */
