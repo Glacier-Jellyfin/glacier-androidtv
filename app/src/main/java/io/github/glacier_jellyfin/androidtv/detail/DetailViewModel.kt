@@ -29,11 +29,10 @@ import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackRepositor
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackSource
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackStop
 import io.github.glacier_jellyfin.androidtv.core.data.settings.RememberedTracks
-import io.github.glacier_jellyfin.androidtv.core.data.settings.ServerPreferencesRepository
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
+import io.github.glacier_jellyfin.androidtv.core.data.settings.ShowTrackMemory
 import io.github.glacier_jellyfin.androidtv.core.data.settings.closestTrack
 import io.github.glacier_jellyfin.androidtv.core.data.settings.lastTracksOf
-import io.github.glacier_jellyfin.androidtv.core.data.settings.rememberedTracks
 import io.github.glacier_jellyfin.androidtv.core.data.settings.showKey
 import io.github.glacier_jellyfin.androidtv.core.data.settings.toKey
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.runSuspendCatching
@@ -120,7 +119,7 @@ class DetailViewModel @Inject constructor(
     private val music: MusicRepository,
     private val playback: PlaybackRepository,
     private val settings: SettingsRepository,
-    private val serverPreferences: ServerPreferencesRepository,
+    private val trackMemory: ShowTrackMemory,
     private val parental: ParentalControl,
     private val ageFilter: AgeFilter,
     private val musicPlayback: MusicController,
@@ -291,14 +290,7 @@ class DetailViewModel @Inject constructor(
     private suspend fun selectionOf(details: ItemDetails, versionId: String?): TrackSelection? {
         trackSelections.get(details.item.id)?.let { return it }
         val tracks = details.tracks ?: return versionId?.let { TrackSelection(null, null, it) }
-        val preferences = serverPreferences.preferences.value ?: serverPreferences.refresh()
-        val remembered = preferences?.let {
-            rememberedTracks(
-                settings.current().showTracks[details.showKey()],
-                it,
-                tracks,
-            )
-        }
+        val remembered = trackMemory.recall(details)
         val audio = remembered?.audio ?: tracks.defaultAudio
         val subtitle = when (val index = remembered?.subtitle) {
             // Under the last title's audio, not the server's default: a forced pick stays forced under its own language.
@@ -986,7 +978,7 @@ class DetailViewModel @Inject constructor(
         val tracks = details.tracks ?: return
         val last = lastTracksOf(tracks, selection.audio, selection.subtitle)
         val key = details.showKey()
-        viewModelScope.launch { settings.update { it.copy(showTracks = it.showTracks + (key to last)) } }
+        viewModelScope.launch { trackMemory.record(key, last) }
     }
 
     /**

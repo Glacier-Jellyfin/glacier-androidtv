@@ -31,9 +31,17 @@ fun lastTracksOf(
     choices: TrackChoices,
     audio: Int?,
     subtitle: Int?,
+) = lastTracksOf(choices.audio, choices.subtitles, audio, subtitle)
+
+/** As above, for a stream's lists of tracks. */
+fun lastTracksOf(
+    audioTracks: List<Track>,
+    subtitleTracks: List<Track>,
+    audio: Int?,
+    subtitle: Int?,
 ) = LastTracks(
-    audio = choices.audio.firstOrNull { it.index == audio }?.toKey(),
-    subtitle = choices.subtitles.firstOrNull { it.index == subtitle }?.toKey(),
+    audio = audioTracks.firstOrNull { it.index == audio }?.toKey(),
+    subtitle = subtitleTracks.firstOrNull { it.index == subtitle }?.toKey(),
     subtitlesOff = subtitle == null,
 )
 

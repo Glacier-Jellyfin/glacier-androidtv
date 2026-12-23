@@ -48,16 +48,14 @@ import io.github.glacier_jellyfin.androidtv.core.data.playback.StreamBudget
 import io.github.glacier_jellyfin.androidtv.core.data.playback.SubtitleDelivery
 import io.github.glacier_jellyfin.androidtv.core.data.playback.TranscodeStatus
 import io.github.glacier_jellyfin.androidtv.core.data.playback.endOutrosAtChapters
-import io.github.glacier_jellyfin.androidtv.core.data.settings.LastTracks
 import io.github.glacier_jellyfin.androidtv.core.data.settings.MaxBitrate
-import io.github.glacier_jellyfin.androidtv.core.data.settings.ServerPreferencesRepository
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
+import io.github.glacier_jellyfin.androidtv.core.data.settings.ShowTrackMemory
 import io.github.glacier_jellyfin.androidtv.core.data.settings.StillWatchingLimit
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsets
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleStyle
-import io.github.glacier_jellyfin.androidtv.core.data.settings.rememberedTracks
+import io.github.glacier_jellyfin.androidtv.core.data.settings.lastTracksOf
 import io.github.glacier_jellyfin.androidtv.core.data.settings.showKey
-import io.github.glacier_jellyfin.androidtv.core.data.settings.toKey
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.playback.HlsSegments
 import io.github.glacier_jellyfin.androidtv.core.log.DebugOptions
 import io.github.glacier_jellyfin.androidtv.core.log.Log
@@ -203,7 +201,7 @@ class PlayerViewModel @Inject constructor(
     private val playback: PlaybackRepository,
     private val trackSelections: TrackSelections,
     private val settings: SettingsRepository,
-    private val serverPreferences: ServerPreferencesRepository,
+    private val trackMemory: ShowTrackMemory,
     private val musicPlayback: MusicController,
     private val versions: VersionChooser,
     private val diagnostics: Diagnostics,
@@ -623,18 +621,7 @@ class PlayerViewModel @Inject constructor(
                     loadExtras(d)
                 }
                 val start = startMs ?: if (fromStart) 0 else item.item.resumePositionMs
-                val remembered = if (fromLastTitle) {
-                    val preferences = serverPreferences.preferences.value ?: serverPreferences.refresh()
-                    preferences?.let {
-                        rememberedTracks(
-                            settings.current().showTracks[item.showKey()],
-                            it,
-                            item.tracks,
-                        )
-                    }
-                } else {
-                    null
-                }
+                val remembered = if (fromLastTitle) trackMemory.recall(item) else null
                 val opened = playback.open(
                     itemId,
                     start,
@@ -1673,12 +1660,8 @@ class PlayerViewModel @Inject constructor(
     private fun recordTracks(audio: Int?, subtitle: Int?) {
         val current = source ?: return
         val key = _state.value.details?.showKey() ?: return
-        val last = LastTracks(
-            audio = current.audioTracks.firstOrNull { it.index == audio }?.toKey(),
-            subtitle = current.subtitles.firstOrNull { it.track.index == subtitle }?.track?.toKey(),
-            subtitlesOff = subtitle == null,
-        )
-        viewModelScope.launch { settings.update { it.copy(showTracks = it.showTracks + (key to last)) } }
+        val last = lastTracksOf(current.audioTracks, current.subtitles.map { it.track }, audio, subtitle)
+        viewModelScope.launch { trackMemory.record(key, last) }
     }
 
     fun togglePlay() {
