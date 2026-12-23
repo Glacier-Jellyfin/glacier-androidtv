@@ -8,8 +8,8 @@ Without it the server has to transcode such audio tracks.
 
 The Java sources, `src/main/jni/ffmpeg_jni.cc` and `src/main/jni/CMakeLists.txt`
 are Media3's `decoder_ffmpeg` module, copied unchanged from
-[androidx/media](https://github.com/androidx/media/tree/1.11.1/libraries/decoder_ffmpeg)
-at tag `1.11.1` (Apache License 2.0), except for the include path in
+[androidx/media](https://github.com/androidx/media/tree/1.11.2/libraries/decoder_ffmpeg)
+at tag `1.11.2` (Apache License 2.0), except for the include path in
 `CMakeLists.txt`. Media3 does not publish this module as an artifact. Keep it
 at the same version as the Media3 dependency in `gradle/libs.versions.toml`;
 the package name must stay `androidx.media3.decoder.ffmpeg` so that
