@@ -51,6 +51,7 @@ import io.github.glacier_jellyfin.androidtv.navigation.routeFor
 import io.github.glacier_jellyfin.androidtv.parental.PinGate
 import io.github.glacier_jellyfin.androidtv.player.VersionChooser
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackKind
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.random.Random
@@ -68,8 +69,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-enum class TrackKind { Audio, Subtitles, Version }
 
 data class DetailState(
     val loading: Boolean = true,

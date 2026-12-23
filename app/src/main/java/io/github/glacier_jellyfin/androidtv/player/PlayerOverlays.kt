@@ -77,11 +77,11 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayback
-import io.github.glacier_jellyfin.androidtv.detail.TrackKind
-import io.github.glacier_jellyfin.androidtv.detail.TrackPanel
-import io.github.glacier_jellyfin.androidtv.detail.trackOptions
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.osd.formatTime
+import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackKind
+import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackPanel
+import io.github.glacier_jellyfin.androidtv.ui.tracks.trackOptions
 
 /** The detail page's track sheet, applied immediately while playing. */
 @Composable
