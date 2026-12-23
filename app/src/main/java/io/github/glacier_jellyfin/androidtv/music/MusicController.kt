@@ -799,16 +799,7 @@ class MusicController @Inject constructor(
     private fun resolveAhead() {
         val s = _state.value
         if (s.radio != null || s.queue.isEmpty()) return
-        (0..LOOKAHEAD)
-            .mapNotNull { step ->
-                val i = s.index + step
-                when {
-                    i < s.queue.size -> i
-                    s.repeat == RepeatMode.All -> i % s.queue.size
-                    else -> null
-                }
-            }
-            .distinct()
+        MusicQueue.ahead(s.index, s.queue.size, s.repeat == RepeatMode.All, LOOKAHEAD)
             .forEach { open(s.queue[it]) }
     }
 
@@ -1045,19 +1036,13 @@ class MusicController @Inject constructor(
         }
         sources = sources + songSources(entries)
         val current = _state.value
-        val at = if (next) (current.index + 1).coerceAtMost(current.queue.size) else current.queue.size
-        p.addMediaItems(at, entries.map(::mediaItem))
-        // The source order (for shuffle off) takes them at the same place relative to the current song.
-        val orderAt = if (next) {
-            sourceOrder.indexOf(current.queue.getOrNull(current.index)).let { if (it < 0) sourceOrder.size else it + 1 }
-        } else {
-            sourceOrder.size
-        }
-        sourceOrder = sourceOrder.take(orderAt) + entries + sourceOrder.drop(orderAt)
-        _state.update { it.copy(queue = it.queue.take(at) + entries + it.queue.drop(at)) }
+        val inserted = MusicQueue.insert(current.queue, sourceOrder, current.index, entries, next)
+        p.addMediaItems(inserted.at, entries.map(::mediaItem))
+        sourceOrder = inserted.sourceOrder
+        _state.update { it.copy(queue = inserted.queue) }
         // A queue that had run out goes on with the new songs.
         if (ended) {
-            p.seekTo(at, 0)
+            p.seekTo(inserted.at, 0)
             p.play()
         }
         resolveAhead()
@@ -1083,13 +1068,9 @@ class MusicController @Inject constructor(
     fun moveNext(index: Int) {
         val p = activePlayer ?: return
         val current = _state.value
-        if (index == current.index || index !in current.queue.indices) return
-        // Taking out a song before the current one shifts the current one up.
-        val target = if (index < current.index) current.index else current.index + 1
-        if (target == index) return
-        p.moveMediaItem(index, target)
-        val queue = current.queue.toMutableList().apply { add(target, removeAt(index)) }
-        _state.update { it.copy(queue = queue, index = p.currentMediaItemIndex) }
+        val move = MusicQueue.moveNext(current.queue, index, current.index) ?: return
+        p.moveMediaItem(index, move.target)
+        _state.update { it.copy(queue = move.queue, index = p.currentMediaItemIndex) }
         resolveAhead()
     }
 

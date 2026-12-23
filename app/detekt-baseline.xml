@@ -38,7 +38,6 @@
     <ID>CyclomaticComplexMethod:PlayerViewModel.kt:PlayerViewModel$private suspend fun probeSegments</ID>
     <ID>ExplicitItLambdaMultipleParameters:Anonymizer.kt:Anonymizer${ result, it -&gt; it.pattern.replace(result, it.label) }</ID>
     <ID>ExplicitItLambdaMultipleParameters:LiveTvPlayerScreen.kt:{ _, it -&gt; it.id }</ID>
-    <ID>ForEachOnRange:MusicController.kt:MusicController$(0..LOOKAHEAD) .mapNotNull { step -&gt; val i = s.index + step when { i &lt; s.queue.size -&gt; i s.repeat == RepeatMode.All -&gt; i % s.queue.size else -&gt; null } } .distinct()</ID>
     <ID>Kdoc:LiveTvPlayerScreen.kt:/** Moves the knob; the buttons -10/+30 do it too, without taking the keys to the bar. */</ID>
     <ID>Kdoc:PlayerViewModel.kt:PlayerUiState$/** The last completed changes of stream of this title (hand overs and moves between tiers), newest last. */</ID>
     <ID>Kdoc:PlayerViewModel.kt:PlayerViewModel.Companion$/** A ladder's buffer is judged from this long after the start. */</ID>
