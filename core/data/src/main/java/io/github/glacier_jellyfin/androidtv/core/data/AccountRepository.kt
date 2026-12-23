@@ -107,10 +107,6 @@ class AccountRepository @Inject constructor(private val store: DataStore<Account
         store.updateData { it.withServerReplaced(oldId, server, kept, now()) }
     }
 
-    suspend fun removeServer(serverId: String) {
-        store.updateData { it.withoutServer(serverId) }
-    }
-
     private fun now() = System.currentTimeMillis()
 
     private companion object {

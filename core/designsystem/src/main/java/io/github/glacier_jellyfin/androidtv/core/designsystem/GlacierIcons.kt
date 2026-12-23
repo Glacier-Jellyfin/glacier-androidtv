@@ -25,7 +25,6 @@ object GlacierIcons {
         "M8 12h.01", "M12 12h.01", "M16 12h.01",
         "M7 16h10",
     )
-    val Shift = icon("M9 18v-6H5l7-7 7 7h-4v6H9z")
     val Server = icon(
         "M5 3h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
         "M5 14h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z",

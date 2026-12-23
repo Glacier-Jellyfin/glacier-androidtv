@@ -1,12 +1,9 @@
 package io.github.glacier_jellyfin.androidtv.core.data.media
 
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 /**
  * Audio and subtitle stream picked on a detail page; subtitle null means off.
@@ -25,10 +22,11 @@ data class TrackSelection(
  */
 @Singleton
 class TrackSelections @Inject constructor() {
-    private val _selections = MutableStateFlow<Map<UUID, TrackSelection>>(emptyMap())
-    val selections: StateFlow<Map<UUID, TrackSelection>> = _selections.asStateFlow()
+    private val selections = ConcurrentHashMap<UUID, TrackSelection>()
 
-    fun set(itemId: UUID, selection: TrackSelection) = _selections.update { it + (itemId to selection) }
+    fun set(itemId: UUID, selection: TrackSelection) {
+        selections[itemId] = selection
+    }
 
-    fun get(itemId: UUID): TrackSelection? = _selections.value[itemId]
+    fun get(itemId: UUID): TrackSelection? = selections[itemId]
 }

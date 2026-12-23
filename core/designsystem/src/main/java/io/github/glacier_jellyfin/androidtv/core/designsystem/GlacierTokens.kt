@@ -58,8 +58,3 @@ object GlacierShapes {
     val RadiusMd = 14.dp
     val RadiusLg = 22.dp
 }
-
-object GlacierElevation {
-    val Blur1 = 14.dp
-    val Blur2 = 28.dp
-}

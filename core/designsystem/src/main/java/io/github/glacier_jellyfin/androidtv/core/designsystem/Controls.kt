@@ -6,7 +6,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -175,21 +174,6 @@ fun PillButton(
             }
         }
     }
-}
-
-/** Translucent panel (glass level 1), e.g. the "Examples" and "Note" cards. */
-@Composable
-fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(GlacierShapes.RadiusMd)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(GlacierColors.GlassFill)
-            .border(1.dp, GlacierColors.GlassBorder, shape)
-            .padding(28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content,
-    )
 }
 
 /** Small tinted chip, e.g. "Step 1 of 2". */
