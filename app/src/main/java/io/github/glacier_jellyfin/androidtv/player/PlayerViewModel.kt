@@ -495,19 +495,39 @@ class PlayerViewModel @Inject constructor(
                 Log.w(TAG, "Playback failed during a hand over, giving it up", error)
                 dropHandover(restore = false)
             }
-            val current = source
-            // Some fMP4 segments from the server start at a negative time, which Media3 cannot read.
-            if (current != null && current.fmp4Segments && segments == null && error.errorCode in FMP4_ERRORS) {
+            if (recover(error)) return
+            Log.w(TAG, "Playback failed", error)
+            source?.let { playback.reportStopped(it, currentPositionMs(), failed = true) }
+            fail(error.failureCode(), onDevice = error.isDeviceFailure())
+        }
+    }
+
+    /** Tries the way out of a playback error that [reactionTo] names; false when playback has failed. */
+    private fun recover(error: PlaybackException): Boolean {
+        val current = source
+        val player = _state.value.player
+        val controller = tiers
+        val reaction = reactionTo(
+            FailedPlayback(
+                errorCode = error.errorCode,
+                outputFailure = error.isOutputFailure(),
+                hasPlayer = player != null,
+                fmp4Segments = current?.fmp4Segments == true,
+                segmentsForced = segments != null,
+                hasTiers = controller != null,
+                outputRecoveries = outputRecoveries,
+                linkRetries = linkRetries,
+            ),
+        )
+        return when (reaction) {
+            PlaybackErrorReaction.AskForTsSegments -> {
                 Log.w(TAG, "Reading fMP4 segments failed, asking for MPEG-TS", error)
                 segments = HlsSegments.Ts
                 reopen(audio = _state.value.audioIndex, subtitle = _state.value.subtitleIndex)
-                return
+                true
             }
-            // While the TV changes picture mode it drops the audio link for a moment, which kills the AudioTrack,
-            // and Fire TV's decoder can refuse the new video surface. A fresh player plays on once the switch is over.
-            // Preparing the old one again can leave it stuck.
-            val player = _state.value.player
-            if (player != null && error.isOutputFailure() && outputRecoveries < MAX_OUTPUT_RECOVERIES) {
+
+            PlaybackErrorReaction.ReopenAfterOutputFailure -> {
                 outputRecoveries++
                 Log.w(TAG, "Output failed, opening again ($outputRecoveries)", error)
                 _state.update { it.copy(loading = true) }
@@ -520,28 +540,22 @@ class PlayerViewModel @Inject constructor(
                         )
                     }
                 }
-                return
+                true
             }
-            // The tiers of a ladder: a segment that did not come in time is tried again, and the link is measured, before it
-            // is an error. A move to another tier waits for that measurement.
-            val controller = tiers
-            if (controller != null && player != null && error.errorCode in LINK_ERRORS &&
-                linkRetries < MAX_LINK_RETRIES
-            ) {
+
+            PlaybackErrorReaction.RetrySegment -> {
                 linkRetries++
                 Log.w(TAG, "A segment did not come in time, trying again ($linkRetries)", error)
-                viewModelScope.launch { checkLink(controller) }
-                player.prepare()
-                return
+                controller?.let { viewModelScope.launch { checkLink(it) } }
+                player?.prepare()
+                true
             }
-            // A link too slow for the stream ends in a timeout or a closed connection: a smaller stream first.
-            if (error.errorCode in LINK_ERRORS && lowerQuality()) {
-                Log.w(TAG, "The link failed the stream, trying a smaller one", error)
-                return
+
+            PlaybackErrorReaction.TrySmallerStream -> lowerQuality().also { lowered ->
+                if (lowered) Log.w(TAG, "The link failed the stream, trying a smaller one", error)
             }
-            Log.w(TAG, "Playback failed", error)
-            source?.let { playback.reportStopped(it, currentPositionMs(), failed = true) }
-            fail(error.failureCode(), onDevice = error.isDeviceFailure())
+
+            PlaybackErrorReaction.Fail -> false
         }
     }
 
