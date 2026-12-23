@@ -105,7 +105,6 @@ import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.navigation.MINI_PLAYER_END
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.parental.showsLock
-import io.github.glacier_jellyfin.androidtv.player.serverCodecText
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.DetailBackdrop
@@ -118,6 +117,7 @@ import io.github.glacier_jellyfin.androidtv.ui.MediaRow
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.info.serverCodecText
 import io.github.glacier_jellyfin.androidtv.ui.isInsertedSpecial
 import io.github.glacier_jellyfin.androidtv.ui.qualityText
 import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld

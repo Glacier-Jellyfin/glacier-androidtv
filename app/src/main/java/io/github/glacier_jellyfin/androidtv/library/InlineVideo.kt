@@ -12,8 +12,8 @@ import io.github.glacier_jellyfin.androidtv.core.log.Log
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayback
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayer
 import io.github.glacier_jellyfin.androidtv.core.player.StreamRequest
-import io.github.glacier_jellyfin.androidtv.player.DecoderInfo
-import io.github.glacier_jellyfin.androidtv.player.DecoderListener
+import io.github.glacier_jellyfin.androidtv.ui.info.DecoderInfo
+import io.github.glacier_jellyfin.androidtv.ui.info.DecoderListener
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

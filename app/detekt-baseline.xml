@@ -152,8 +152,7 @@
     <ID>TooManyFunctions:MusicActions.kt:MusicActions</ID>
     <ID>TooManyFunctions:MusicController.kt:MusicController</ID>
     <ID>TooManyFunctions:MusicPlayerViewModel.kt:MusicPlayerViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:PlayerInfo.kt:io.github.glacier_jellyfin.androidtv.player.PlayerInfo.kt</ID>
-    <ID>TooManyFunctions:PlayerStats.kt:io.github.glacier_jellyfin.androidtv.player.PlayerStats.kt</ID>
+    <ID>TooManyFunctions:PlayerStats.kt:io.github.glacier_jellyfin.androidtv.ui.info.PlayerStats.kt</ID>
     <ID>TooManyFunctions:PlayerViewModel.kt:PlayerViewModel : ViewModel</ID>
     <ID>TooManyFunctions:SettingsControls.kt:io.github.glacier_jellyfin.androidtv.settings.SettingsControls.kt</ID>
     <ID>TooManyFunctions:SettingsViewModel.kt:SettingsViewModel : ViewModel</ID>

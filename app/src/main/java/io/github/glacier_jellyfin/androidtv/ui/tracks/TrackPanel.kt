@@ -55,7 +55,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.player.SectionLabel
+import io.github.glacier_jellyfin.androidtv.ui.info.SectionLabel
 import kotlinx.coroutines.launch
 
 /** The design's track sheet: pick an audio or subtitle stream; Back closes without change. */

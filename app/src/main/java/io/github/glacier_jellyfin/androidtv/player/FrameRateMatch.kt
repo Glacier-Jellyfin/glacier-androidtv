@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.core.content.ContextCompat
 import io.github.glacier_jellyfin.androidtv.core.log.Log
+import io.github.glacier_jellyfin.androidtv.ui.info.frameRateMatches
+import io.github.glacier_jellyfin.androidtv.ui.info.refreshText
 import kotlin.math.abs
 
 /** One picture mode of the TV, as far as matching cares. */

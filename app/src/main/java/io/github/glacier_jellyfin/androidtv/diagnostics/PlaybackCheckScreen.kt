@@ -50,9 +50,9 @@ import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.core.player.CheckResult
 import io.github.glacier_jellyfin.androidtv.core.player.CheckSample
 import io.github.glacier_jellyfin.androidtv.core.player.PlaybackCheck
-import io.github.glacier_jellyfin.androidtv.player.InfoOk
-import io.github.glacier_jellyfin.androidtv.player.InfoWarn
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
+import io.github.glacier_jellyfin.androidtv.ui.info.InfoOk
+import io.github.glacier_jellyfin.androidtv.ui.info.InfoWarn
 
 /**
  * Settings › System › Check playback, full screen like the log download: what

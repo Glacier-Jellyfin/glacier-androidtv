@@ -76,6 +76,13 @@ import io.github.glacier_jellyfin.androidtv.library.wantsBlurredBackdrop
 import io.github.glacier_jellyfin.androidtv.music.MusicController
 import io.github.glacier_jellyfin.androidtv.navigation.PlayerRoute
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.info.AudioOutput
+import io.github.glacier_jellyfin.androidtv.ui.info.DecoderListener
+import io.github.glacier_jellyfin.androidtv.ui.info.LinkCheck
+import io.github.glacier_jellyfin.androidtv.ui.info.StreamLabel
+import io.github.glacier_jellyfin.androidtv.ui.info.StreamSwitch
+import io.github.glacier_jellyfin.androidtv.ui.info.SwitchReason
+import io.github.glacier_jellyfin.androidtv.ui.info.streamLabel
 import io.github.glacier_jellyfin.androidtv.ui.tracks.TrackKind
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -106,9 +113,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** The next test of the link: due at [atMs] (`SystemClock.elapsedRealtime`), or [running] now. */
-data class LinkCheck(val atMs: Long, val running: Boolean = false)
 
 data class PlayerUiState(
     val details: ItemDetails? = null,

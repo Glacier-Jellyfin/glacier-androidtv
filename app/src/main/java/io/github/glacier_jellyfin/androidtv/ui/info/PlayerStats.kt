@@ -1,4 +1,4 @@
-package io.github.glacier_jellyfin.androidtv.player
+package io.github.glacier_jellyfin.androidtv.ui.info
 
 import android.content.Context
 import android.os.Build

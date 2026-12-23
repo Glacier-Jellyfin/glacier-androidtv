@@ -1,4 +1,4 @@
-package io.github.glacier_jellyfin.androidtv.player
+package io.github.glacier_jellyfin.androidtv.ui.info
 
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackMethod
 import io.github.glacier_jellyfin.androidtv.core.player.HandOverProgress
@@ -73,23 +73,6 @@ data class SwitchReason(
         const val MEGA = 1_000_000.0
     }
 }
-
-/** The reason of a step to another stream; no trigger is the way back, which the recovered link allows. */
-internal fun switchReason(
-    trigger: HandoverTrigger?,
-    linkBps: Int? = null,
-    needBps: Int? = null,
-) = SwitchReason(
-    when (trigger) {
-        HandoverTrigger.Link -> SwitchCause.LinkSlow
-        HandoverTrigger.Draining -> SwitchCause.Draining
-        HandoverTrigger.Stalls -> SwitchCause.Stalls
-        HandoverTrigger.Throughput -> SwitchCause.Throughput
-        null -> SwitchCause.LinkRecovered
-    },
-    linkBps,
-    needBps,
-)
 
 /**
  * A pending change of stream: a hand over between the file and a transcode. [atMs] is where in the title it happens.

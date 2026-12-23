@@ -1,4 +1,4 @@
-package io.github.glacier_jellyfin.androidtv.player
+package io.github.glacier_jellyfin.androidtv.ui.info
 
 import androidx.media3.common.MimeTypes
 import io.github.glacier_jellyfin.androidtv.core.data.playback.SourceAudio

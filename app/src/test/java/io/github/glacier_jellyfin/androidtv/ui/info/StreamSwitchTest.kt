@@ -1,7 +1,9 @@
-package io.github.glacier_jellyfin.androidtv.player
+package io.github.glacier_jellyfin.androidtv.ui.info
 
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackMethod
 import io.github.glacier_jellyfin.androidtv.core.player.HandOverProgress
+import io.github.glacier_jellyfin.androidtv.player.HandoverTrigger
+import io.github.glacier_jellyfin.androidtv.player.switchReason
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
