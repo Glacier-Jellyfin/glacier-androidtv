@@ -29,18 +29,16 @@ its language is one of them.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### New
 - Search has its own button for voice search. It appears on TVs with speech recognition, not on Fire TV
 - Glacier asks if you are still watching after 3 episodes or 90 minutes without a key press. Change it or switch it off under Settings › Playback
 - Movies and episodes can be added to playlists from their page, and taken out again on the playlist's page
 
 ### Fixed
-- Removing a title from a playlist moves the focus to the next one instead of the top of the page
-
-## [0.14.1] - 2026-12-23
-
-### Fixed
 - Glacier no longer crashes at startup when the server lists a title twice (#68)
+- Removing a title from a playlist moves the focus to the next one instead of the top of the page
 
 ## [0.14.0] - 2026-12-17
 

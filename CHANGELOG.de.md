@@ -7,18 +7,16 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Neu
 - Die Suche hat einen eigenen Knopf für die Sprachsuche. Er erscheint auf Fernsehern mit Spracherkennung, nicht auf Fire TV
 - Glacier fragt nach 3 Folgen oder 90 Minuten ohne Tastendruck, ob du noch schaust. Unter Einstellungen › Wiedergabe kannst du das ändern oder ausschalten
 - Filme und Folgen lassen sich auf ihrer Seite zu Wiedergabelisten hinzufügen und auf der Seite der Wiedergabeliste wieder entfernen
 
 ### Behoben
-- Nach dem Entfernen aus einer Wiedergabeliste springt der Fokus auf den nächsten Titel statt nach oben
-
-## [0.14.1] - 2026-12-23
-
-### Behoben
 - Glacier stürzt beim Start nicht mehr ab, wenn der Server einen Titel doppelt liefert (#68)
+- Nach dem Entfernen aus einer Wiedergabeliste springt der Fokus auf den nächsten Titel statt nach oben
 
 ## [0.14.0] - 2026-12-17
 
