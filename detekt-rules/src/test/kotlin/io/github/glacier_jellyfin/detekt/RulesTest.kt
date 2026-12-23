@@ -1,11 +1,30 @@
 package io.github.glacier_jellyfin.detekt
 
 import dev.detekt.api.Config
+import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RulesTest {
+    private val featureImports = FeatureImports(
+        TestConfig(
+            "root" to "app",
+            "shared" to listOf("R", "core", "ui"),
+            "unrestricted" to listOf("core", "navigation"),
+            "allowed" to listOf("home -> parental"),
+        ),
+    )
+
+    private fun importFindings(from: String, imported: String) = featureImports.lint(
+        """
+            package $from
+
+            import $imported
+        """.trimIndent(),
+        compile = false,
+    )
+
     private fun whenFindings(code: String) = WhenConditionPerLine(Config.empty).lint(code, compile = false)
 
     private fun operandFindings(code: String) = DanglingShortOperand(Config.empty).lint(code, compile = false)
@@ -460,5 +479,39 @@ class RulesTest {
             )
         """.trimIndent()
         assertEquals(0, danglingFindings(code).size)
+    }
+
+    @Test
+    fun `an allowed dependency and shared packages pass`() {
+        assertEquals(0, importFindings("app.home", "app.parental.PinDialog").size)
+        assertEquals(0, importFindings("app.home", "app.ui.Artwork").size)
+        assertEquals(0, importFindings("app.home", "app.R").size)
+        assertEquals(0, importFindings("app.home", "androidx.compose.runtime.Composable").size)
+    }
+
+    @Test
+    fun `a dependency that is not listed is reported`() {
+        assertEquals(1, importFindings("app.home", "app.player.PlayerScreen").size)
+        assertEquals(1, importFindings("app.parental", "app.home.HomeScreen").size)
+    }
+
+    @Test
+    fun `ui imports no feature`() {
+        assertEquals(1, importFindings("app.ui", "app.player.PlayerScreen").size)
+        assertEquals(1, importFindings("app.ui.info", "app.parental.PinDialog").size)
+    }
+
+    @Test
+    fun `the own package and its sub-packages pass`() {
+        assertEquals(0, importFindings("app.player", "app.player.PlayerScreen").size)
+        assertEquals(0, importFindings("app.ui.info", "app.ui.osd.formatTime").size)
+        assertEquals(0, importFindings("app.ui", "app.ui.info.Tone").size)
+    }
+
+    @Test
+    fun `navigation, the root package and core modules are not restricted`() {
+        assertEquals(0, importFindings("app.navigation", "app.player.PlayerScreen").size)
+        assertEquals(0, importFindings("app", "app.player.PlayerScreen").size)
+        assertEquals(0, importFindings("app.core.data", "app.player.PlayerScreen").size)
     }
 }

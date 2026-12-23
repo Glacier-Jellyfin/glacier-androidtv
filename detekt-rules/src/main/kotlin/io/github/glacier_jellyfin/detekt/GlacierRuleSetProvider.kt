@@ -9,6 +9,6 @@ class GlacierRuleSetProvider : RuleSetProvider {
 
     override fun instance(): RuleSet = RuleSet(
         ruleSetId,
-        listOf(::WhenConditionPerLine, ::DanglingShortArguments, ::DanglingShortOperand),
+        listOf(::WhenConditionPerLine, ::DanglingShortArguments, ::DanglingShortOperand, ::FeatureImports),
     )
 }

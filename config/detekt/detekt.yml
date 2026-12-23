@@ -89,3 +89,42 @@ glacier:
     active: true
   DanglingShortOperand:
     active: true
+  # The app's feature packages import each other only along the one-way
+  # dependencies in `allowed`. Keep the list sorted and free of cycles.
+  FeatureImports:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**']
+    root: 'io.github.glacier_jellyfin.androidtv'
+    shared: ['BuildConfig', 'MainActivity', 'R', 'core', 'navigation', 'ui']
+    unrestricted: ['core', 'navigation']
+    allowed:
+      - 'activity -> parental'
+      - 'detail -> activity'
+      - 'detail -> music'
+      - 'detail -> parental'
+      - 'detail -> player'
+      - 'detail -> seerr'
+      - 'favorites -> activity'
+      - 'favorites -> music'
+      - 'favorites -> parental'
+      - 'home -> activity'
+      - 'home -> channels'
+      - 'home -> music'
+      - 'home -> parental'
+      - 'home -> settings'
+      - 'home -> update'
+      - 'library -> activity'
+      - 'library -> music'
+      - 'livetv -> music'
+      - 'player -> activity'
+      - 'player -> diagnostics'
+      - 'player -> music'
+      - 'profiles -> parental'
+      - 'profiles -> setup'
+      - 'search -> activity'
+      - 'search -> seerr'
+      - 'settings -> diagnostics'
+      - 'settings -> parental'
+      - 'settings -> player'
+      - 'settings -> update'
+      - 'trailer -> music'
