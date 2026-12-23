@@ -11,7 +11,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.LoadEventInfo
@@ -1989,9 +1988,6 @@ class PlayerViewModel @Inject constructor(
         /** The server's "no subtitles". */
         const val NO_SUBTITLE = -1
 
-        /** How Media3 reports a segment it cannot parse; the negative start time arrives as an unexpected loader failure. */
-        const val MAX_OUTPUT_RECOVERIES = 3
-
         /** Long enough for the TV to finish switching its picture mode. */
         const val OUTPUT_RECOVERY_DELAY_MS = 1_500L
 
@@ -2005,9 +2001,6 @@ class PlayerViewModel @Inject constructor(
         /** Playing this close to the point of a hand over, the wait for the new stream is the hand over, not a stall. */
         const val HANDOVER_EDGE_MS = 2_000L
 
-        /** Media3 tries a segment several times itself before an error reaches here, each with the long timeout. */
-        const val MAX_LINK_RETRIES = 3
-
         /** The segment probe (debug): when it runs after the first picture, how long a segment is, how many it asks for. */
         const val PROBE_DELAY_MS = 25_000L
         const val PROBE_SEGMENT_MS = 10_000L
@@ -2018,13 +2011,6 @@ class PlayerViewModel @Inject constructor(
         /** A new stream must show a picture within this time. */
         const val STARTUP_MS = 20_000L
         const val TRANSCODE_STARTUP_MS = 75_000L
-
-        /** Errors of a connection that cannot keep up. */
-        val LINK_ERRORS = setOf(
-            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-        )
 
         /** Seconds ahead below which the buffer counts as nearly empty, and above which as recovered. */
         const val BUFFER_LOW_MS = 4_000L
@@ -2060,24 +2046,6 @@ class PlayerViewModel @Inject constructor(
 
         /** Smaller streams one title may move to: 70 %, 49 %, 34 % of the first. */
         const val MAX_QUALITY_STEPS = 3
-
-        /** A dead AudioTrack, or a runtime error such as a decoder refusing its new surface or a player stuck after either. */
-        @OptIn(UnstableApi::class)
-        fun PlaybackException.isOutputFailure() = errorCode == PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED ||
-            errorCode == PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED ||
-            (this is ExoPlaybackException && type == ExoPlaybackException.TYPE_UNEXPECTED)
-
-        /** E.g. "DECODER_INIT_FAILED (4001)". */
-        fun PlaybackException.failureCode() = "${errorCodeName.removePrefix("ERROR_CODE_")} ($errorCode)"
-
-        /** A decoder or the audio output failed (Media3's 4xxx and 5xxx codes), not the network or the server. */
-        fun PlaybackException.isDeviceFailure() = errorCode in
-            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED until PlaybackException.ERROR_CODE_DRM_UNSPECIFIED
-        val FMP4_ERRORS = setOf(
-            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
-            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
-        )
     }
 }
 
