@@ -14,7 +14,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
-import androidx.media3.common.Timeline
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
@@ -25,11 +24,9 @@ import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.audio.AudioCapabilities
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
@@ -40,12 +37,9 @@ import androidx.media3.exoplayer.source.ForwardingMediaSourceFactory
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
-import androidx.media3.exoplayer.upstream.BandwidthMeter
-import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.ui.SubtitleView
@@ -639,93 +633,6 @@ class GlacierPlayback(
     }
 }
 
-/**
- * The load control of a title, set as the builder of [GlacierPlayer.create] does it (min = max buffer, time not over size). Media3
- * preloads the next item of the playlist only while no player loads, which the stream that plays always does on a link slower
- * than the stream; during a hand over ([GlacierPlayback.handOver]) it is wanted at once, and the stream that plays stops
- * loading a little beyond the hand over point, so the connection goes to the one that is loaded ahead.
- */
-@OptIn(UnstableApi::class)
-class HandoverLoadControl(
-    minBufferMs: Int,
-    maxBufferMs: Int,
-    bufferForPlaybackMs: Int,
-    bufferForPlaybackAfterRebufferMs: Int,
-    targetBufferBytes: Int,
-) : DefaultLoadControl(
-    DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
-    minBufferMs,
-    minBufferMs,
-    maxBufferMs,
-    maxBufferMs,
-    bufferForPlaybackMs,
-    bufferForPlaybackMs,
-    bufferForPlaybackAfterRebufferMs,
-    bufferForPlaybackAfterRebufferMs,
-    targetBufferBytes,
-    false,
-    false,
-    DefaultLoadControl.DEFAULT_BACK_BUFFER_DURATION_MS,
-    DefaultLoadControl.DEFAULT_RETAIN_BACK_BUFFER_FROM_KEYFRAME,
-) {
-    /** Set while a stream waits to take over; read on the playback thread. */
-    @Volatile
-    var preloadNext = false
-        private set
-
-    /** The position in the playing item (ms) beyond which it loads no more while [preloadNext]. */
-    @Volatile
-    private var stopAtMs = Long.MAX_VALUE
-
-    /**
-     * How much of the stream that waits is loaded, in ms from its start. Media3 asks when the stream is between two loads (after
-     * a segment of a ladder, every few hundred KB of a file), which is how often this moves.
-     */
-    @Volatile
-    var preloadedMs = 0L
-        private set
-
-    internal fun beginPreloading(untilPlayingMs: Long) {
-        preloadedMs = 0
-        stopAtMs = untilPlayingMs
-        preloadNext = true
-    }
-
-    internal fun endPreloading() {
-        preloadNext = false
-        stopAtMs = Long.MAX_VALUE
-        preloadedMs = 0
-    }
-
-    override fun shouldContinuePreloading(
-        playerId: PlayerId,
-        timeline: Timeline,
-        mediaPeriodId: MediaPeriodId,
-        bufferedDurationUs: Long,
-    ): Boolean {
-        if (!preloadNext) return super.shouldContinuePreloading(playerId, timeline, mediaPeriodId, bufferedDurationUs)
-        // What is passed as the buffered duration is the buffered position of the period: its position in its item, once the
-        // start of the item (the clipping start, which is where the period starts) is taken off. Nothing before it is prepared.
-        val period = timeline.getPeriodByUid(mediaPeriodId.periodUid, Timeline.Period())
-        preloadedMs = when (bufferedDurationUs) {
-            C.TIME_END_OF_SOURCE -> Long.MAX_VALUE
-            else -> ((bufferedDurationUs + period.positionInWindowUs) / 1000).coerceAtLeast(0)
-        }
-        return true
-    }
-
-    override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
-        val loads = super.shouldContinueLoading(parameters)
-        if (!loads || stopAtMs == Long.MAX_VALUE) return loads
-        val period = parameters.timeline.getPeriodByUid(parameters.mediaPeriodId.periodUid, Timeline.Period())
-        // Only the playing item (the first); the one that waits is preloaded, and takes the connection.
-        if (period.windowIndex != 0) return true
-        val bufferedUntilMs =
-            (parameters.playbackPositionUs + period.positionInWindowUs + parameters.bufferedDurationUs) / 1000
-        return bufferedUntilMs < stopAtMs
-    }
-}
-
 /** Creates the ExoPlayers for video and music, set up for TV playback. */
 object GlacierPlayer {
 
@@ -1233,35 +1140,5 @@ object GlacierPlayer {
         "vtt", "webvtt" -> MimeTypes.TEXT_VTT
         "ttml" -> MimeTypes.APPLICATION_TTML
         else -> MimeTypes.APPLICATION_SUBRIP
-    }
-}
-
-/**
- * Media3's speed meter, with an estimate the app can set (see [GlacierPlayback.steer]); it measures on as usual, so
- * the info panel still shows what the link did.
- */
-@UnstableApi
-class SteeredBandwidthMeter(private val real: BandwidthMeter) : BandwidthMeter by real {
-
-    @Volatile
-    private var steered = 0L
-
-    /** The estimate that makes Media3 take the tier of [bitrate]: its share of it just fits, the next tier up does not. */
-    fun steer(bitrate: Int) {
-        steered = (bitrate * 1.05 / GlacierPlayer.STEER_FRACTION).toLong()
-    }
-
-    /** Back to Media3's own estimate. */
-    fun unsteer() {
-        steered = 0
-    }
-
-    override fun getBitrateEstimate(): Long = steered.takeIf { it > 0 } ?: real.bitrateEstimate
-
-    /** A transcode answers late for every segment; Media3 would take that off the speed it allows a tier. */
-    override fun getTimeToFirstByteEstimateUs(): Long = if (steered > 0) {
-        C.TIME_UNSET
-    } else {
-        real.timeToFirstByteEstimateUs
     }
 }
