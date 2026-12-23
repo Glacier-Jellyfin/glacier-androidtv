@@ -10,18 +10,16 @@ only in English.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Novidades
 - A pesquisa tem um botão próprio para a pesquisa por voz. Aparece em televisores com reconhecimento de fala, não no Fire TV
 - O Glacier pergunta se ainda estás a ver após 3 episódios ou 90 minutos sem premir nenhuma tecla. Altera ou desativa em Definições › Reprodução
 - Os filmes e episódios podem ser adicionados a listas de reprodução na respetiva página e retirados na página da lista de reprodução
 
 ### Correções
-- Ao retirar um título de uma lista de reprodução, o foco passa para o seguinte em vez de ir para o topo da página
-
-## [0.14.1] - 2026-12-23
-
-### Correções
 - O Glacier já não falha no arranque quando o servidor apresenta um título duas vezes (#68)
+- Ao retirar um título de uma lista de reprodução, o foco passa para o seguinte em vez de ir para o topo da página
 
 ## [0.14.0] - 2026-12-17
 

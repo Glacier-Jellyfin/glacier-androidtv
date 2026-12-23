@@ -8,18 +8,16 @@ English.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Novità
 - La ricerca ha un pulsante dedicato alla ricerca vocale. Compare sulle TV con riconoscimento vocale, non su Fire TV
 - Glacier chiede se stai ancora guardando dopo 3 episodi o 90 minuti senza premere tasti. Puoi modificarlo o disattivarlo in Impostazioni › Riproduzione
 - Film ed episodi si possono aggiungere alle playlist dalla loro pagina e togliere di nuovo dalla pagina della playlist
 
 ### Correzioni
-- Quando togli un titolo da una playlist, il focus passa al successivo invece di tornare in cima alla pagina
-
-## [0.14.1] - 2026-12-23
-
-### Correzioni
 - Glacier non si chiude più all’avvio quando il server elenca un titolo due volte (#68)
+- Quando togli un titolo da una playlist, il focus passa al successivo invece di tornare in cima alla pagina
 
 ## [0.14.0] - 2026-12-17
 

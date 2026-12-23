@@ -8,18 +8,16 @@ only in English.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Nowości
 - Wyszukiwarka ma osobny przycisk wyszukiwania głosowego. Pojawia się na telewizorach z rozpoznawaniem mowy, nie na Fire TV
 - Po 3 odcinkach lub 90 minutach bez naciśnięcia klawisza Glacier pyta, czy nadal oglądasz. Zmienisz to lub wyłączysz w Ustawienia › Odtwarzanie
 - Filmy i odcinki można dodawać do list odtwarzania z ich stron i usuwać z powrotem na stronie listy odtwarzania
 
 ### Poprawki
-- Po usunięciu tytułu z listy odtwarzania fokus przechodzi na następny, a nie na górę strony
-
-## [0.14.1] - 2026-12-23
-
-### Poprawki
 - Glacier nie zamyka się już przy uruchamianiu, gdy serwer podaje ten sam tytuł dwa razy (#68)
+- Po usunięciu tytułu z listy odtwarzania fokus przechodzi na następny, a nie na górę strony
 
 ## [0.14.0] - 2026-12-17
 

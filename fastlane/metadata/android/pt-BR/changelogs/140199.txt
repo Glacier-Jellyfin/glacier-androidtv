@@ -1,1 +1,0 @@
-O Glacier não trava mais ao iniciar quando o servidor lista um título duas vezes.

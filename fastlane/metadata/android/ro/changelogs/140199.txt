@@ -1,1 +1,0 @@
-Glacier nu se mai închide la pornire când serverul listează un titlu de două ori.

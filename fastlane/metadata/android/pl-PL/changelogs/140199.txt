@@ -1,1 +1,0 @@
-Glacier nie zamyka się już przy uruchamianiu, gdy serwer podaje ten sam tytuł dwa razy.
