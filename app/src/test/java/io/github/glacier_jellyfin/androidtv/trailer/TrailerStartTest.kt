@@ -10,27 +10,27 @@ class TrailerStartTest {
     @Test
     fun `local trailers time out after the plain 20 seconds`() {
         assertEquals(1_000 + 20_000L, TrailerStart.deadline(1_000, 15_000, isYouTube = false))
-        assertFalse(TrailerStart.timedOut(1_000, 15_000, 20_999, isYouTube = false))
-        assertTrue(TrailerStart.timedOut(1_000, 15_000, 21_000, isYouTube = false))
+        assertFalse(20_999 >= TrailerStart.deadline(1_000, 15_000, isYouTube = false))
+        assertTrue(21_000 >= TrailerStart.deadline(1_000, 15_000, isYouTube = false))
     }
 
     @Test
     fun `youtube without a sign of life times out after 20 seconds`() {
-        assertFalse(TrailerStart.timedOut(0, 0, 19_999, isYouTube = true))
-        assertTrue(TrailerStart.timedOut(0, 0, 20_000, isYouTube = true))
+        assertFalse(19_999 >= TrailerStart.deadline(0, 0, isYouTube = true))
+        assertTrue(20_000 >= TrailerStart.deadline(0, 0, isYouTube = true))
     }
 
     @Test
     fun `a sign of life extends the youtube deadline`() {
         assertEquals(30_000L, TrailerStart.deadline(0, 10_000, isYouTube = true))
-        assertFalse(TrailerStart.timedOut(0, 10_000, 29_999, isYouTube = true))
-        assertTrue(TrailerStart.timedOut(0, 10_000, 30_000, isYouTube = true))
+        assertFalse(29_999 >= TrailerStart.deadline(0, 10_000, isYouTube = true))
+        assertTrue(30_000 >= TrailerStart.deadline(0, 10_000, isYouTube = true))
     }
 
     @Test
     fun `the youtube deadline never passes the hard cap`() {
         assertEquals(45_000L, TrailerStart.deadline(0, 40_000, isYouTube = true))
-        assertTrue(TrailerStart.timedOut(0, 40_000, 45_000, isYouTube = true))
+        assertTrue(45_000 >= TrailerStart.deadline(0, 40_000, isYouTube = true))
     }
 
     @Test

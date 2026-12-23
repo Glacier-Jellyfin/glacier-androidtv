@@ -25,13 +25,6 @@ internal object TrailerStart {
         return minOf(startedAt + HARD_CAP_MS, maxOf(startedAt, lastSignOfLife) + QUIET_TIMEOUT_MS)
     }
 
-    fun timedOut(
-        startedAt: Long,
-        lastSignOfLife: Long,
-        now: Long,
-        isYouTube: Boolean,
-    ): Boolean = now >= deadline(startedAt, lastSignOfLife, isYouTube)
-
     /** Playing by the polled state, or by a position that moved on since the previous report. */
     fun started(
         previousPositionMs: Long,
