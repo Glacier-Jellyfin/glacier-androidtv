@@ -47,6 +47,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LeftToRight
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.player.GlacierPlayback
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.ChannelLogo
+import io.github.glacier_jellyfin.androidtv.ui.clockText
 import io.github.glacier_jellyfin.androidtv.ui.info.AudioCard
 import io.github.glacier_jellyfin.androidtv.ui.info.AudioOutput
 import io.github.glacier_jellyfin.androidtv.ui.info.BufferRow
@@ -58,8 +60,10 @@ import io.github.glacier_jellyfin.androidtv.ui.info.TranscodeCard
 import io.github.glacier_jellyfin.androidtv.ui.info.VideoCard
 import io.github.glacier_jellyfin.androidtv.ui.info.audioOutput
 import io.github.glacier_jellyfin.androidtv.ui.info.streamStats
+import io.github.glacier_jellyfin.androidtv.ui.minutesLeft
 import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
+import io.github.glacier_jellyfin.androidtv.ui.timeRange
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 

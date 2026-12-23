@@ -86,11 +86,17 @@ import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.TopNav
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.ChannelLogo
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.FilterChip
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
+import io.github.glacier_jellyfin.androidtv.ui.ProgramProgress
+import io.github.glacier_jellyfin.androidtv.ui.RowIconButton
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.clockText
+import io.github.glacier_jellyfin.androidtv.ui.minutesLeft
+import io.github.glacier_jellyfin.androidtv.ui.timeRange
 
 private val RowShape = RoundedCornerShape(18.dp)
 

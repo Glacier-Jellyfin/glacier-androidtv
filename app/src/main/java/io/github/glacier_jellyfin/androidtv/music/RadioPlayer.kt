@@ -58,14 +58,14 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.onMenuKey
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.livetv.ChannelLogo
-import io.github.glacier_jellyfin.androidtv.livetv.ChannelSheet
-import io.github.glacier_jellyfin.androidtv.livetv.ProgramProgress
-import io.github.glacier_jellyfin.androidtv.livetv.RowIconButton
-import io.github.glacier_jellyfin.androidtv.livetv.clockText
-import io.github.glacier_jellyfin.androidtv.livetv.minutesLeft
-import io.github.glacier_jellyfin.androidtv.livetv.timeRange
+import io.github.glacier_jellyfin.androidtv.ui.ChannelLogo
+import io.github.glacier_jellyfin.androidtv.ui.ChannelSheet
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
+import io.github.glacier_jellyfin.androidtv.ui.ProgramProgress
+import io.github.glacier_jellyfin.androidtv.ui.RowIconButton
+import io.github.glacier_jellyfin.androidtv.ui.clockText
+import io.github.glacier_jellyfin.androidtv.ui.minutesLeft
+import io.github.glacier_jellyfin.androidtv.ui.timeRange
 import kotlinx.coroutines.delay
 
 /**

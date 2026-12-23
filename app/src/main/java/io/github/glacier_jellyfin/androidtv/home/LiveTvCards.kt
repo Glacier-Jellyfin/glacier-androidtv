@@ -34,11 +34,11 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.MarqueeText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
-import io.github.glacier_jellyfin.androidtv.livetv.ChannelLogo
-import io.github.glacier_jellyfin.androidtv.livetv.minutesLeft
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.ChannelLogo
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
+import io.github.glacier_jellyfin.androidtv.ui.minutesLeft
 import kotlinx.coroutines.delay
 
 /** The time for the progress bars of the Live TV rows; moves on every half minute. */

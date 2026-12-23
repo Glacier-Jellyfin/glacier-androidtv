@@ -93,8 +93,13 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.ignoreHeldOk
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startGradient
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
+import io.github.glacier_jellyfin.androidtv.ui.ChannelLogo
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
+import io.github.glacier_jellyfin.androidtv.ui.ProgramProgress
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.clockText
+import io.github.glacier_jellyfin.androidtv.ui.dayText
+import io.github.glacier_jellyfin.androidtv.ui.minutesLeft
 import io.github.glacier_jellyfin.androidtv.ui.osd.OsdGlass
 import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
 import io.github.glacier_jellyfin.androidtv.ui.osd.osdScrim

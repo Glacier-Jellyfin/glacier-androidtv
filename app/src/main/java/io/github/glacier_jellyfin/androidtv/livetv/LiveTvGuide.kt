@@ -69,7 +69,12 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.endKey
 import io.github.glacier_jellyfin.androidtv.core.designsystem.startKey
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
+import io.github.glacier_jellyfin.androidtv.ui.ChannelLogo
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
+import io.github.glacier_jellyfin.androidtv.ui.clockText
+import io.github.glacier_jellyfin.androidtv.ui.dayAndTime
+import io.github.glacier_jellyfin.androidtv.ui.minutesLeft
+import io.github.glacier_jellyfin.androidtv.ui.timeRange
 import java.util.UUID
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch

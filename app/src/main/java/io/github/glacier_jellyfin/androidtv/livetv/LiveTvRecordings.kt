@@ -63,8 +63,11 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.ChannelChoices
 import io.github.glacier_jellyfin.androidtv.ui.ConfirmDeleteDialog
+import io.github.glacier_jellyfin.androidtv.ui.FavoriteRow
 import io.github.glacier_jellyfin.androidtv.ui.HoldOkMark
+import io.github.glacier_jellyfin.androidtv.ui.dayAndTime
 
 private val RowShape = RoundedCornerShape(18.dp)
 
@@ -478,80 +481,6 @@ fun ProgramSheet(
     ) {
         ProgramChoices(program, nowMs, actions, first, onWatch = null, favorite = null, onFavorite = {})
     }
-}
-
-/** A channel's or station's sheet on its own, for the radio player: play it, mark it, move it. */
-@Composable
-fun ChannelSheet(
-    channel: LiveChannel,
-    onPlay: () -> Unit,
-    onFavorite: () -> Unit,
-    onMove: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val first = remember(channel.id) { FocusRequester() }
-    OptionsPanel(
-        title = listOfNotNull(channel.number, channel.name).joinToString("  "),
-        subtitle = channel.now?.title,
-        onDismiss = onDismiss,
-        first = first,
-    ) {
-        ChannelChoices(channel, first, onPlay, onFavorite, onMove)
-    }
-}
-
-/** A channel's choices: watch or listen, the heart, and moving it between TV and radio. */
-@Composable
-private fun OptionsPanelScope.ChannelChoices(
-    channel: LiveChannel,
-    first: FocusRequester,
-    onPlay: () -> Unit,
-    onFavorite: () -> Unit,
-    onMove: () -> Unit,
-) {
-    if (channel.radio) {
-        OptionRow(
-            stringResource(R.string.radio_listen),
-            stringResource(R.string.radio_listen_desc),
-            onPlay,
-            Modifier.focusRequester(first),
-            GlacierIcons.Play,
-        )
-    } else {
-        OptionRow(
-            stringResource(R.string.livetv_watch),
-            stringResource(R.string.livetv_watch_channel_desc),
-            onPlay,
-            Modifier.focusRequester(first),
-            GlacierIcons.Play,
-        )
-    }
-    FavoriteRow(channel.favorite, onFavorite)
-    if (channel.radio) {
-        OptionRow(
-            stringResource(R.string.livetv_move_tv),
-            stringResource(R.string.livetv_move_tv_desc),
-            onMove,
-            icon = GlacierIcons.Film,
-        )
-    } else {
-        OptionRow(
-            stringResource(R.string.livetv_move_radio),
-            stringResource(R.string.livetv_move_radio_desc),
-            onMove,
-            icon = GlacierIcons.Speaker,
-        )
-    }
-}
-
-@Composable
-private fun OptionsPanelScope.FavoriteRow(favorite: Boolean, onClick: () -> Unit) {
-    OptionRow(
-        stringResource(if (favorite) R.string.livetv_favorite_remove else R.string.livetv_favorite_add),
-        stringResource(if (favorite) R.string.livetv_favorite_remove_desc else R.string.livetv_favorite_add_desc),
-        onClick,
-        icon = if (favorite) GlacierIcons.HeartFilled else GlacierIcons.Heart,
-    )
 }
 
 /**
