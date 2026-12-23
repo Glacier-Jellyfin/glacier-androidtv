@@ -11,6 +11,7 @@ English.
 ### Novità
 - La ricerca ha un pulsante dedicato alla ricerca vocale. Compare sulle TV con riconoscimento vocale, non su Fire TV
 - Glacier chiede se stai ancora guardando dopo 3 episodi o 90 minuti senza premere tasti. Puoi modificarlo o disattivarlo in Impostazioni › Riproduzione
+- Film ed episodi si possono aggiungere alle playlist dalla loro pagina e togliere di nuovo dalla pagina della playlist
 
 ## [0.14.1] - 2026-12-23
 

@@ -101,6 +101,7 @@ import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.music.LocalNowPlaying
 import io.github.glacier_jellyfin.androidtv.music.MINI_PLAYER_TOP
 import io.github.glacier_jellyfin.androidtv.music.MiniPlayer
+import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.navigation.MINI_PLAYER_END
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.parental.showsLock
@@ -232,6 +233,9 @@ fun DetailScreen(
         }
         val panel = state.trackPanel
         if (panel != null && details != null) TrackSheet(panel, state, details, viewModel)
+        // Music pages host their own ([MusicDetail]): there must never be two.
+        val kind = details?.item?.kind
+        if (kind == ItemKind.Movie || kind == ItemKind.Episode) MusicActionsSheet(viewModel.musicActions)
         val seasonSheet = state.seasonSheet
         if (seasonSheet != null && details != null) {
             SeasonSheet(
@@ -402,6 +406,7 @@ private fun MediaDetail(
                                 ),
                             )
                             SeenButton(item.played, onClick = viewModel::togglePlayed)
+                            if (item.kind == ItemKind.Movie) PlaylistButton(viewModel)
                             if (item.kind == ItemKind.Series && state.seasons.any { it.number != 0 }) {
                                 ActionButton(
                                     onClick = viewModel::playShuffled,
@@ -602,6 +607,7 @@ private fun EpisodeDetail(
                                         if (episode.isFavorite) R.string.action_unfavorite else R.string.action_favorite,
                                     ),
                                 )
+                                PlaylistButton(viewModel)
                                 TrackChips(state, details, viewModel)
                             }
                         }
@@ -744,6 +750,31 @@ internal fun SeenButton(played: Boolean, onClick: () -> Unit) {
         contentDescription = stringResource(
             if (played) R.string.action_mark_unwatched else R.string.action_mark_watched,
         ),
+    )
+}
+
+/** Adds a movie or episode to a playlist. */
+@Composable
+private fun PlaylistButton(viewModel: DetailViewModel) {
+    val focus = remember { FocusRequester() }
+    val sheet by viewModel.musicActions.sheet.collectAsStateWithLifecycle()
+    // Closing the sheet hands focus back here, as with the track chips.
+    var opened by remember { mutableStateOf(false) }
+    LaunchedEffect(sheet == null) {
+        if (sheet != null) {
+            opened = true
+            return@LaunchedEffect
+        }
+        if (!opened) return@LaunchedEffect
+        opened = false
+        withFrameNanos { }
+        ignoreErrors { focus.requestFocus() }
+    }
+    ActionButton(
+        onClick = viewModel::addToPlaylist,
+        icon = GlacierIcons.PlaylistAdd,
+        contentDescription = stringResource(R.string.music_options_add_playlist),
+        modifier = Modifier.focusRequester(focus),
     )
 }
 

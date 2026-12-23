@@ -682,7 +682,9 @@
     <string name="music_options_remove_playlist_desc">从播放列表中取出。文件仍保留在服务器上。</string>
     <string name="music_options_mix_desc">播放与此搭配的相似音乐。</string>
     <string name="music_new_playlist_desc">用这些歌曲新建一个播放列表。</string>
+    <string name="video_new_playlist_desc">用这部作品新建一个播放列表。</string>
     <string name="music_playlist_add_desc">将这些歌曲添加到此播放列表末尾。</string>
+    <string name="video_playlist_add_desc">将这部作品添加到此播放列表末尾。</string>
     <string name="radio_listen_desc">启动电台并开始播放。</string>
     <string name="livetv_watch_channel_desc">直播观看此频道。</string>
     <string name="livetv_watch_airing_desc">播放当前正在播出的节目。</string>
@@ -698,6 +700,7 @@
     <string name="livetv_record_series_desc">服务器会录制该系列的每一集新剧集。</string>
     <string name="livetv_delete_desc">从服务器删除这个录像。删除前会先询问你。</string>
     <string name="music_new_playlist_body">给新播放列表起个名字。歌曲会立即加入其中。</string>
+    <string name="video_new_playlist_body">给新播放列表起个名字。这部作品会立即加入其中。</string>
     <string name="music_playlist_name">名称</string>
     <string name="music_playlist_name_hint">我的播放列表</string>
     <string name="music_playlist_create">创建</string>

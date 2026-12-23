@@ -724,7 +724,9 @@
     <string name="music_options_remove_playlist_desc">Lo toglie dalla playlist. I file restano sul server.</string>
     <string name="music_options_mix_desc">Riproduce musica simile che si abbina bene a questo brano.</string>
     <string name="music_new_playlist_desc">Crea una nuova playlist con questi brani.</string>
+    <string name="video_new_playlist_desc">Crea una nuova playlist con questo titolo.</string>
     <string name="music_playlist_add_desc">Aggiunge i brani in fondo a questa playlist.</string>
+    <string name="video_playlist_add_desc">Aggiunge il titolo in fondo a questa playlist.</string>
     <string name="radio_listen_desc">Avvia la stazione e la riproduce.</string>
     <string name="livetv_watch_channel_desc">Riproduce il canale in diretta.</string>
     <string name="livetv_watch_airing_desc">Riproduce il programma in onda adesso.</string>
@@ -740,6 +742,7 @@
     <string name="livetv_record_series_desc">Il server registra ogni nuovo episodio di questa serie.</string>
     <string name="livetv_delete_desc">Elimina la registrazione dal server. Prima ti verrà chiesta conferma.</string>
     <string name="music_new_playlist_body">Dai un nome alla nuova playlist. I brani ci finiscono subito dentro.</string>
+    <string name="video_new_playlist_body">Dai un nome alla nuova playlist. Il titolo ci finisce subito dentro.</string>
     <string name="music_playlist_name">Nome</string>
     <string name="music_playlist_name_hint">La mia playlist</string>
     <string name="music_playlist_create">Crea</string>

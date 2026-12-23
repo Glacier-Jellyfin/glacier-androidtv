@@ -745,7 +745,9 @@
     <string name="music_options_remove_playlist_desc">Usuwa to z listy odtwarzania. Pliki zostają na serwerze.</string>
     <string name="music_options_mix_desc">Odtwarza podobną muzykę, która pasuje do tej.</string>
     <string name="music_new_playlist_desc">Tworzy nową listę odtwarzania z tymi utworami.</string>
+    <string name="video_new_playlist_desc">Tworzy nową listę odtwarzania z tą pozycją.</string>
     <string name="music_playlist_add_desc">Dodaje utwory na koniec tej listy odtwarzania.</string>
+    <string name="video_playlist_add_desc">Dodaje tę pozycję na koniec tej listy odtwarzania.</string>
     <string name="radio_listen_desc">Włącza stację i ją odtwarza.</string>
     <string name="livetv_watch_channel_desc">Odtwarza kanał na żywo.</string>
     <string name="livetv_watch_airing_desc">Odtwarza program, który leci teraz.</string>
@@ -761,6 +763,7 @@
     <string name="livetv_record_series_desc">Serwer nagrywa każdy nowy odcinek tego serialu.</string>
     <string name="livetv_delete_desc">Usuwa nagranie z serwera. Najpierw pojawi się pytanie.</string>
     <string name="music_new_playlist_body">Nadaj nowej liście odtwarzania nazwę. Utwory trafią do niej od razu.</string>
+    <string name="video_new_playlist_body">Nadaj nowej liście odtwarzania nazwę. Pozycja trafi do niej od razu.</string>
     <string name="music_playlist_name">Nazwa</string>
     <string name="music_playlist_name_hint">Moja lista odtwarzania</string>
     <string name="music_playlist_create">Utwórz</string>

@@ -724,7 +724,9 @@
     <string name="music_options_remove_playlist_desc">Scoate asta din lista de redare. Fișierele rămân pe server.</string>
     <string name="music_options_mix_desc">Redă muzică asemănătoare, care se potrivește cu asta.</string>
     <string name="music_new_playlist_desc">Creează o listă de redare nouă cu aceste melodii.</string>
+    <string name="video_new_playlist_desc">Creează o listă de redare nouă cu acest titlu.</string>
     <string name="music_playlist_add_desc">Adaugă melodiile la sfârșitul acestei liste de redare.</string>
+    <string name="video_playlist_add_desc">Adaugă titlul la sfârșitul acestei liste de redare.</string>
     <string name="radio_listen_desc">Pornește postul și îl redă.</string>
     <string name="livetv_watch_channel_desc">Redă canalul live.</string>
     <string name="livetv_watch_airing_desc">Redă emisiunea care rulează acum.</string>
@@ -740,6 +742,7 @@
     <string name="livetv_record_series_desc">Serverul înregistrează fiecare episod nou al acestui serial.</string>
     <string name="livetv_delete_desc">Șterge înregistrarea de pe server. Vei fi întrebat mai întâi.</string>
     <string name="music_new_playlist_body">Dă un nume noii liste de redare. Melodiile intră în ea imediat.</string>
+    <string name="video_new_playlist_body">Dă un nume noii liste de redare. Titlul intră în ea imediat.</string>
     <string name="music_playlist_name">Nume</string>
     <string name="music_playlist_name_hint">Lista mea de redare</string>
     <string name="music_playlist_create">Creează</string>

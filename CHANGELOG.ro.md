@@ -11,6 +11,7 @@ only in English.
 ### Noutăți
 - Căutarea are un buton separat pentru căutarea vocală. Apare pe televizoarele cu recunoaștere vocală, nu pe Fire TV
 - Glacier întreabă dacă mai urmărești după 3 episoade sau 90 de minute fără nicio apăsare de tastă. Poți schimba sau dezactiva asta în Setări › Redare
+- Filmele și episoadele pot fi adăugate în liste de redare din pagina lor și scoase din nou din pagina listei de redare
 
 ## [0.14.1] - 2026-12-23
 

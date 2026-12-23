@@ -1,5 +1,6 @@
 package io.github.glacier_jellyfin.androidtv.music
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -47,12 +48,13 @@ fun MusicActionsSheet(actions: MusicActions) {
         is MusicSheet.NewPlaylist -> stringResource(R.string.music_new_playlist)
     }
     val subtitle = if (current is MusicSheet.Menu) current.target.subtitle else current.target.title
+    val body = if (current.target.video) R.string.video_new_playlist_body else R.string.music_new_playlist_body
     // One panel for every step, so the steps do not move it.
     OptionsPanel(
         title = title,
         subtitle = subtitle,
         onDismiss = actions::back,
-        note = if (current is MusicSheet.NewPlaylist) stringResource(R.string.music_new_playlist_body) else null,
+        note = if (current is MusicSheet.NewPlaylist) stringResource(body) else null,
     ) {
         when (current) {
             is MusicSheet.Menu -> Menu(current, actions)
@@ -86,7 +88,7 @@ private fun OptionsPanelScope.Menu(sheet: MusicSheet.Menu, actions: MusicActions
         )
     }
     when {
-        target.playing -> Unit
+        target.playing || target.video -> Unit
 
         target.queueIndex != null -> {
             OptionRow(
@@ -132,7 +134,7 @@ private fun OptionsPanelScope.Menu(sheet: MusicSheet.Menu, actions: MusicActions
         stringResource(R.string.music_options_add_playlist),
         stringResource(R.string.music_options_add_playlist_desc),
         actions::choosePlaylist,
-        if (target.playing) Modifier.focusRequester(first) else Modifier,
+        if (target.playing || target.video) Modifier.focusRequester(first) else Modifier,
         GlacierIcons.PlaylistAdd,
     )
     if (target.mixFrom != null) {
@@ -157,20 +159,30 @@ private fun OptionsPanelScope.Menu(sheet: MusicSheet.Menu, actions: MusicActions
 @Composable
 private fun OptionsPanelScope.Playlists(sheet: MusicSheet.Playlists, actions: MusicActions) {
     val first = remember { FocusRequester() }
+    val loading = remember { FocusRequester() }
     val playlists = sheet.playlists
     if (playlists == null) {
         // In the middle of where the playlists will be listed.
-        Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { SpinningDiamond(70) }
+        // It holds the focus meanwhile: left on the page behind, the next OK could start playback there.
+        Box(
+            Modifier.fillMaxWidth().height(240.dp).focusRequester(loading).focusable(),
+            contentAlignment = Alignment.Center,
+        ) { SpinningDiamond(70) }
+        FocusOnStart(loading)
         return
     }
     OptionRow(
         stringResource(R.string.music_new_playlist),
-        stringResource(R.string.music_new_playlist_desc),
+        stringResource(
+            if (sheet.target.video) R.string.video_new_playlist_desc else R.string.music_new_playlist_desc,
+        ),
         actions::newPlaylist,
         Modifier.focusRequester(first),
         GlacierIcons.Plus,
     )
-    val addDescription = stringResource(R.string.music_playlist_add_desc)
+    val addDescription = stringResource(
+        if (sheet.target.video) R.string.video_playlist_add_desc else R.string.music_playlist_add_desc,
+    )
     playlists.forEach { playlist ->
         val count = playlist.childCount
         key(playlist.id) {

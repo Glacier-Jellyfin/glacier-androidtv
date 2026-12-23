@@ -709,7 +709,9 @@
     <string name="music_options_remove_playlist_desc">Takes this out of the playlist. The files stay on the server.</string>
     <string name="music_options_mix_desc">Plays similar music that goes well with this.</string>
     <string name="music_new_playlist_desc">Creates a new playlist with these songs.</string>
+    <string name="video_new_playlist_desc">Creates a new playlist with this title.</string>
     <string name="music_playlist_add_desc">Adds the songs to the end of this playlist.</string>
+    <string name="video_playlist_add_desc">Adds this title to the end of this playlist.</string>
     <string name="radio_listen_desc">Starts the station and plays it.</string>
     <string name="livetv_watch_channel_desc">Plays the channel live.</string>
     <string name="livetv_watch_airing_desc">Plays the programme that is on now.</string>
@@ -725,6 +727,7 @@
     <string name="livetv_record_series_desc">The server records every new episode of this series.</string>
     <string name="livetv_delete_desc">Deletes the recording from the server. You will be asked first.</string>
     <string name="music_new_playlist_body">Give the new playlist a name. The songs go into it right away.</string>
+    <string name="video_new_playlist_body">Give the new playlist a name. The title goes into it right away.</string>
     <string name="music_playlist_name">Name</string>
     <string name="music_playlist_name_hint">My playlist</string>
     <string name="music_playlist_create">Create</string>

@@ -661,29 +661,43 @@ class DetailViewModel @Inject constructor(
     /** Options for a video of the page (holding OK, or the menu key). */
     fun videoOptions(video: MediaItem) {
         val item = _state.value.item ?: return
-        val target = MusicTarget(
-            title = video.title,
-            subtitle = video.parentTitle,
-            tracks = { music.tracks(listOf(video.id)) },
-        )
-        if (item.kind != ItemKind.Playlist) return musicActions.open(target)
+        if (item.kind != ItemKind.Playlist) return musicActions.open(videoTarget(video))
         // On a playlist's page it can leave the playlist: its entries there are asked for first.
         viewModelScope.launch {
-            val entries = runSuspendCatching { music.playlistQueue(item.id) }
+            val entries = runSuspendCatching { music.playlistEntryIds(item.id, video.id) }
                 .onFailure { Log.w(TAG, "Loading the playlist's entries failed", it) }
                 .getOrDefault(emptyList())
-                .filter { it.id == video.id }
-                .mapNotNull { it.playlistItemId }
-            musicActions.open(
-                MusicTarget(
-                    title = target.title,
-                    subtitle = target.subtitle,
-                    tracks = target.tracks,
-                    playlistId = item.id.takeIf { entries.isNotEmpty() },
-                    playlistEntryIds = entries,
-                ),
-            )
+            musicActions.open(videoTarget(video, item.id, entries))
         }
+    }
+
+    /** A music video has the options of a song, any other video only those of the playlists. */
+    private fun videoTarget(
+        video: MediaItem,
+        playlistId: UUID? = null,
+        entryIds: List<String> = emptyList(),
+    ) = MusicTarget(
+        title = video.title,
+        subtitle = video.parentTitle,
+        tracks = { music.tracks(listOf(video.id)) },
+        video = video.kind != ItemKind.MusicVideo,
+        itemIds = { listOf(video.id) },
+        playlistId = playlistId.takeIf { entryIds.isNotEmpty() },
+        playlistEntryIds = entryIds,
+    )
+
+    /** The add button of a movie or episode page: the title goes into a playlist, picked right away. */
+    fun addToPlaylist() {
+        val item = _state.value.item ?: return
+        if (item.kind != ItemKind.Movie && item.kind != ItemKind.Episode) return
+        musicActions.openPlaylists(
+            MusicTarget(
+                title = item.title,
+                subtitle = item.parentTitle,
+                video = true,
+                itemIds = { listOf(item.id) },
+            ),
+        )
     }
 
     /** An artist's music videos in the music player, from [from] or from the first. */

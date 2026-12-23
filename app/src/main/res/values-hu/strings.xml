@@ -703,7 +703,9 @@
     <string name="music_options_remove_playlist_desc">Kiveszi a lejátszási listából. A fájlok a szerveren maradnak.</string>
     <string name="music_options_mix_desc">Hasonló, ide illő zenét játszik le.</string>
     <string name="music_new_playlist_desc">Új lejátszási listát készít ezekkel a dalokkal.</string>
+    <string name="video_new_playlist_desc">Új lejátszási listát készít ezzel a videóval.</string>
     <string name="music_playlist_add_desc">A dalokat a lejátszási lista végére teszi.</string>
+    <string name="video_playlist_add_desc">A videót a lejátszási lista végére teszi.</string>
     <string name="radio_listen_desc">Elindítja az állomást, és lejátssza.</string>
     <string name="livetv_watch_channel_desc">Élőben lejátssza a csatornát.</string>
     <string name="livetv_watch_airing_desc">Lejátssza a most futó műsort.</string>
@@ -719,6 +721,7 @@
     <string name="livetv_record_series_desc">A szerver felveszi a sorozat minden új epizódját.</string>
     <string name="livetv_delete_desc">Törli a felvételt a szerverről. Előtte rákérdez.</string>
     <string name="music_new_playlist_body">Nevezze el az új lejátszási listát. A dalok rögtön bekerülnek.</string>
+    <string name="video_new_playlist_body">Nevezze el az új lejátszási listát. A videó rögtön bekerül.</string>
     <string name="music_playlist_name">Név</string>
     <string name="music_playlist_name_hint">Saját lejátszási listám</string>
     <string name="music_playlist_create">Létrehozás</string>

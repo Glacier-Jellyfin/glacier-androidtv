@@ -11,6 +11,7 @@ only in English.
 ### Nowości
 - Wyszukiwarka ma osobny przycisk wyszukiwania głosowego. Pojawia się na telewizorach z rozpoznawaniem mowy, nie na Fire TV
 - Po 3 odcinkach lub 90 minutach bez naciśnięcia klawisza Glacier pyta, czy nadal oglądasz. Zmienisz to lub wyłączysz w Ustawienia › Odtwarzanie
+- Filmy i odcinki można dodawać do list odtwarzania z ich stron i usuwać z powrotem na stronie listy odtwarzania
 
 ## [0.14.1] - 2026-12-23
 

@@ -703,7 +703,9 @@
     <string name="music_options_remove_playlist_desc">Haalt dit uit de afspeellijst. De bestanden blijven op de server.</string>
     <string name="music_options_mix_desc">Speelt vergelijkbare muziek die hier goed bij past.</string>
     <string name="music_new_playlist_desc">Maakt een nieuwe afspeellijst met deze nummers.</string>
+    <string name="video_new_playlist_desc">Maakt een nieuwe afspeellijst met deze titel.</string>
     <string name="music_playlist_add_desc">Voegt de nummers toe aan het einde van deze afspeellijst.</string>
+    <string name="video_playlist_add_desc">Voegt de titel toe aan het einde van deze afspeellijst.</string>
     <string name="radio_listen_desc">Start het station en speelt het af.</string>
     <string name="livetv_watch_channel_desc">Speelt de zender live af.</string>
     <string name="livetv_watch_airing_desc">Speelt het programma af dat nu bezig is.</string>
@@ -719,6 +721,7 @@
     <string name="livetv_record_series_desc">De server neemt elke nieuwe aflevering van deze serie op.</string>
     <string name="livetv_delete_desc">Verwijdert de opname van de server. Je krijgt eerst een bevestiging.</string>
     <string name="music_new_playlist_body">Geef de nieuwe afspeellijst een naam. De nummers worden er meteen aan toegevoegd.</string>
+    <string name="video_new_playlist_body">Geef de nieuwe afspeellijst een naam. De titel wordt er meteen aan toegevoegd.</string>
     <string name="music_playlist_name">Naam</string>
     <string name="music_playlist_name_hint">Mijn afspeellijst</string>
     <string name="music_playlist_create">Maken</string>

@@ -10,6 +10,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 ### Neu
 - Die Suche hat einen eigenen Knopf für die Sprachsuche. Er erscheint auf Fernsehern mit Spracherkennung, nicht auf Fire TV
 - Glacier fragt nach 3 Folgen oder 90 Minuten ohne Tastendruck, ob du noch schaust. Unter Einstellungen › Wiedergabe kannst du das ändern oder ausschalten
+- Filme und Folgen lassen sich auf ihrer Seite zu Wiedergabelisten hinzufügen und auf der Seite der Wiedergabeliste wieder entfernen
 
 ## [0.14.1] - 2026-12-23
 

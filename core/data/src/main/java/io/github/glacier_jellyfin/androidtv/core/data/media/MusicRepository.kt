@@ -167,38 +167,54 @@ class MusicRepository @Inject constructor(private val sessions: SessionManager) 
             .map(mapper::track)
     }
 
-    /** The user's music playlists, by name. */
-    suspend fun playlists(): List<MediaItem> = withContext(Dispatchers.IO) {
+    /**
+     * The user's playlists, by name: the music playlists, or for a [video] every playlist that
+     * does not hold audio, so those of unknown type are offered too.
+     */
+    suspend fun playlists(video: Boolean = false): List<MediaItem> = withContext(Dispatchers.IO) {
         val session = requireSession()
         val mapper = MediaMapper(session.api)
         session.api.libraryApi.getItems(
             userId = session.userId,
             includeItemTypes = listOf(BaseItemKind.PLAYLIST),
-            mediaTypes = listOf(MediaType.AUDIO),
+            mediaTypes = listOf(MediaType.AUDIO).takeUnless { video },
             recursive = true,
             fields = listOf(ItemFields.CHILD_COUNT),
             sortBy = listOf(ItemSortBy.SORT_NAME),
-        ).content.items.map(mapper::item)
+        ).content.items.filter { offersPlaylist(it.mediaType, video) }.map(mapper::item)
     }
 
-    /** Adds [trackIds] at the end of the playlist. */
-    suspend fun addToPlaylist(playlistId: UUID, trackIds: List<UUID>) {
+    /** The playlist's entries holding [itemId], whatever its kind, as [removeFromPlaylist] takes them. */
+    suspend fun playlistEntryIds(playlistId: UUID, itemId: UUID): List<String> = withContext(Dispatchers.IO) {
+        val session = requireSession()
+        session.api.playlistApi.getPlaylistItems(playlistId = playlistId, userId = session.userId)
+            .content.items
+            .filter { it.id == itemId }
+            .mapNotNull { it.playlistItemId }
+    }
+
+    /** Adds [itemIds] at the end of the playlist. */
+    suspend fun addToPlaylist(playlistId: UUID, itemIds: List<UUID>) {
         withContext(Dispatchers.IO) {
             val session = requireSession()
-            session.api.playlistApi.addItemToPlaylist(playlistId = playlistId, ids = trackIds, userId = session.userId)
+            session.api.playlistApi.addItemToPlaylist(playlistId = playlistId, ids = itemIds, userId = session.userId)
         }
     }
 
-    /** A new music playlist of the user's, holding [trackIds]. */
-    suspend fun createPlaylist(name: String, trackIds: List<UUID>) {
+    /** A new playlist of the user's holding [itemIds]: a music playlist, or a video playlist for a [video]. */
+    suspend fun createPlaylist(
+        name: String,
+        itemIds: List<UUID>,
+        video: Boolean = false,
+    ) {
         withContext(Dispatchers.IO) {
             val session = requireSession()
             session.api.playlistApi.createPlaylist(
                 CreatePlaylistDto(
                     name = name,
-                    ids = trackIds,
+                    ids = itemIds,
                     userId = session.userId,
-                    mediaType = MediaType.AUDIO,
+                    mediaType = if (video) MediaType.VIDEO else MediaType.AUDIO,
                     users = emptyList(),
                     isPublic = false,
                 ),
@@ -206,7 +222,7 @@ class MusicRepository @Inject constructor(private val sessions: SessionManager) 
         }
     }
 
-    /** Removes entries ([MusicTrack.playlistItemId]) from the playlist. */
+    /** Removes entries ([MusicTrack.playlistItemId], [playlistEntryIds]) from the playlist. */
     suspend fun removeFromPlaylist(playlistId: UUID, entryIds: List<String>) {
         withContext(Dispatchers.IO) {
             requireSession().api.playlistApi
@@ -328,6 +344,9 @@ class MusicRepository @Inject constructor(private val sessions: SessionManager) 
         val TRACK_FIELDS = listOf(ItemFields.MEDIA_STREAMS)
     }
 }
+
+/** Whether a playlist of [mediaType] is offered: the server has already narrowed the ones for music. */
+internal fun offersPlaylist(mediaType: MediaType, video: Boolean): Boolean = !video || mediaType != MediaType.AUDIO
 
 /** LRC tags the server passes on as text: "[ar: Artist]", "[au: instrumental]". */
 private val LrcTag = Regex("""^\[\s*([a-z]+)\s*:(.*)]$""", RegexOption.IGNORE_CASE)

@@ -18,12 +18,13 @@ import kotlinx.coroutines.launch
 
 /**
  * What the options are for: one song or video, or all songs of an album, artist or
- * playlist, or the videos of a folder ([tracks] may have to be loaded first).
+ * playlist, or the videos of a folder ([tracks] may have to be loaded first). A [video]
+ * target (a movie or episode, say) only goes into playlists and needs no [tracks].
  */
 class MusicTarget(
     val title: String,
     val subtitle: String? = null,
-    val tracks: suspend () -> List<MusicTrack>,
+    val tracks: suspend () -> List<MusicTrack> = { emptyList() },
     /** Its place in the queue (player queue rows): offers moving and removing. */
     val queueIndex: Int? = null,
     /** The song that plays: only adding it to a playlist makes sense. */
@@ -38,6 +39,13 @@ class MusicTarget(
     /** Play all and shuffle all at the top of the menu (music videos of the tab or a folder). */
     val play: (() -> Unit)? = null,
     val shuffle: (() -> Unit)? = null,
+    /**
+     * A movie, episode or other video the video player plays: only playlists make sense,
+     * and the texts speak of a title instead of songs.
+     */
+    val video: Boolean = false,
+    /** What goes into a playlist. */
+    val itemIds: suspend () -> List<UUID> = { tracks().map { it.id } },
 )
 
 /** The option sheet's steps. */
@@ -49,7 +57,7 @@ sealed interface MusicSheet {
     /** Picking a playlist to add to; [playlists] is null while loading. */
     data class Playlists(override val target: MusicTarget, val playlists: List<MediaItem>? = null) : MusicSheet
 
-    /** Naming a new playlist for the songs. */
+    /** Naming a new playlist for the songs or the title. */
     data class NewPlaylist(
         override val target: MusicTarget,
         val name: String = "",
@@ -60,8 +68,9 @@ sealed interface MusicSheet {
 /**
  * The options for songs (hold OK, or the menu key): play next, add to the
  * queue, add to a playlist (a new one too), and on playlist pages or in the
- * queue take them out again. Shared by the music pages and the player, like
- * the PIN gate.
+ * queue take them out again. Videos ([MusicTarget.video]) only go into playlists
+ * and out again. Shared by the music pages, the player and the detail pages of
+ * movies and episodes, like the PIN gate.
  */
 class MusicActions(
     private val scope: CoroutineScope,
@@ -168,7 +177,7 @@ class MusicActions(
     private fun loadPlaylists(target: MusicTarget) {
         scope.launch {
             val playlists = try {
-                music.playlists()
+                music.playlists(target.video)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -190,7 +199,7 @@ class MusicActions(
         dismiss()
         scope.launch {
             runChange {
-                music.addToPlaylist(playlist.id, target.tracks().map { it.id })
+                music.addToPlaylist(playlist.id, target.itemIds())
                 onPlaylistChanged(playlist.id)
                 toast(UiEvent.Toast(R.string.music_added_to_playlist, listOf(playlist.title)))
             }
@@ -213,7 +222,7 @@ class MusicActions(
         _sheet.value = sheet.copy(busy = true)
         scope.launch {
             runChange {
-                music.createPlaylist(name, sheet.target.tracks().map { it.id })
+                music.createPlaylist(name, sheet.target.itemIds(), sheet.target.video)
                 toast(UiEvent.Toast(R.string.music_playlist_created, listOf(name)))
             }
             dismiss()
