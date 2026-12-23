@@ -10,6 +10,7 @@ only in English.
 
 ### Nieuw
 - Zoeken heeft een eigen knop voor gesproken zoeken. Die verschijnt op tv’s met spraakherkenning, niet op Fire TV
+- Glacier vraagt na 3 afleveringen of 90 minuten zonder toetsdruk of je nog kijkt. Via Instellingen › Afspelen kun je dit aanpassen of uitzetten
 
 ## [0.14.1] - 2026-12-23
 

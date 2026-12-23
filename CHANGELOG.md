@@ -31,6 +31,7 @@ its language is one of them.
 
 ### New
 - Search has its own button for voice search. It appears on TVs with speech recognition, not on Fire TV
+- Glacier asks if you are still watching after 3 episodes or 90 minutes without a key press. Change it or switch it off under Settings › Playback
 
 ## [0.14.1] - 2026-12-23
 

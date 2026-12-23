@@ -53,6 +53,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.LastTracks
 import io.github.glacier_jellyfin.androidtv.core.data.settings.MaxBitrate
 import io.github.glacier_jellyfin.androidtv.core.data.settings.ServerPreferencesRepository
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
+import io.github.glacier_jellyfin.androidtv.core.data.settings.StillWatchingLimit
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetKey
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsets
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleStyle
@@ -178,6 +179,8 @@ data class PlayerUiState(
     val skipHideMs: Long = 10_000,
     /** The "Up next" card shrinks to its countdown after this long with the OSD hidden, 0 for never (Settings › Playback). */
     val upNextCollapseMs: Long = 0,
+    /** The "Are you still watching?" prompt is showing: the last episode ended and the player is released. */
+    val stillWatching: Boolean = false,
     /** The hand over to another stream that is under way, for the info sheet; null without one. */
     val switch: StreamSwitch? = null,
     /** The next test of the link while a stream that was lowered waits to go back, for the info sheet; null otherwise. */
@@ -232,6 +235,10 @@ class PlayerViewModel @Inject constructor(
     private val queueOf = route.queueOf?.let(UUID::fromString)
     private var queue: VideoQueue? = null
     private var policy = SegmentPolicy()
+
+    /** Episodes finished and time passed since the last key press, for [PlayerUiState.stillWatching]. */
+    private val stillWatchingCounter = StillWatchingCounter(SystemClock.elapsedRealtime())
+    private var stillWatchingLimit = StillWatchingLimit.E3
 
     private val _state = MutableStateFlow(PlayerUiState())
 
@@ -541,6 +548,7 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             settings.settings.collect { profile ->
                 policy = profile.playback.segmentPolicy
+                stillWatchingLimit = profile.playback.stillWatching
                 _state.update {
                     it.copy(
                         seekBackMs = profile.playback.seekBack.ms,
@@ -803,10 +811,39 @@ class PlayerViewModel @Inject constructor(
                 _progress.value.durationMs,
             ) != null
         ) {
-            switchTo(next)
+            if (shouldAskStillWatching(next)) askStillWatching() else switchTo(next)
         } else {
             finish()
         }
+    }
+
+    /** Counts the episode that just ended. Music videos, home videos and films never count and never ask. */
+    private fun shouldAskStillWatching(next: MediaItem): Boolean {
+        if (!_state.value.isEpisode || next.kind != ItemKind.Episode) return false
+        return stillWatchingCounter.onEpisodeEnded(SystemClock.elapsedRealtime(), stillWatchingLimit)
+    }
+
+    /** Reports the ended episode stopped and releases the player, so the TV may sleep while the prompt waits. */
+    private fun askStillWatching() {
+        source?.let { playback.reportStopped(it, currentPositionMs()) }
+        source = null
+        releasePlayer()
+        _state.update {
+            it.copy(stillWatching = true, playing = false, chaptersOpen = false, trackPanel = null, infoOpen = false)
+        }
+        _progress.value = PlayerProgress()
+    }
+
+    /** Any key press in the player: whoever presses it is still watching. */
+    fun onUserInput() = stillWatchingCounter.onKey(SystemClock.elapsedRealtime())
+
+    /** "Continue watching" on the prompt: the next episode starts. */
+    fun continueWatching() {
+        val state = _state.value
+        val next = state.next
+        if (closing || !state.stillWatching || next == null) return
+        onUserInput()
+        switchTo(next)
     }
 
     /** Stops this title and plays [item] from its resume point, with the tracks chosen for it (or the server's). */
@@ -831,6 +868,7 @@ class PlayerViewModel @Inject constructor(
                 chaptersOpen = false,
                 trackPanel = null,
                 infoOpen = false,
+                stillWatching = false,
             )
         }
         _progress.value = PlayerProgress()

@@ -622,6 +622,10 @@
     <string name="up_next_episode">Sezonul %1$d · Episodul %2$d</string>
     <string name="up_next_play">Redă acum</string>
     <string name="up_next_credits">Vezi genericul</string>
+    <string name="still_watching_title">Mai urmărești?</string>
+    <string name="still_watching_body">Redarea este în pauză. Urmează: %1$s</string>
+    <string name="still_watching_continue">Continuă vizionarea</string>
+    <string name="still_watching_stop">Oprește</string>
     <string name="trailer_index">Trailer %1$d din %2$d</string>
     <string name="trailer_fallback_name">Trailer %1$d</string>
     <string name="trailer_strip">Trailere și teasere</string>
@@ -884,6 +888,13 @@
     <string name="settings_up_next_sub">Cu cât timp înainte de sfârșitul episodului, jos în dreapta</string>
     <string name="settings_up_next_collapse">Micșorează „Urmează”</string>
     <string name="settings_up_next_collapse_sub">Se reduce la numărătoarea inversă după atâta timp fără comenzi · Sus îl readuce</string>
+    <string name="settings_still_watching">Întreabă dacă mai urmărești</string>
+    <string name="settings_still_watching_sub">La finalul unui episod, după atâtea episoade sau atâta timp fără nicio apăsare de tastă</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d episod · %2$d min</item>
+        <item quantity="few">%1$d episoade · %2$d min</item>
+        <item quantity="other">%1$d de episoade · %2$d min</item>
+    </plurals>
     <string name="settings_up_next_credits">Cu generic</string>
     <string name="settings_trailer_auto">Redă trailerele unul după altul</string>
     <string name="settings_trailer_auto_sub">Când se termină un trailer, următorul pornește după 8 secunde</string>

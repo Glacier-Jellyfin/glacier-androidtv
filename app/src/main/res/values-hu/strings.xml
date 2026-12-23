@@ -603,6 +603,10 @@
     <string name="up_next_episode">%1$d. évad · %2$d. epizód</string>
     <string name="up_next_play">Lejátszás most</string>
     <string name="up_next_credits">Stáblista megtekintése</string>
+    <string name="still_watching_title">Még nézed?</string>
+    <string name="still_watching_body">A lejátszás szünetel. Következik: %1$s</string>
+    <string name="still_watching_continue">Megtekintés folytatása</string>
+    <string name="still_watching_stop">Leállítás</string>
     <string name="trailer_index">Előzetes: %1$d / %2$d</string>
     <string name="trailer_fallback_name">Előzetes %1$d</string>
     <string name="trailer_strip">Előzetesek és ízelítők</string>
@@ -859,6 +863,12 @@
     <string name="settings_up_next_sub">Mennyivel az epizód vége előtt, jobbra lent</string>
     <string name="settings_up_next_collapse">„Következő” összehúzása</string>
     <string name="settings_up_next_collapse_sub">Ennyi idő után, vezérlők nélkül a visszaszámlálásra húzódik össze · a Fel visszahozza</string>
+    <string name="settings_still_watching">Kérdezze meg, hogy még nézed-e</string>
+    <string name="settings_still_watching_sub">Egy epizód végén, ennyi epizód vagy ennyi gombnyomás nélkül eltelt idő után</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d epizód · %2$d perc</item>
+        <item quantity="other">%1$d epizód · %2$d perc</item>
+    </plurals>
     <string name="settings_up_next_credits">Stáblistával</string>
     <string name="settings_trailer_auto">Előzetesek egymás után</string>
     <string name="settings_trailer_auto_sub">Ha egy előzetes véget ér, 8 másodperc múlva indul a következő</string>

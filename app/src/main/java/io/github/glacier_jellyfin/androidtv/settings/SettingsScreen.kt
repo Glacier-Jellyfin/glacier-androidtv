@@ -89,6 +89,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightCount
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightRotation
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightSource
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightType
+import io.github.glacier_jellyfin.androidtv.core.data.settings.StillWatchingLimit
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleBackground
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleColor
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleEdge
@@ -1315,6 +1316,26 @@ private fun playbackRows(
                                 upNextCollapse = UpNextCollapse.entries[i],
                             )
                         }
+                    },
+                ),
+                SettingRow.Choice(
+                    stringResource(R.string.settings_still_watching),
+                    stringResource(R.string.settings_still_watching_sub),
+                    StillWatchingLimit.entries.map {
+                        if (it == StillWatchingLimit.Off) {
+                            stringResource(R.string.settings_off)
+                        } else {
+                            pluralStringResource(
+                                R.plurals.settings_still_watching_limit,
+                                it.episodes,
+                                it.episodes,
+                                it.minutes,
+                            )
+                        }
+                    },
+                    playback.stillWatching.ordinal,
+                    onSelect = { i ->
+                        viewModel.updatePlayback { it.copy(stillWatching = StillWatchingLimit.entries[i]) }
                     },
                 ),
                 SettingRow.Toggle(

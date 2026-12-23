@@ -584,6 +584,10 @@
     <string name="up_next_episode">第 %1$d 季 · 第 %2$d 集</string>
     <string name="up_next_play">立即播放</string>
     <string name="up_next_credits">观看片尾</string>
+    <string name="still_watching_title">还在观看吗？</string>
+    <string name="still_watching_body">播放已暂停。下一集：%1$s</string>
+    <string name="still_watching_continue">继续观看</string>
+    <string name="still_watching_stop">停止</string>
     <string name="trailer_index">预告片 %1$d / %2$d</string>
     <string name="trailer_fallback_name">预告片 %1$d</string>
     <string name="trailer_strip">预告片和花絮</string>
@@ -834,6 +838,11 @@
     <string name="settings_up_next_sub">在本集结束前多久出现，位于右下角</string>
     <string name="settings_up_next_collapse">收起“下一集”提示</string>
     <string name="settings_up_next_collapse_sub">没有操作播放控件这么久后，缩小为倒计时 · 按上键可恢复</string>
+    <string name="settings_still_watching">询问是否还在观看</string>
+    <string name="settings_still_watching_sub">在一集结束时，连续播放这么多集或这么久没有按键后询问</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="other">%1$d 集 · %2$d 分钟</item>
+    </plurals>
     <string name="settings_up_next_credits">含片尾</string>
     <string name="settings_trailer_auto">连续播放预告片</string>
     <string name="settings_trailer_auto_sub">一个预告片结束后，8 秒后开始播放下一个</string>

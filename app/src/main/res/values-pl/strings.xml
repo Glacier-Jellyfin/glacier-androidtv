@@ -641,6 +641,10 @@
     <string name="up_next_episode">Sezon %1$d · Odcinek %2$d</string>
     <string name="up_next_play">Odtwórz teraz</string>
     <string name="up_next_credits">Oglądaj napisy końcowe</string>
+    <string name="still_watching_title">Nadal oglądasz?</string>
+    <string name="still_watching_body">Odtwarzanie jest wstrzymane. Następny: %1$s</string>
+    <string name="still_watching_continue">Oglądaj dalej</string>
+    <string name="still_watching_stop">Zakończ</string>
     <string name="trailer_index">Zwiastun %1$d z %2$d</string>
     <string name="trailer_fallback_name">Zwiastun %1$d</string>
     <string name="trailer_strip">Zwiastuny i zapowiedzi</string>
@@ -909,6 +913,14 @@
     <string name="settings_up_next_sub">Ile czasu przed końcem odcinka, w prawym dolnym rogu</string>
     <string name="settings_up_next_collapse">Zmniejsz „Następny odcinek”</string>
     <string name="settings_up_next_collapse_sub">Zmniejsza się do odliczania po tylu sekundach bez paska sterowania · góra przywraca</string>
+    <string name="settings_still_watching">Pytaj, czy nadal oglądasz</string>
+    <string name="settings_still_watching_sub">Na końcu odcinka, po tylu odcinkach lub po takim czasie bez naciśnięcia klawisza</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d odcinek · %2$d min</item>
+        <item quantity="few">%1$d odcinki · %2$d min</item>
+        <item quantity="many">%1$d odcinków · %2$d min</item>
+        <item quantity="other">%1$d odcinka · %2$d min</item>
+    </plurals>
     <string name="settings_up_next_credits">Z napisami końcowymi</string>
     <string name="settings_trailer_auto">Odtwarzaj zwiastuny jeden po drugim</string>
     <string name="settings_trailer_auto_sub">Gdy zwiastun się skończy, następny rozpocznie się po 8 sekundach</string>

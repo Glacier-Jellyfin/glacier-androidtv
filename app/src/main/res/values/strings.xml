@@ -609,6 +609,10 @@
     <string name="up_next_episode">Season %1$d · Episode %2$d</string>
     <string name="up_next_play">Play now</string>
     <string name="up_next_credits">Watch credits</string>
+    <string name="still_watching_title">Are you still watching?</string>
+    <string name="still_watching_body">Playback is paused. Next: %1$s</string>
+    <string name="still_watching_continue">Continue watching</string>
+    <string name="still_watching_stop">Stop</string>
     <string name="trailer_index">Trailer %1$d of %2$d</string>
     <string name="trailer_fallback_name">Trailer %1$d</string>
     <string name="trailer_strip">Trailers &amp; teasers</string>
@@ -865,6 +869,12 @@
     <string name="settings_up_next_sub">How long before the end of the episode, bottom right</string>
     <string name="settings_up_next_collapse">Shrink \"Up next\"</string>
     <string name="settings_up_next_collapse_sub">Shrinks to its countdown after this long without the controls · Up brings it back</string>
+    <string name="settings_still_watching">Ask if you are still watching</string>
+    <string name="settings_still_watching_sub">At the end of an episode, after this many episodes or this long without a key press</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d episode · %2$d min</item>
+        <item quantity="other">%1$d episodes · %2$d min</item>
+    </plurals>
     <string name="settings_up_next_credits">With credits</string>
     <string name="settings_trailer_auto">Play trailers one after another</string>
     <string name="settings_trailer_auto_sub">When a trailer ends, the next one starts after 8 seconds</string>

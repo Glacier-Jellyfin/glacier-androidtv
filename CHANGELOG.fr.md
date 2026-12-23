@@ -10,6 +10,7 @@ only in English.
 
 ### Nouveautés
 - La recherche a son propre bouton pour la recherche vocale. Il apparaît sur les téléviseurs dotés de la reconnaissance vocale, pas sur Fire TV
+- Glacier demande si vous regardez toujours après 3 épisodes ou 90 minutes sans appuyer sur une touche. Vous pouvez le modifier ou le désactiver dans Réglages › Lecture
 
 ## [0.14.1] - 2026-12-23
 

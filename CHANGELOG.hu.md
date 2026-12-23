@@ -10,6 +10,7 @@ only in English.
 
 ### Újdonságok
 - A keresés saját gombot kapott a hangalapú kereséshez. A beszédfelismerést támogató tévéken jelenik meg, Fire TV-n nem
+- A Glacier 3 epizód vagy 90 perc gombnyomás nélkül eltelt idő után megkérdezi, hogy még nézed-e. Módosíthatod vagy kikapcsolhatod itt: Beállítások › Lejátszás
 
 ## [0.14.1] - 2026-12-23
 

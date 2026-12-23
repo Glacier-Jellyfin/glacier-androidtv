@@ -603,6 +603,10 @@
     <string name="up_next_episode">Seizoen %1$d · Aflevering %2$d</string>
     <string name="up_next_play">Nu afspelen</string>
     <string name="up_next_credits">Aftiteling bekijken</string>
+    <string name="still_watching_title">Kijk je nog?</string>
+    <string name="still_watching_body">Het afspelen is gepauzeerd. Hierna: %1$s</string>
+    <string name="still_watching_continue">Verder kijken</string>
+    <string name="still_watching_stop">Stoppen</string>
     <string name="trailer_index">Trailer %1$d van %2$d</string>
     <string name="trailer_fallback_name">Trailer %1$d</string>
     <string name="trailer_strip">Trailers &amp; teasers</string>
@@ -859,6 +863,12 @@
     <string name="settings_up_next_sub">Hoe lang voor het einde van de aflevering, rechtsonder</string>
     <string name="settings_up_next_collapse">“Hierna” verkleinen</string>
     <string name="settings_up_next_collapse_sub">Krimpt tot de afteller na zo lang zonder bediening · Omhoog haalt het terug</string>
+    <string name="settings_still_watching">Vragen of je nog kijkt</string>
+    <string name="settings_still_watching_sub">Aan het einde van een aflevering, na zoveel afleveringen of zo lang zonder toetsdruk</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d aflevering · %2$d min</item>
+        <item quantity="other">%1$d afleveringen · %2$d min</item>
+    </plurals>
     <string name="settings_up_next_credits">Met aftiteling</string>
     <string name="settings_trailer_auto">Trailers na elkaar afspelen</string>
     <string name="settings_trailer_auto_sub">Als een trailer eindigt, start de volgende na 8 seconden</string>

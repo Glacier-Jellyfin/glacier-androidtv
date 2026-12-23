@@ -422,6 +422,7 @@ data class PlaybackSettings(
     val segments: Map<SegmentKind, SegmentAction> = SegmentPolicy.DefaultActions,
     val skipButtonHide: SkipButtonHide = SkipButtonHide.S10,
     val upNextCollapse: UpNextCollapse = UpNextCollapse.Off,
+    val stillWatching: StillWatchingLimit = StillWatchingLimit.E3,
     val audioChannels: AudioChannels = AudioChannels.Auto,
     val hdAudio: HdAudioOutput = HdAudioOutput.Glacier,
     val dolbyVisionProfile7: DolbyVisionProfile7Choice = DolbyVisionProfile7Choice.DolbyVision,
@@ -451,6 +452,13 @@ enum class SkipButtonHide(val ms: Long) { Off(0), S5(5_000), S10(10_000), S15(15
 /** Time the "Up next" card stays over the bare picture before it shrinks to its countdown; [Off] keeps it. */
 @Serializable
 enum class UpNextCollapse(val ms: Long) { Off(0), S5(5_000), S10(10_000), S15(15_000), S30(30_000) }
+
+/**
+ * When the player asks "Are you still watching?" at the end of an episode: after [episodes] finished episodes
+ * without a key press, or after [minutes] without one and at least two finished episodes. [Off] never asks.
+ */
+@Serializable
+enum class StillWatchingLimit(val episodes: Int, val minutes: Int) { Off(0, 0), E3(3, 90), E5(5, 150), E8(8, 240) }
 
 /** Remote Left/Right, the OSD skip buttons and the music player's seek. */
 @Serializable

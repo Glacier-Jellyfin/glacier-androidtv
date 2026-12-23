@@ -12,6 +12,7 @@ only in English.
 
 ### Novidades
 - A pesquisa tem um botão próprio para a pesquisa por voz. Aparece em televisores com reconhecimento de fala, não no Fire TV
+- O Glacier pergunta se ainda estás a ver após 3 episódios ou 90 minutos sem premir nenhuma tecla. Altera ou desativa em Definições › Reprodução
 
 ## [0.14.1] - 2026-12-23
 

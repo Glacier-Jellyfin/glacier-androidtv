@@ -21,6 +21,7 @@ class SettingsSerializerTest {
                     playback = PlaybackSettings(
                         upNext = UpNextChoice.S20,
                         maxBitrate = MaxBitrate.M1_5,
+                        stillWatching = StillWatchingLimit.E8,
                         segments = mapOf(SegmentKind.Intro to SegmentAction.Skip),
                     ),
                     subtitleStyle = SubtitleStyle(
@@ -55,6 +56,7 @@ class SettingsSerializerTest {
             .profiles.getValue("s/u").playback
         assertEquals(UpNextChoice.WithCredits, playback.upNext)
         assertEquals(SeekStep.S5, playback.seekBack)
+        assertEquals(StillWatchingLimit.E3, playback.stillWatching)
     }
 
     @Test

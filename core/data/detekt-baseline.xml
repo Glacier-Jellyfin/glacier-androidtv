@@ -61,6 +61,12 @@
     <ID>MagicNumber:ProfileSettings.kt:SpotlightRotation.S15$15</ID>
     <ID>MagicNumber:ProfileSettings.kt:SpotlightRotation.S6$6</ID>
     <ID>MagicNumber:ProfileSettings.kt:SpotlightRotation.S9$9</ID>
+    <ID>MagicNumber:ProfileSettings.kt:StillWatchingLimit.E3$3</ID>
+    <ID>MagicNumber:ProfileSettings.kt:StillWatchingLimit.E3$90</ID>
+    <ID>MagicNumber:ProfileSettings.kt:StillWatchingLimit.E5$150</ID>
+    <ID>MagicNumber:ProfileSettings.kt:StillWatchingLimit.E5$5</ID>
+    <ID>MagicNumber:ProfileSettings.kt:StillWatchingLimit.E8$240</ID>
+    <ID>MagicNumber:ProfileSettings.kt:StillWatchingLimit.E8$8</ID>
     <ID>MagicNumber:ProfileSettings.kt:SubtitleBackground.Solid$0xFF000000</ID>
     <ID>MagicNumber:ProfileSettings.kt:SubtitleBackground.Translucent$0x99000000</ID>
     <ID>MagicNumber:ProfileSettings.kt:SubtitleColor.Amber$0xFFFFB74D</ID>

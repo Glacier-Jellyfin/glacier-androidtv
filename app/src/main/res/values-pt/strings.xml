@@ -622,6 +622,10 @@
     <string name="up_next_episode">Temporada %1$d · Episódio %2$d</string>
     <string name="up_next_play">Reproduzir agora</string>
     <string name="up_next_credits">Ver créditos</string>
+    <string name="still_watching_title">Você ainda está assistindo?</string>
+    <string name="still_watching_body">A reprodução está pausada. A seguir: %1$s</string>
+    <string name="still_watching_continue">Continuar assistindo</string>
+    <string name="still_watching_stop">Parar</string>
     <string name="trailer_index">Trailer %1$d de %2$d</string>
     <string name="trailer_fallback_name">Trailer %1$d</string>
     <string name="trailer_strip">Trailers e teasers</string>
@@ -884,6 +888,13 @@
     <string name="settings_up_next_sub">Quanto tempo antes do fim do episódio, no canto inferior direito</string>
     <string name="settings_up_next_collapse">Reduzir “A seguir”</string>
     <string name="settings_up_next_collapse_sub">Reduz-se à contagem regressiva após este tempo sem os controles · Cima o traz de volta</string>
+    <string name="settings_still_watching">Perguntar se você ainda está assistindo</string>
+    <string name="settings_still_watching_sub">No fim de um episódio, após tantos episódios ou tanto tempo sem apertar nenhuma tecla</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d episódio · %2$d min</item>
+        <item quantity="many">%1$d episódios · %2$d min</item>
+        <item quantity="other">%1$d episódios · %2$d min</item>
+    </plurals>
     <string name="settings_up_next_credits">Com créditos</string>
     <string name="settings_trailer_auto">Reproduzir trailers em sequência</string>
     <string name="settings_trailer_auto_sub">Quando um trailer termina, o próximo começa após 8 segundos</string>

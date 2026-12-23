@@ -97,7 +97,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     MatchFrameRate(state.file?.video?.frameRate?.takeIf { it > 0 }, state.matchFrameRate)
     val view = LocalView.current
     // Only while playback is meant to run: a paused or failed screen lets the TV start its screensaver (OLED burn-in).
-    val keepOn = state.playWhenReady && !state.failed
+    val keepOn = state.playWhenReady && !state.failed && !state.stillWatching
     DisposableEffect(view, keepOn) {
         view.keepScreenOn = keepOn
         onDispose { view.keepScreenOn = false }
@@ -109,7 +109,9 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
     val buttonFocus = remember { OsdButton.entries.associateWith { FocusRequester() } }
     val skipFocus = remember { FocusRequester() }
     val upNextFocus = remember { FocusRequester() }
-    val overlayOpen = state.trackPanel != null || state.chaptersOpen || state.infoOpen
+    val asking = state.stillWatching
+    // The "Are you still watching?" prompt counts as an overlay: it has the keys, and there is no OSD or prompt.
+    val overlayOpen = state.trackPanel != null || state.chaptersOpen || state.infoOpen || asking
     val offsetOpen = state.subtitleOffsetOpen
 
     /** The press that opened the pill (the OK on the panel row) must not close it with its release. */
@@ -242,8 +244,15 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         delay(state.upNextCollapseMs)
         upNextCollapsed = true
     }
-    // Closing an overlay returns focus to the button that opened it.
     var lastOverlay by remember { mutableStateOf<OsdButton?>(null) }
+    // Asking hides the OSD for good: after "Continue watching" the next title starts over the bare picture.
+    LaunchedEffect(asking) {
+        if (!asking) return@LaunchedEffect
+        osdVisible = false
+        lastOverlay = null
+        scrubMs = null
+    }
+    // Closing an overlay returns focus to the button that opened it.
     LaunchedEffect(overlayOpen) {
         if (overlayOpen) return@LaunchedEffect
         if (!osdVisible && !offsetOpen) {
@@ -276,7 +285,12 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
         ignoreErrors { rootFocus.requestFocus() }
     }
     // Hidden, a prompt or the root takes the keys.
-    LaunchedEffect(osdVisible, prompt) {
+    LaunchedEffect(osdVisible, prompt, asking) {
+        // The prompt "Are you still watching?" focuses its own button.
+        if (asking) {
+            promptFocused = false
+            return@LaunchedEffect
+        }
         if (osdVisible) {
             // A prompt that went away while focused hands focus back to the OSD.
             if (prompt == null && promptFocused) {
@@ -304,6 +318,11 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
             .fillMaxSize()
             .background(Color.Black)
             .focusRequester(rootFocus)
+            // Outermost, so keys that are blocked below or go to an overlay count too.
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) viewModel.onUserInput()
+                false
+            }
             // Loading shows over a live OSD: nothing behind the loader may react to the remote.
             .blockKeysWhile(state.loading && !state.failed)
             .onPreviewKeyEvent { event ->
@@ -312,7 +331,8 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
                     return@onPreviewKeyEvent true
                 }
                 if (offsetOpen) return@onPreviewKeyEvent offsetKey(event)
-                if (overlayOpen) return@onPreviewKeyEvent false
+                // Back on the "Are you still watching?" prompt stops like anywhere else, see below.
+                if (overlayOpen && !(asking && event.key == Key.Back)) return@onPreviewKeyEvent false
                 // Compose turns an unhandled Back into "exit focus": with focus on an OSD control it would
                 // first move focus to the root and only the second Back would stop. Stop on the first one.
                 // Key up, like the system's back; newer Android also sends Back to the BackHandler.
@@ -397,7 +417,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
             PlayerSubtitles(playback, lift, state.subtitleStyle, modifier = Modifier.fillMaxSize())
         }
 
-        if (state.loading || state.failed) {
+        if (state.loading || state.failed || asking) {
             Artwork(state.details?.item?.backdropUrl, Modifier.fillMaxSize())
             Box(
                 Modifier
@@ -408,7 +428,7 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
 
         // The chapter sheet takes the OSD's place at the bottom (design); it would show through otherwise.
         AnimatedVisibility(
-            visible = osdVisible && !state.failed && !state.chaptersOpen && !offsetOpen,
+            visible = osdVisible && !state.failed && !state.chaptersOpen && !offsetOpen && !asking,
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -533,6 +553,10 @@ fun PlayerScreen(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel(
                 SpinningDiamond(110)
                 Text(stringResource(R.string.player_loading), style = GlacierText.body(21), color = GlacierColors.Mist)
             }
+        }
+
+        state.next?.takeIf { asking }?.let { next ->
+            StillWatchingDialog(next, onContinue = viewModel::continueWatching, onStop = viewModel::stop)
         }
 
         if (state.failed) PlaybackFailureCard(state, onRetry = viewModel::load, onBack = viewModel::stop)

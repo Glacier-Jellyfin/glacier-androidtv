@@ -622,6 +622,10 @@
     <string name="up_next_episode">Stagione %1$d · Episodio %2$d</string>
     <string name="up_next_play">Riproduci ora</string>
     <string name="up_next_credits">Guarda i titoli di coda</string>
+    <string name="still_watching_title">Stai ancora guardando?</string>
+    <string name="still_watching_body">La riproduzione è in pausa. Prossimo: %1$s</string>
+    <string name="still_watching_continue">Continua a guardare</string>
+    <string name="still_watching_stop">Ferma</string>
     <string name="trailer_index">Trailer %1$d di %2$d</string>
     <string name="trailer_fallback_name">Trailer %1$d</string>
     <string name="trailer_strip">Trailer e teaser</string>
@@ -884,6 +888,13 @@
     <string name="settings_up_next_sub">Quanto prima della fine dell’episodio, in basso a destra</string>
     <string name="settings_up_next_collapse">Riduci «Prossimo»</string>
     <string name="settings_up_next_collapse_sub">Si riduce al solo conto alla rovescia dopo questo tempo senza i controlli · Su lo riporta</string>
+    <string name="settings_still_watching">Chiedi se stai ancora guardando</string>
+    <string name="settings_still_watching_sub">Alla fine di un episodio, dopo questo numero di episodi o questo tempo senza premere tasti</string>
+    <plurals name="settings_still_watching_limit">
+        <item quantity="one">%1$d episodio · %2$d min</item>
+        <item quantity="many">%1$d episodi · %2$d min</item>
+        <item quantity="other">%1$d episodi · %2$d min</item>
+    </plurals>
     <string name="settings_up_next_credits">Con i titoli di coda</string>
     <string name="settings_trailer_auto">Riproduci i trailer uno dopo l’altro</string>
     <string name="settings_trailer_auto_sub">Quando un trailer finisce, il successivo parte dopo 8 secondi</string>
