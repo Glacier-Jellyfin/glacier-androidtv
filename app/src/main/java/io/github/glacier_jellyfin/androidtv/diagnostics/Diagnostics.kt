@@ -12,6 +12,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.glacier_jellyfin.androidtv.BuildConfig
 import io.github.glacier_jellyfin.androidtv.core.data.AccountRepository
 import io.github.glacier_jellyfin.androidtv.core.data.SessionManager
+import io.github.glacier_jellyfin.androidtv.core.data.serverVersion
+import io.github.glacier_jellyfin.androidtv.core.data.uploadLog
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.playback.MediaCapabilityDetector
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import io.github.glacier_jellyfin.androidtv.core.player.FfmpegAudio
@@ -26,7 +28,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jellyfin.sdk.api.client.extensions.systemApi
 
 /**
  * The app log for bug reports, a device summary on top: sent to the Jellyfin
@@ -46,7 +47,7 @@ class Diagnostics @Inject constructor(
      */
     suspend fun sendToServer(): String = withContext(Dispatchers.IO) {
         val session = checkNotNull(sessions.session.value) { "No one is signed in" }
-        val fileName = session.api.systemApi.logFile(report(MAX_UPLOAD_BYTES)).content.fileName
+        val fileName = session.uploadLog(report(MAX_UPLOAD_BYTES))
         Log.crashReported()
         fileName
     }
@@ -68,7 +69,7 @@ class Diagnostics @Inject constructor(
         val session = sessions.session.value
         val version = session?.let {
             try {
-                it.api.systemApi.getPublicSystemInfo().content.version
+                it.serverVersion()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -58,6 +58,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepositor
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsSync
 import io.github.glacier_jellyfin.androidtv.core.data.settings.UiLanguage
 import io.github.glacier_jellyfin.androidtv.core.data.startServerId
+import io.github.glacier_jellyfin.androidtv.core.data.userImageUrl
 import io.github.glacier_jellyfin.androidtv.core.designsystem.Accent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierBackground
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierTheme
@@ -102,7 +103,6 @@ import io.github.glacier_jellyfin.androidtv.ui.Toaster
 import io.github.glacier_jellyfin.androidtv.update.DownloadingOverlay
 import io.github.glacier_jellyfin.androidtv.update.InstallingOverlay
 import io.github.glacier_jellyfin.androidtv.update.text
-import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -119,7 +119,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 
 /** Picks the first screen: "Who's watching?" (or the start profile) for the start server, otherwise setup. */
@@ -169,7 +168,7 @@ class StartViewModel @Inject constructor(
         .map { session ->
             val tag = session?.user?.primaryImageTag ?: return@map null
             runCatching {
-                session.api.imageApi.getUserImageUrl(UUID.fromString(session.user.userId), tag = tag)
+                session.userImageUrl(tag)
             }.getOrNull()
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)

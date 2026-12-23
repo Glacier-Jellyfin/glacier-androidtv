@@ -26,6 +26,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.LibraryRepository
 import io.github.glacier_jellyfin.androidtv.core.data.media.LibrarySort
 import io.github.glacier_jellyfin.androidtv.core.data.media.people
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackRepository
+import io.github.glacier_jellyfin.androidtv.core.data.serverVersion
 import io.github.glacier_jellyfin.androidtv.core.data.settings.ActivitySettings
 import io.github.glacier_jellyfin.androidtv.core.data.settings.AppearanceSettings
 import io.github.glacier_jellyfin.androidtv.core.data.settings.DeviceSettings
@@ -41,6 +42,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepositor
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsSync
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleStyle
 import io.github.glacier_jellyfin.androidtv.core.data.settings.UiLanguage
+import io.github.glacier_jellyfin.androidtv.core.jellyfin.isForbidden
 import io.github.glacier_jellyfin.androidtv.core.jellyfin.runSuspendCatching
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import io.github.glacier_jellyfin.androidtv.core.player.FfmpegAudio
@@ -72,8 +74,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jellyfin.sdk.api.client.exception.InvalidStatusException
-import org.jellyfin.sdk.api.client.extensions.systemApi
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 
 /** Settings categories in the design's order. */
@@ -502,7 +502,7 @@ class SettingsViewModel @Inject constructor(
                 Log.w(TAG, "Sending the log failed", e)
                 _state.update { it.copy(diagnostics = it.diagnostics.copy(sending = false)) }
                 // The server answers 403 when its admin turned client log uploads off.
-                val forbidden = (e as? InvalidStatusException)?.status == 403
+                val forbidden = e.isForbidden()
                 _events.send(UiEvent.Toast(if (forbidden) R.string.diag_send_forbidden else R.string.diag_send_failed))
             }
         }
@@ -565,7 +565,7 @@ class SettingsViewModel @Inject constructor(
         val server = session.server
         _state.update { it.copy(serverSummary = ServerSummary(server.name, server.address, server.version)) }
         try {
-            val version = withContext(Dispatchers.IO) { session.api.systemApi.getPublicSystemInfo().content.version }
+            val version = withContext(Dispatchers.IO) { session.serverVersion() }
                 ?: return
             _state.update { it.copy(serverSummary = it.serverSummary?.copy(version = version)) }
         } catch (e: CancellationException) {
