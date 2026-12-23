@@ -394,6 +394,7 @@
     <string name="toast_notice">提示</string>
     <!-- Search -->
     <string name="search_placeholder">标题、类型、人物…</string>
+    <string name="search_voice">语音搜索</string>
     <string name="search_suggestions">推荐搜索</string>
     <plurals name="search_results">
         <item quantity="other">“%2$s”有 %1$d 个结果</item>

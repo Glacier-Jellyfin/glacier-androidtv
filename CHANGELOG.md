@@ -29,6 +29,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### New
+- Search has its own button for voice search. It appears on TVs with speech recognition, not on Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Fixed

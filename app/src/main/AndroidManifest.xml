@@ -13,6 +13,10 @@
     <!-- The TV provider holds the home screen channels and "Watch next" (not on Fire TV). -->
     <queries>
         <provider android:authorities="android.media.tv" />
+        <!-- The system's speech dialog for voice search (VoiceSearch). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
     </queries>
 
     <uses-feature

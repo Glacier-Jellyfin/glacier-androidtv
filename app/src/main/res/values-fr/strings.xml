@@ -424,6 +424,7 @@
     <string name="toast_notice">Info</string>
     <!-- Search -->
     <string name="search_placeholder">Titre, genre, personne …</string>
+    <string name="search_voice">Recherche vocale</string>
     <string name="search_suggestions">Suggestions</string>
     <plurals name="search_results">
         <item quantity="one">%1$d résultat pour « %2$s »</item>

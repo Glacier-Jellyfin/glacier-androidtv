@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Nowości
+- Wyszukiwarka ma osobny przycisk wyszukiwania głosowego. Pojawia się na telewizorach z rozpoznawaniem mowy, nie na Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Poprawki

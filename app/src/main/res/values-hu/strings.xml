@@ -409,6 +409,7 @@
     <string name="toast_notice">Megjegyzés</string>
     <!-- Search -->
     <string name="search_placeholder">Cím, műfaj, személy …</string>
+    <string name="search_voice">Hangalapú keresés</string>
     <string name="search_suggestions">Javaslatok</string>
     <plurals name="search_results">
         <item quantity="one">%1$d találat erre: „%2$s”</item>

@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Noutăți
+- Căutarea are un buton separat pentru căutarea vocală. Apare pe televizoarele cu recunoaștere vocală, nu pe Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Corecții

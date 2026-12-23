@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Neu
+- Die Suche hat einen eigenen Knopf für die Sprachsuche. Er erscheint auf Fernsehern mit Spracherkennung, nicht auf Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Behoben

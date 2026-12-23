@@ -409,6 +409,7 @@
     <string name="toast_notice">Hinweis</string>
     <!-- Search -->
     <string name="search_placeholder">Titel, Genre, Person …</string>
+    <string name="search_voice">Sprachsuche</string>
     <string name="search_suggestions">Vorschläge</string>
     <plurals name="search_results">
         <item quantity="one">%1$d Treffer für „%2$s“</item>

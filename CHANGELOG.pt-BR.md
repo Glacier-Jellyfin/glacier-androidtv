@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Novidades
+- A busca ganhou um botão próprio para busca por voz. Ele aparece em TVs com reconhecimento de fala, não no Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Correções

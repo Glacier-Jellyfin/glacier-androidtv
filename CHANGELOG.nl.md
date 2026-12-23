@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Nieuw
+- Zoeken heeft een eigen knop voor gesproken zoeken. Die verschijnt op tv’s met spraakherkenning, niet op Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Opgelost

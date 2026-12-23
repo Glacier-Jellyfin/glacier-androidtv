@@ -8,6 +8,9 @@ English.
 
 ## [Unreleased]
 
+### Novità
+- La ricerca ha un pulsante dedicato alla ricerca vocale. Compare sulle TV con riconoscimento vocale, non su Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Correzioni

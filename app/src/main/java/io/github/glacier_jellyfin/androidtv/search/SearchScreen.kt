@@ -28,6 +28,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
@@ -67,6 +68,7 @@ import io.github.glacier_jellyfin.androidtv.ui.yearText
 
 /** Design keypad: six columns of letters and digits, then keyboard, space and delete. */
 private val KeypadRows = listOf("ABCDEF", "GHIJKL", "MNOPQR", "STUVWX", "YZ0123", "456789")
+private const val KEYS_PER_ROW = 6
 private const val KEY_WIDTH = 94
 private const val KEY_HEIGHT = 76
 private const val KEY_GAP = 12
@@ -78,6 +80,8 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
     CollectEvents(viewModel.events, onNavigate)
     val keyFocus = remember { FocusRequester() }
     val fieldFocus = remember { FocusRequester() }
+    val voiceFocus = remember { FocusRequester() }
+    val voiceSearch = rememberVoiceSearch(onResult = viewModel::setQuery)
     var systemKeyboard by rememberSaveable { mutableStateOf(false) }
     // Focus returns to whichever control opened the system keyboard.
     var openedFromField by rememberSaveable { mutableStateOf(false) }
@@ -132,8 +136,14 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
                         systemKeyboard = true
                     },
                     focusRequester = fieldFocus,
-                    down = keyFocus,
+                    down = if (voiceSearch != null) voiceFocus else keyFocus,
                 )
+                if (voiceSearch != null) {
+                    VoiceKey(
+                        onClick = voiceSearch,
+                        modifier = Modifier.focusRequester(voiceFocus).focusProperties { down = keyFocus },
+                    )
+                }
                 Keypad(
                     query = state.query,
                     onQueryChange = viewModel::setQuery,
@@ -181,6 +191,27 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
             (if (openedFromField) fieldFocus else keyFocus).requestFocus()
         },
     )
+}
+
+@Composable
+private fun VoiceKey(onClick: () -> Unit, modifier: Modifier) {
+    KeyCap(onClick = onClick, width = span(KEYS_PER_ROW), height = KEY_HEIGHT, modifier = modifier) { color ->
+        Row(
+            Modifier.padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // The label names the key.
+            Icon(GlacierIcons.Mic, contentDescription = null, tint = color, modifier = Modifier.size(28.dp))
+            Text(
+                stringResource(R.string.search_voice),
+                style = GlacierText.body(23, FontWeight.SemiBold),
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 @Composable

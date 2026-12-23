@@ -424,6 +424,7 @@
     <string name="toast_notice">Notă</string>
     <!-- Search -->
     <string name="search_placeholder">Titlu, gen, persoană …</string>
+    <string name="search_voice">Căutare vocală</string>
     <string name="search_suggestions">Sugestii</string>
     <plurals name="search_results">
         <item quantity="one">%1$d rezultat pentru „%2$s”</item>

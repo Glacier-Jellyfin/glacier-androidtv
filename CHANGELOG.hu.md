@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Újdonságok
+- A keresés saját gombot kapott a hangalapú kereséshez. A beszédfelismerést támogató tévéken jelenik meg, Fire TV-n nem
+
 ## [0.14.1] - 2026-12-23
 
 ### Javítások

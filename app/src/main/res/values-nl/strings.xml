@@ -409,6 +409,7 @@
     <string name="toast_notice">Let op</string>
     <!-- Search -->
     <string name="search_placeholder">Titel, genre, persoon …</string>
+    <string name="search_voice">Gesproken zoeken</string>
     <string name="search_suggestions">Suggesties</string>
     <plurals name="search_results">
         <item quantity="one">%1$d resultaat voor “%2$s”</item>

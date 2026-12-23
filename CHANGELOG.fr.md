@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Nouveautés
+- La recherche a son propre bouton pour la recherche vocale. Il apparaît sur les téléviseurs dotés de la reconnaissance vocale, pas sur Fire TV
+
 ## [0.14.1] - 2026-12-23
 
 ### Corrections
