@@ -312,8 +312,7 @@ class PlayerViewModel @Inject constructor(
     /** Waits out a stall that does not end. */
     private var stallWatch: Job? = null
 
-    /** How long the buffer has been nearly empty while playing; draining is a stall that has not happened yet. */
-    private var lowBufferMs = 0L
+    private val lowBuffer = LowBufferTracker()
 
     /** When the stream first played, so the filling of the buffer at the start is not mistaken for draining. */
     private var playingSinceMs = 0L
@@ -433,7 +432,7 @@ class PlayerViewModel @Inject constructor(
                             }
                         }
                         if (DebugOptions.pauseOnStart) _state.value.player?.playWhenReady = false
-                        lowBufferMs = 0
+                        lowBuffer.clear()
                         source?.let { playback.reportStart(it, position()) }
                     }
                 }
@@ -1120,7 +1119,7 @@ class PlayerViewModel @Inject constructor(
         if (handoverActive) {
             trend.clear()
             throughput.clear()
-            lowBufferMs = 0
+            lowBuffer.clear()
             return
         }
         // Faster than the trend: the bytes loaded per second against what the stream asks. A file played as it is has no
@@ -1155,17 +1154,9 @@ class PlayerViewModel @Inject constructor(
         } else {
             trend.clear()
         }
-        when {
-            !settled || !player.isPlaying || ahead >= BUFFER_RECOVERED_MS -> lowBufferMs = 0
-
-            ahead < BUFFER_LOW_MS -> {
-                lowBufferMs += TICK_MS
-                if (lowBufferMs >= BUFFER_DRAIN_MS) {
-                    lowBufferMs = 0
-                    Log.w(TAG, "Buffer is down to ${ahead / 1000} s")
-                    noteStall(now, wait = false)
-                }
-            }
+        if (lowBuffer.record(ahead, watched = settled && player.isPlaying, elapsedMs = TICK_MS)) {
+            Log.w(TAG, "Buffer is down to ${ahead / 1000} s")
+            noteStall(now, wait = false)
         }
     }
 
@@ -1435,7 +1426,7 @@ class PlayerViewModel @Inject constructor(
         slowLoads = SlowLoads()
         stalls.clear()
         trend.clear()
-        lowBufferMs = 0
+        lowBuffer.clear()
         playingSinceMs = SystemClock.elapsedRealtime()
         _state.update {
             it.copy(
@@ -2025,13 +2016,6 @@ class PlayerViewModel @Inject constructor(
         /** A new stream must show a picture within this time. */
         const val STARTUP_MS = 20_000L
         const val TRANSCODE_STARTUP_MS = 75_000L
-
-        /** Seconds ahead below which the buffer counts as nearly empty, and above which as recovered. */
-        const val BUFFER_LOW_MS = 4_000L
-        const val BUFFER_RECOVERED_MS = 10_000L
-
-        /** Nearly empty for this long while playing: the stream drains the buffer. */
-        const val BUFFER_DRAIN_MS = 5_000L
 
         /** The buffer of a stream that just started, or just jumped, fills first. */
         const val BUFFER_SETTLE_MS = 30_000L
