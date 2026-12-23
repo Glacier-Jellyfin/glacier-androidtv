@@ -1,6 +1,7 @@
 package io.github.glacier_jellyfin.androidtv.library
 
 import io.github.glacier_jellyfin.androidtv.navigation.BrowseMemory
+import io.github.glacier_jellyfin.androidtv.ui.focusAfterReload
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

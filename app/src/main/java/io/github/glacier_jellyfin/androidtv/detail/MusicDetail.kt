@@ -62,7 +62,6 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.ROW_PIVOT
 import io.github.glacier_jellyfin.androidtv.core.designsystem.hasFocusable
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSpec
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.library.focusAfterReload
 import io.github.glacier_jellyfin.androidtv.music.MusicActionsSheet
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_GAP
 import io.github.glacier_jellyfin.androidtv.music.SONG_ROW_HEIGHT
@@ -75,6 +74,7 @@ import io.github.glacier_jellyfin.androidtv.ui.GridCard
 import io.github.glacier_jellyfin.androidtv.ui.ImagePageGround
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
+import io.github.glacier_jellyfin.androidtv.ui.focusAfterReload
 import io.github.glacier_jellyfin.androidtv.ui.page.HEADER_REGION
 import io.github.glacier_jellyfin.androidtv.ui.page.Overview
 import io.github.glacier_jellyfin.androidtv.ui.page.ScrollingBackdrop

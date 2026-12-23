@@ -30,6 +30,7 @@ import io.github.glacier_jellyfin.androidtv.navigation.PhotoRoute
 import io.github.glacier_jellyfin.androidtv.navigation.PlayerRoute
 import io.github.glacier_jellyfin.androidtv.navigation.navEvent
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.focusAfterReload
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -71,20 +72,6 @@ fun mediaActions(item: FolderMedia): List<MediaAction> = buildList {
 
 /** The content without the photo or video [id]. */
 fun FolderContent.withoutMedia(id: UUID): FolderContent = copy(media = media.filterNot { it.id == id })
-
-/**
- * The card to focus after a reload: [wanted] while it is still there, else the card at its old position in [before]
- * (the same index in [after], or the last one); null when [wanted] was not a card of the list at all.
- */
-fun focusAfterReload(
-    wanted: String,
-    before: List<String>,
-    after: List<String>,
-): String? {
-    if (wanted in after) return wanted
-    val index = before.indexOf(wanted).takeIf { it >= 0 } ?: return null
-    return after.getOrNull(index) ?: after.lastOrNull()
-}
 
 /** The dropdowns at the right of a folder's toolbar. */
 enum class FolderMenu { View, Sort }

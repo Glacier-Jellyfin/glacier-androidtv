@@ -24,3 +24,17 @@ suspend fun requestFocusUntilHeld(
     withFrameNanos { }
     return holds()
 }
+
+/**
+ * The card to focus after a reload: [wanted] while it is still there, else the card at its old position in [before]
+ * (the same index in [after], or the last one); null when [wanted] was not a card of the list at all.
+ */
+fun focusAfterReload(
+    wanted: String,
+    before: List<String>,
+    after: List<String>,
+): String? {
+    if (wanted in after) return wanted
+    val index = before.indexOf(wanted).takeIf { it >= 0 } ?: return null
+    return after.getOrNull(index) ?: after.lastOrNull()
+}
