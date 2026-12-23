@@ -127,7 +127,6 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
 import io.github.glacier_jellyfin.androidtv.core.designsystem.focusFrame
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberEdgeSpec
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.detail.crumbLevel
 import io.github.glacier_jellyfin.androidtv.navigation.BackFromTop
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
@@ -143,6 +142,7 @@ import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.VideoBadge
+import io.github.glacier_jellyfin.androidtv.ui.page.crumbLevel
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import java.time.LocalDateTime
 import java.time.YearMonth

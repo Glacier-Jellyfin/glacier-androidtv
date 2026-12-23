@@ -44,8 +44,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
-import io.github.glacier_jellyfin.androidtv.detail.CastPortrait
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.CastPortrait
 import io.github.glacier_jellyfin.androidtv.ui.info.BufferRow
 import io.github.glacier_jellyfin.androidtv.ui.info.DeliveryHeader
 import io.github.glacier_jellyfin.androidtv.ui.info.FactRow

@@ -61,13 +61,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberRowPivotSp
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rememberingFocus
 import io.github.glacier_jellyfin.androidtv.core.designsystem.rowFocus
 import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
-import io.github.glacier_jellyfin.androidtv.detail.CastCard
-import io.github.glacier_jellyfin.androidtv.detail.ErrorState
-import io.github.glacier_jellyfin.androidtv.detail.HEADER_REGION
-import io.github.glacier_jellyfin.androidtv.detail.Overview
-import io.github.glacier_jellyfin.androidtv.detail.ScrollingBackdrop
-import io.github.glacier_jellyfin.androidtv.detail.Title
-import io.github.glacier_jellyfin.androidtv.detail.crumbLevel
+import io.github.glacier_jellyfin.androidtv.ui.CastCard
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.FactBadge
 import io.github.glacier_jellyfin.androidtv.ui.FactsLine
@@ -77,6 +71,12 @@ import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.MediaRow
 import io.github.glacier_jellyfin.androidtv.ui.PAGE_EDGE
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
+import io.github.glacier_jellyfin.androidtv.ui.page.ErrorState
+import io.github.glacier_jellyfin.androidtv.ui.page.HEADER_REGION
+import io.github.glacier_jellyfin.androidtv.ui.page.Overview
+import io.github.glacier_jellyfin.androidtv.ui.page.ScrollingBackdrop
+import io.github.glacier_jellyfin.androidtv.ui.page.Title
+import io.github.glacier_jellyfin.androidtv.ui.page.crumbLevel
 import io.github.glacier_jellyfin.androidtv.ui.ratingText
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
 import io.github.glacier_jellyfin.androidtv.ui.seasonLabel

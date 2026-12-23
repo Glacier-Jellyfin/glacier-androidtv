@@ -141,7 +141,6 @@
     <ID>TooGenericExceptionCaught:SettingsViewModel.kt:SettingsViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TrailerViewModel.kt:TrailerViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:VersionChooser.kt:VersionChooser$e: Exception</ID>
-    <ID>TooManyFunctions:DetailComponents.kt:io.github.glacier_jellyfin.androidtv.detail.DetailComponents.kt</ID>
     <ID>TooManyFunctions:DetailViewModel.kt:DetailViewModel : ViewModel</ID>
     <ID>TooManyFunctions:FolderViewModel.kt:FolderViewModel : ViewModel</ID>
     <ID>TooManyFunctions:LibraryViewModel.kt:LibraryViewModel : ViewModel</ID>

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,7 +20,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +27,6 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.activity.watchedBy
-import io.github.glacier_jellyfin.androidtv.core.data.media.CastMember
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
 import io.github.glacier_jellyfin.androidtv.core.designsystem.AvatarStack
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierCard
@@ -179,71 +176,5 @@ private fun Pill(
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = GlacierText.body(15, if (bold) FontWeight.Bold else FontWeight.Normal), color = color)
-    }
-}
-
-/** Cast member: round portrait (or initial), name and character. */
-@Composable
-fun CastCard(person: CastMember, onClick: () -> Unit) = CastCard(person.name, person.role, person.imageUrl, onClick)
-
-/** Round portrait of a person: the [imageUrl] over a gradient with the name's initial. [decoration] sits between size and clip. */
-@Composable
-fun CastPortrait(
-    name: String,
-    imageUrl: String?,
-    size: Int,
-    modifier: Modifier = Modifier,
-    decoration: Modifier = Modifier,
-) {
-    val accent = LocalAccent.current
-    Box(
-        modifier
-            .size(size.dp)
-            .then(decoration)
-            .clip(PillShape)
-            .background(Brush.linearGradient(listOf(accent.deep, GlacierColors.Void))),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(name.take(1).uppercase(), style = GlacierText.display(38), color = GlacierColors.Ice)
-        if (imageUrl != null) Artwork(imageUrl, Modifier.fillMaxSize())
-    }
-}
-
-@Composable
-fun CastCard(
-    name: String,
-    role: String?,
-    imageUrl: String?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val accent = LocalAccent.current
-    val size = LocalCardSizes.current.castSize
-    GlacierCard(onClick = onClick, modifier = modifier.width((size + 18).dp)) { focused ->
-        CastPortrait(
-            name,
-            imageUrl,
-            size,
-            Modifier.align(Alignment.CenterHorizontally),
-            decoration = Modifier.focusFrame(focused, PillShape),
-        )
-        Text(
-            name,
-            style = GlacierText.body(17, FontWeight.SemiBold),
-            color = if (focused) accent.main else GlacierColors.Ice,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        )
-        role?.let {
-            Text(
-                it,
-                style = GlacierText.body(15),
-                color = GlacierColors.Mist,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 }

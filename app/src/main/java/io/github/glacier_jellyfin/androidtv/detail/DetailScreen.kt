@@ -17,9 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,7 +29,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -50,8 +47,6 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -61,10 +56,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -81,7 +74,6 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.Season
 import io.github.glacier_jellyfin.androidtv.core.data.media.versionLabels
 import io.github.glacier_jellyfin.androidtv.core.designsystem.ActionButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.Breadcrumb
-import io.github.glacier_jellyfin.androidtv.core.designsystem.BreadcrumbLevel
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierIcons
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
@@ -89,7 +81,6 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
 import io.github.glacier_jellyfin.androidtv.core.designsystem.OptionRow
 import io.github.glacier_jellyfin.androidtv.core.designsystem.OptionsPanel
-import io.github.glacier_jellyfin.androidtv.core.designsystem.PillButton
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.SpinningDiamond
 import io.github.glacier_jellyfin.androidtv.core.designsystem.blockKeysWhile
@@ -106,8 +97,8 @@ import io.github.glacier_jellyfin.androidtv.navigation.MINI_PLAYER_END
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
 import io.github.glacier_jellyfin.androidtv.parental.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.Artwork
+import io.github.glacier_jellyfin.androidtv.ui.CastCard
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
-import io.github.glacier_jellyfin.androidtv.ui.DetailBackdrop
 import io.github.glacier_jellyfin.androidtv.ui.FactsRow
 import io.github.glacier_jellyfin.androidtv.ui.FilterChip
 import io.github.glacier_jellyfin.androidtv.ui.GridCard
@@ -119,6 +110,12 @@ import io.github.glacier_jellyfin.androidtv.ui.ProgressBar
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import io.github.glacier_jellyfin.androidtv.ui.info.serverCodecText
 import io.github.glacier_jellyfin.androidtv.ui.isInsertedSpecial
+import io.github.glacier_jellyfin.androidtv.ui.page.ErrorState
+import io.github.glacier_jellyfin.androidtv.ui.page.HEADER_REGION
+import io.github.glacier_jellyfin.androidtv.ui.page.Overview
+import io.github.glacier_jellyfin.androidtv.ui.page.ScrollingBackdrop
+import io.github.glacier_jellyfin.androidtv.ui.page.Title
+import io.github.glacier_jellyfin.androidtv.ui.page.crumbLevel
 import io.github.glacier_jellyfin.androidtv.ui.qualityText
 import io.github.glacier_jellyfin.androidtv.ui.requestFocusUntilHeld
 import io.github.glacier_jellyfin.androidtv.ui.runtimeText
@@ -141,10 +138,8 @@ import kotlinx.coroutines.delay
 private const val EPISODES_INDEX = 2
 
 private const val MEDIA_BACKDROP = 760
-private const val EPISODE_BACKDROP = 720
 
-/** Height of the part above the first row; focus there scrolls the page to the top. */
-internal const val HEADER_REGION = 700
+private const val EPISODE_BACKDROP = 720
 
 /** The same on every detail page: room between the buttons and the first row of cards, */
 internal const val FIRST_ROW_TOP = 48
@@ -312,14 +307,6 @@ internal fun Modifier.aroundCrumb(mini: FocusRequester?, play: FocusRequester): 
     down = play
     if (mini != null) up = mini
 }
-
-/** A level of a page's breadcrumb; with an [onClick] it opens that place and reads as "Open <label>". */
-@Composable
-internal fun crumbLevel(label: String, onClick: (() -> Unit)? = null) = BreadcrumbLevel(
-    label,
-    onClick,
-    contentDescription = onClick?.let { stringResource(R.string.breadcrumb_open, label) },
-)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -652,66 +639,6 @@ private fun EpisodeDetail(
             }
         }
     }
-}
-
-/** The backdrop scrolls away with the page, as it sits at the top of the design's scroll container. */
-@Composable
-internal fun ScrollingBackdrop(
-    url: String?,
-    height: Int,
-    listState: LazyListState,
-    urls: List<String> = emptyList(),
-) {
-    val heightPx = with(LocalDensity.current) { height.dp.roundToPx() }
-    // Derived, so the page recomposes only when the backdrop leaves or enters the view, not per scrolled pixel.
-    val scrolledAway by remember(listState, heightPx) {
-        derivedStateOf {
-            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset >= heightPx
-        }
-    }
-    DetailBackdrop(
-        url = url,
-        height = height,
-        urls = urls,
-        paused = scrolledAway,
-        modifier = Modifier.graphicsLayer {
-            translationY =
-                if (listState.firstVisibleItemIndex == 0) {
-                    -listState.firstVisibleItemScrollOffset.toFloat()
-                } else {
-                    -size.height
-                }
-        },
-    )
-}
-
-@Composable
-internal fun Title(
-    text: String,
-    size: Int,
-    maxWidth: Int,
-) {
-    Text(
-        text,
-        style = GlacierText.display(size)
-            .copy(lineHeight = (size * 1.03).sp, shadow = Shadow(Color(0x99000000), blurRadius = 30f)),
-        color = GlacierColors.Ice,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.widthIn(max = maxWidth.dp),
-    )
-}
-
-@Composable
-internal fun Overview(text: String, maxWidth: Int) {
-    Text(
-        text,
-        style = GlacierText.body(21).copy(lineHeight = 34.sp),
-        color = GlacierColors.Ice,
-        maxLines = 4,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.widthIn(max = maxWidth.dp),
-    )
 }
 
 /** Play or resume, plus "From start" when there is progress (design `detBtnData`). */
@@ -1252,26 +1179,8 @@ private fun endsAtText(item: MediaItem): String? {
 }
 
 private val ClockFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
 private const val CLOCK_TICK_MS = 15_000L
 
 /** The video format only, e.g. "4K HDR". Audio languages could grow the line without bound. */
 private fun techLine(details: ItemDetails): String? = qualityText(details.item.quality)
-
-@Composable
-internal fun ErrorState(onRetry: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
-    Column(
-        Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
-    ) {
-        Text(stringResource(R.string.detail_error), style = GlacierText.display(30), color = GlacierColors.Ice)
-        PillButton(
-            stringResource(R.string.action_retry),
-            onClick = onRetry,
-            primary = true,
-            modifier = Modifier.focusRequester(focus),
-        )
-    }
-}
