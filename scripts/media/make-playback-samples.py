@@ -15,8 +15,17 @@ themselves are test patterns. The samples of DolbyVisionProfile7Test only
 declare their profile through the configuration record (dvcC), as Media3 and
 Jellyfin read it.
 
+ffmpeg's DTS encoder writes only the core, so dts-hd.mka (DTS-HD MA 5.1) is put
+together here: each core frame ffmpeg makes of the noise is followed by an
+extension substream (ETSI TS 102 114) with one lossless XLL asset, written by
+[dts_hd] from the same noise at 16 bit. It is the simplest form the format
+allows: one channel set, coded on its own rather than as a residual against the
+core, without prediction, decorrelation or downmix, and Rice codes. FFmpeg
+decodes it bit for bit; it was not made with, or checked against, a DTS encoder.
+
     python3 scripts/media/make-playback-samples.py
 """
+import binascii
 import hashlib
 import os
 import struct
@@ -145,6 +154,205 @@ def audio(out, codec, layout, bitrate, *extra):
     ffmpeg(*quiet_noise(layout, 5), "-c:a", codec, "-b:a", bitrate, *extra, out)
 
 
+class Bits:
+    """Big-endian bit fields, as the DTS headers are made of."""
+
+    def __init__(self):
+        self.data = bytearray()
+        self.pending = 0
+        self.count = 0
+
+    def put(self, width, value):
+        assert 0 <= value < 1 << width, (width, value)
+        self.pending = self.pending << width | value
+        self.count += width
+        while self.count >= 8:
+            self.count -= 8
+            self.data.append(self.pending >> self.count & 0xFF)
+        self.pending &= (1 << self.count) - 1
+
+    def align(self):
+        if self.count:
+            self.put(8 - self.count, 0)
+        return bytes(self.data)
+
+
+def with_crc(data, start=0):
+    """[data] followed by the CRC-16 (CCITT, initial value 0xFFFF) of what starts at [start]."""
+    return data + struct.pack(">H", binascii.crc_hqx(data[start:], 0xFFFF))
+
+
+def xll_segment(channels, first):
+    """One segment of band data: every channel with its own Rice parameter, without prediction."""
+    codes = []  # (Rice flag, parameter, zigzag-folded samples)
+    for samples in channels:
+        folded = [2 * x if x >= 0 else -2 * x - 1 for x in samples]
+        if any(folded):
+            k = min(range(16), key=lambda k: sum((v >> k) + 1 + k for v in folded))
+            codes.append((1, k, folded))
+        else:
+            codes.append((0, 0, []))  # linear code of width 0: all zero, no sample bits
+    bits = Bits()
+    if not first:
+        bits.put(1, 0)  # new coding parameters
+    bits.put(1, 0)  # parameters per channel
+    for rice, _, _ in codes:
+        bits.put(1, rice)
+        if rice:
+            bits.put(1, 0)  # no hybrid Rice code
+    for _, k, _ in codes:
+        if first:
+            bits.put(4, k)  # part A: the predictor's warm-up samples, none here
+        bits.put(4, k)
+    for _, k, folded in codes:
+        for v in folded:
+            for _ in range(v >> k):
+                bits.put(1, 0)
+            bits.put(1, 1)
+            bits.put(k, v & ((1 << k) - 1))
+    return bits.align()
+
+
+def xll_frame(channels):
+    """A lossless frame of 512 samples at 48 kHz, 16 bit, in the order C, L, R, Ls, Rs, LFE."""
+    segments = [xll_segment([c[start:start + 256] for c in channels], start == 0) for start in (0, 256)]
+
+    # Channel set sub-header.
+    chset = Bits()
+    chset_size = 15
+    chset.put(10, chset_size - 1)
+    chset.put(4, len(channels) - 1)
+    chset.put(6, 0b111111)  # no channel is a residual against the core
+    chset.put(5, 16 - 1)  # PCM resolution
+    chset.put(5, 16 - 1)  # storage unit width
+    chset.put(4, 12)  # 48 kHz
+    chset.put(2, 0)  # no frequency modifier
+    chset.put(2, 0)  # no replacement set
+    chset.put(1, 1)  # primary channel set
+    chset.put(1, 0)  # no downmix coefficients
+    chset.put(1, 1)  # hierarchical
+    chset.put(1, 1)  # channel mask follows
+    chset.put(16, 0x3F)  # C, L, R, Ls, Rs, LFE1
+    chset.put(1, 0)  # no pairwise decorrelation
+    for _ in channels:
+        chset.put(4, 0)  # no adaptive prediction
+    for _ in channels:
+        chset.put(2, 0)  # no fixed prediction
+    chset = chset.align()
+    chset = with_crc(chset + bytes(chset_size - 2 - len(chset)))
+
+    # Navigation table: the size of each segment.
+    navi = Bits()
+    for segment in segments:
+        navi.put(16, len(segment) - 1)
+    navi = with_crc(navi.align())
+
+    body = chset + navi + b"".join(segments)
+    header_size = 14
+    size = (header_size + len(body) + 3) & ~3
+    header = Bits()
+    header.put(32, 0x41A29547)
+    header.put(4, 0)  # version 1
+    header.put(8, header_size - 1)
+    header.put(5, 16 - 1)  # width of the frame size
+    header.put(16, size - 1)
+    header.put(4, 0)  # one channel set
+    header.put(4, 1)  # two segments
+    header.put(4, 8)  # of 256 samples
+    header.put(5, 16 - 1)  # width of a segment size
+    header.put(2, 0)  # no CRC within the bands
+    header.put(1, 0)  # no MSB/LSB split
+    header.put(5, 16 - 1)  # width of the channel mask
+    header = header.align()
+    header = with_crc(header + bytes(header_size - 2 - len(header)), start=4)
+    return (header + body).ljust(size, b"\0")
+
+
+def extension_substream(xll):
+    """The extension substream that follows a core frame, with [xll] as its only asset."""
+    asset = Bits()
+    asset_size = 16
+    asset.put(9, asset_size - 1)  # size of this descriptor
+    asset.put(3, 0)  # asset index
+    asset.put(3, 0)  # no type, language or text
+    asset.put(5, 16 - 1)  # PCM resolution
+    asset.put(4, 12)  # 48 kHz
+    asset.put(8, 6 - 1)  # channels
+    asset.put(1, 1)  # channels map to speakers
+    asset.put(1, 0)  # no embedded stereo downmix
+    asset.put(1, 1)  # speaker mask follows
+    asset.put(2, 3)  # of 16 bits
+    asset.put(16, 0x000F)  # C, L/R, Ls/Rs, LFE1
+    asset.put(3, 0)  # no speaker remapping
+    asset.put(2, 0)  # no DRC, no dialogue normalisation
+    asset.put(2, 0)  # coding mode: components as listed
+    asset.put(12, 0x201)  # the core in front of this substream, and XLL
+    asset.put(16, len(xll) - 1)
+    asset.put(1, 1)  # XLL sync word present
+    asset.put(4, 0)  # no smoothing buffer
+    asset.put(5, 8 - 1)  # width of the decoding delay
+    asset.put(8, 0)  # no delay
+    asset.put(16, 0)  # sync word at the start
+    asset.put(3, 0)  # stream ID
+    asset = asset.align()
+    asset = asset + bytes(asset_size - len(asset))
+
+    header_size = 32
+    header = Bits()
+    header.put(32, 0x64582025)
+    header.put(8, 0)  # user defined
+    header.put(2, 0)  # substream index
+    header.put(1, 0)  # short header
+    header.put(8, header_size - 1)
+    header.put(16, header_size + len(xll) - 1)
+    header.put(1, 1)  # static fields present
+    header.put(2, 2)  # reference clock 48 kHz
+    header.put(3, 0)  # 512 samples per frame
+    header.put(1, 0)  # no time code
+    header.put(3, 0)  # one presentation
+    header.put(3, 0)  # one asset
+    header.put(1, 1)  # substream active in the presentation
+    header.put(8, 1)  # and its asset
+    header.put(1, 0)  # no mixing metadata
+    header.put(16, len(xll) - 1)  # asset size
+    for byte in asset:
+        header.put(8, byte)
+    header.put(1, 0)  # no backward compatible core within an extension substream
+    header = header.align()
+    header = with_crc(header + bytes(header_size - 2 - len(header)), start=5)
+    return header + xll
+
+
+def dts_hd(out, core_bitrate):
+    """DTS-HD MA 5.1 (see the module's docstring): five seconds of the same noise as the others, at 16 bit."""
+    frames = (5 * 48000 + 511) // 512
+    with tempfile.TemporaryDirectory() as tmp:
+        pcm = os.path.join(tmp, "noise.s16")
+        ffmpeg(*quiet_noise("5.1(side)", 6), "-f", "s16le", pcm)
+        with open(pcm, "r+b") as f:
+            f.truncate(frames * 512 * 6 * 2)
+        core = os.path.join(tmp, "core.dts")
+        ffmpeg("-f", "s16le", "-ar", "48000", "-channel_layout", "5.1(side)", "-i", pcm,
+               "-c:a", "dca", "-b:a", core_bitrate, "-strict", "-2", core)
+        data = open(core, "rb").read()
+        interleaved = [x for (x,) in struct.iter_unpack("<h", open(pcm, "rb").read())]
+        # From FL, FR, FC, LFE, SL, SR to the order of the channel mask.
+        channels = [interleaved[i::6] for i in (2, 0, 1, 4, 5, 3)]
+        stream = os.path.join(tmp, "noise.dtshd")
+        with open(stream, "wb") as f:
+            pos = 0
+            for frame in range(frames):
+                assert data[pos:pos + 4] == b"\x7f\xfe\x80\x01", "core sync word expected"
+                size = (struct.unpack(">I", data[pos + 4:pos + 8])[0] >> 4 & 0x3FFF) + 1
+                assert size % 4 == 0, "the extension substream must start on 4 bytes"
+                extension = extension_substream(xll_frame([c[frame * 512:(frame + 1) * 512] for c in channels]))
+                # One HDMI high bitrate burst (IEC 61937 type IV), less its header and DTS-HD start code.
+                assert size + len(extension) <= 32768 - 8 - 12
+                f.write(data[pos:pos + size] + extension)
+                pos += size
+        ffmpeg("-i", stream, "-c", "copy", out)
+
+
 def iec61937(name, codec, bitrate, *spdif):
     """A raw bitstream and the SHA-256 of its IEC 61937 bursts as ffmpeg packs them."""
     out = os.path.join(IEC, name)
@@ -178,6 +386,7 @@ audio(os.path.join(CHECK, "ac3.mka"), "ac3", "5.1", "192k")
 audio(os.path.join(CHECK, "eac3.mka"), "eac3", "5.1", "96k")
 audio(os.path.join(CHECK, "truehd.mka"), "truehd", "5.1", "0", "-strict", "-2")
 audio(os.path.join(CHECK, "dts.mka"), "dca", "5.1", "768k", "-strict", "-2")
+dts_hd(os.path.join(CHECK, "dts-hd.mka"), "768k")
 
 # DolbyVisionBaseLayerTest: Main 10 like the real thing, and Main for decoders without Main 10 such as the emulator's.
 hevc(os.path.join(TEST, "dv-profile7.mkv"), "yuv420p10le", HDR10, seconds=2, dolby_vision=(7, 6, True))

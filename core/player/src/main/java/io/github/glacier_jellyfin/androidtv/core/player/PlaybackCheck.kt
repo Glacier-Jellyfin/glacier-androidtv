@@ -209,6 +209,7 @@ class PlaybackCheck(private val context: Context, private val setup: PlaybackSet
             CheckSample("eac3.mka", "E-AC-3 5.1", audio = true),
             CheckSample("truehd.mka", "TrueHD 5.1", audio = true),
             CheckSample("dts.mka", "DTS 5.1", audio = true),
+            CheckSample("dts-hd.mka", "DTS-HD MA 5.1", audio = true),
         )
     }
 }
