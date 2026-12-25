@@ -30,7 +30,7 @@ val productionSources = tasks.register<Sync>("productionSources") {
         into("data")
     }
     from(modules.dir("player/src/main/java/io/github/glacier_jellyfin/androidtv/core/player")) {
-        include("DolbyVisionRpu.kt", "Iec61937.kt")
+        include("DolbyVisionRpu.kt", "DtsCore.kt", "Iec61937.kt")
         into("player")
     }
     into(layout.buildDirectory.dir("production-sources"))

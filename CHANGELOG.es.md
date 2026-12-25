@@ -10,6 +10,7 @@ only in English.
 
 ### Correcciones
 - La reproducción ya no se congela cuando un receptor o un televisor deja de aceptar el sonido como bitstream. Glacier decodifica entonces el sonido (#74)
+- DTS-HD a 96 o 192 kHz ya no se congela al cabo de un momento cuando va al receptor como bitstream (#74)
 
 ## [0.15.0] - 2026-12-23
 

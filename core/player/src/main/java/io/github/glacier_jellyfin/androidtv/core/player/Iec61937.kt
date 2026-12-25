@@ -172,11 +172,10 @@ internal sealed class Iec61937Packer {
 
         private fun packFrame(frame: ByteArray, output: Iec61937Bursts) {
             // Only big-endian frames with a core carry the sizes the burst needs; Matroska and MP4 hold those.
-            if (frame.size < 9 || frame.u32(0) != CORE_SYNCWORD) return
+            val sampleRate = DtsCore.sampleRate(ByteBuffer.wrap(frame))
+            if (sampleRate == 0) return
             val blocks = ((frame.u16(4) shr 2) and 0x7f) + 1
             val coreSize = ((frame.u24(5) shr 4) and 0x3fff) + 1
-            val sampleRate = SAMPLE_RATES[(frame[8].toInt() shr 2) and 0x0f]
-            if (sampleRate == 0) return
 
             val period = HBR_RATE * (blocks shl 5) / sampleRate
             val subtype = SUBTYPES[period] ?: return
@@ -208,16 +207,12 @@ internal sealed class Iec61937Packer {
         }
 
         private companion object {
-            const val CORE_SYNCWORD = 0x7FFE8001L
             const val HBR_RATE = 768000
             const val FALLBACK_SECONDS = 60
             val START_CODE = byteArrayOf(0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfe.toByte(), 0xfe.toByte())
 
             /** Repetition period in IEC 60958 frames, to the type IV subtype. */
             val SUBTYPES = mapOf(512 to 0x0, 1024 to 0x1, 2048 to 0x2, 4096 to 0x3, 8192 to 0x4, 16384 to 0x5)
-            val SAMPLE_RATES = intArrayOf(
-                0, 8000, 16000, 32000, 0, 0, 11025, 22050, 44100, 0, 0, 12000, 24000, 48000, 96000, 192000,
-            )
         }
     }
 
@@ -228,7 +223,6 @@ internal sealed class Iec61937Packer {
 
         fun ByteArray.u16(at: Int) = (this[at].toInt() and 0xff) shl 8 or (this[at + 1].toInt() and 0xff)
         fun ByteArray.u24(at: Int) = u16(at) shl 8 or (this[at + 2].toInt() and 0xff)
-        fun ByteArray.u32(at: Int) = (u16(at).toLong() shl 16) or u16(at + 2).toLong()
     }
 }
 

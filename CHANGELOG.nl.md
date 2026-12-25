@@ -10,6 +10,7 @@ only in English.
 
 ### Opgelost
 - Het afspelen loopt niet meer vast wanneer een receiver of tv het geluid niet langer als bitstream aanneemt. Glacier decodeert het geluid dan zelf (#74)
+- DTS-HD met 96 of 192 kHz loopt niet meer na een moment vast wanneer het als bitstream naar de receiver gaat (#74)
 
 ## [0.15.0] - 2026-12-23
 

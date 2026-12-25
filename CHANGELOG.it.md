@@ -10,6 +10,7 @@ English.
 
 ### Correzioni
 - La riproduzione non si blocca più quando un ricevitore o un televisore smette di accettare l’audio come bitstream. Glacier decodifica allora l’audio da sé (#74)
+- Il DTS-HD a 96 o 192 kHz non si blocca più dopo un istante quando va al ricevitore come bitstream (#74)
 
 ## [0.15.0] - 2026-12-23
 

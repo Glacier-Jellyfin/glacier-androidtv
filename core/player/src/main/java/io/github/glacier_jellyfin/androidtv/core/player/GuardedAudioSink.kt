@@ -14,6 +14,12 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import java.nio.ByteBuffer
 
+/** [DtsCore.rateFactor] for a DTS or DTS-HD bitstream of [format]; every other format counts once. */
+internal fun dtsRateFactor(format: Format?, frame: ByteBuffer): Int = when (format?.sampleMimeType) {
+    MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD -> DtsCore.rateFactor(format.sampleRate, frame)
+    else -> 1
+}
+
 /**
  * The audio sink with a [BitstreamGuard] in front. Until a bitstream track
  * goes silent or dies, every call goes straight through.
@@ -47,6 +53,9 @@ internal class GuardedAudioSink(
 ) : ForwardingAudioSink(sink) {
 
     private var format: Format? = null
+
+    /** [dtsRateFactor] of the configured format, read from its first buffer; 0 before that. */
+    private var rateFactor = 0
 
     /** The encoding of the last audio track, for the log. */
     private var encoding = C.ENCODING_INVALID
@@ -95,6 +104,7 @@ internal class GuardedAudioSink(
 
     override fun configure(audioSinkConfig: AudioSink.AudioSinkConfig) {
         format = audioSinkConfig.format
+        rateFactor = 0
         val mime = audioSinkConfig.format.sampleMimeType
         guard.onConfigure(bitstream = mime != MimeTypes.AUDIO_RAW, clock(), mime)
         super.configure(audioSinkConfig)
@@ -105,6 +115,8 @@ internal class GuardedAudioSink(
         presentationTimeUs: Long,
         encodedAccessUnitCount: Int,
     ): Boolean {
+        // Only now is the position sure to be at the frame's start: a buffer offered again may be partly consumed.
+        if (rateFactor == 0 && buffer.hasRemaining()) rateFactor = dtsRateFactor(format, buffer)
         val now = clock()
         // Refusing data is ordinary back pressure: the renderer offers the buffer again.
         if (guard.holdWrites(now)) return false
@@ -115,7 +127,9 @@ internal class GuardedAudioSink(
             BitstreamGuard.RouteDecision.Write -> Unit
         }
         return try {
-            super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount).also {
+            // Media3 uses the count only for the frames submitted and written, so more units make a frame longer.
+            val units = encodedAccessUnitCount * maxOf(rateFactor, 1)
+            super.handleBuffer(buffer, presentationTimeUs, units).also {
                 if (holding) {
                     Log.i(TAG, "The HDMI link is back, the bitstream plays on")
                     guard.onWritten()
