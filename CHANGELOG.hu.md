@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-25
+
 ### Javítások
 - A lejátszás már nem fagy le, ha az erősítő vagy a tévé nem fogadja tovább a hangot bitstreamként. Ilyenkor a Glacier maga dekódolja a hangot (#74)
 - A 96 vagy 192 kHz-es DTS-HD már nem fagy le egy pillanat után, ha bitstreamként megy az erősítőre (#74)

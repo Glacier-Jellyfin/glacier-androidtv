@@ -10,6 +10,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-25
+
 ### Correções
 - A reprodução não trava mais quando um receiver ou uma TV deixa de aceitar o som como bitstream. Nesse caso o Glacier decodifica o som (#74)
 - DTS-HD em 96 ou 192 kHz não trava mais depois de um instante quando vai para o receiver como bitstream (#74)

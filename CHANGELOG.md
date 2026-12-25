@@ -29,6 +29,8 @@ its language is one of them.
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-25
+
 ### Fixed
 - Playback no longer freezes when a receiver or TV stops taking the sound as a bitstream. Glacier then decodes the sound itself (#74)
 - DTS-HD with 96 or 192 kHz no longer freezes after a moment when it goes to the receiver as a bitstream (#74)

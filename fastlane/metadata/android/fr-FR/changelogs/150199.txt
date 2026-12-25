@@ -1,0 +1,1 @@
+La lecture ne se fige plus quand un ampli ou un téléviseur cesse d’accepter le son en bitstream. Glacier décode alors le son lui-même. Le DTS-HD en 96 ou 192 kHz ne se fige plus au bout d’un instant quand il est envoyé à l’ampli en bitstream.

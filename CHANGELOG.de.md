@@ -7,6 +7,8 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-25
+
 ### Behoben
 - Die Wiedergabe friert nicht mehr ein, wenn Receiver oder TV den Ton nicht mehr als Bitstream annehmen. Glacier dekodiert den Ton dann selbst (#74)
 - DTS-HD mit 96 oder 192 kHz friert nicht mehr nach einem Moment ein, wenn es als Bitstream an den Receiver geht (#74)
