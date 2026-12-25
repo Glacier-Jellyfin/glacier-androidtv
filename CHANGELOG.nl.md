@@ -13,6 +13,10 @@ only in English.
 - Vooruitspringen tijdens een korte netwerkstoring beëindigt het afspelen niet meer met een fout
 - ‘Opnieuw proberen’ na een afspeelfout gaat nu verder waar het afspelen was gestopt
 - OK op ‘Opnieuw proberen’ na een afspeelfout werkt nu bij de eerste druk
+
+## [0.15.1] - 2026-12-25
+
+### Opgelost
 - Het afspelen loopt niet meer vast wanneer een receiver of tv het geluid niet langer als bitstream aanneemt. Glacier decodeert het geluid dan zelf (#74)
 - DTS-HD met 96 of 192 kHz loopt niet meer na een moment vast wanneer het als bitstream naar de receiver gaat (#74)
 

@@ -13,6 +13,10 @@ only in English.
 - Saltar hacia delante durante un breve corte de red ya no termina la reproducción con un error
 - «Reintentar» tras un error de reproducción ahora continúa donde se detuvo la reproducción
 - Pulsar OK en «Reintentar» tras un error de reproducción ahora funciona a la primera
+
+## [0.15.1] - 2026-12-25
+
+### Correcciones
 - La reproducción ya no se congela cuando un receptor o un televisor deja de aceptar el sonido como bitstream. Glacier decodifica entonces el sonido (#74)
 - DTS-HD a 96 o 192 kHz ya no se congela al cabo de un momento cuando va al receptor como bitstream (#74)
 

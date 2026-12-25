@@ -13,6 +13,10 @@ only in English.
 - Saltul înainte în timpul unei scurte căderi a rețelei nu mai oprește redarea cu o eroare
 - „Încearcă din nou” după o eroare de redare continuă acum de unde s-a oprit redarea
 - OK pe „Încearcă din nou” după o eroare de redare funcționează acum de la prima apăsare
+
+## [0.15.1] - 2026-12-25
+
+### Corecții
 - Redarea nu mai îngheață când un receiver sau un televizor nu mai acceptă sunetul ca bitstream. Glacier decodează atunci sunetul singur (#74)
 - DTS-HD la 96 sau 192 kHz nu mai îngheață după o clipă când ajunge la receiver ca bitstream (#74)
 

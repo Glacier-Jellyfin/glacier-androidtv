@@ -13,6 +13,10 @@ only in English.
 - Przewinięcie do przodu podczas krótkiej przerwy w sieci nie kończy już odtwarzania błędem
 - „Spróbuj ponownie” po błędzie odtwarzania wznawia teraz od miejsca, w którym odtwarzanie się zatrzymało
 - Naciśnięcie OK na „Spróbuj ponownie” po błędzie odtwarzania działa teraz za pierwszym razem
+
+## [0.15.1] - 2026-12-25
+
+### Poprawki
 - Odtwarzanie nie zawiesza się już, gdy amplituner lub telewizor przestaje przyjmować dźwięk jako bitstream. Glacier sam wtedy dekoduje dźwięk (#74)
 - DTS-HD 96 lub 192 kHz nie zawiesza się już po chwili, gdy trafia do amplitunera jako bitstream (#74)
 
