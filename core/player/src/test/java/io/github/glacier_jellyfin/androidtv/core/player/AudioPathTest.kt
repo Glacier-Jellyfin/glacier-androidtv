@@ -60,6 +60,9 @@ class AudioPathTest {
         assertEquals(false, AudioPath.predictDecoded(MimeTypes.AUDIO_AC3, passthrough = true, iec61937 = false))
         assertEquals(true, AudioPath.predictDecoded(MimeTypes.AUDIO_AAC, passthrough = false, iec61937 = false))
         assertNull(AudioPath.predictDecoded(null, passthrough = false, iec61937 = false))
+        // A bitstream that stood still is decoded, packed by Glacier or not.
+        assertEquals(true, AudioPath.predictDecoded(MimeTypes.AUDIO_DTS_HD, false, iec61937 = true, failed = true))
+        assertEquals(true, AudioPath.predictDecoded(MimeTypes.AUDIO_AC3, true, iec61937 = false, failed = true))
     }
 
     @Test

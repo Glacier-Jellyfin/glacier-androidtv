@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correções
+- A reprodução não trava mais quando um receiver ou uma TV deixa de aceitar o som como bitstream. Nesse caso o Glacier decodifica o som (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Novidades

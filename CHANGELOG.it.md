@@ -8,6 +8,9 @@ English.
 
 ## [Unreleased]
 
+### Correzioni
+- La riproduzione non si blocca più quando un ricevitore o un televisore smette di accettare l’audio come bitstream. Glacier decodifica allora l’audio da sé (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Novità

@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Javítások
+- A lejátszás már nem fagy le, ha az erősítő vagy a tévé nem fogadja tovább a hangot bitstreamként. Ilyenkor a Glacier maga dekódolja a hangot (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Újdonságok

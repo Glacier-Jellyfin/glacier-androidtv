@@ -29,6 +29,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### Fixed
+- Playback no longer freezes when a receiver or TV stops taking the sound as a bitstream. Glacier then decodes the sound itself (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### New

@@ -154,7 +154,7 @@ class GlacierPlayback(
     /** Lets the stream that is handed over to load while the playing one still does. */
     private val loadControl: HandoverLoadControl? = null,
     /** The audio of a title that may alternate between streams, see [StreamRequest.audio]; null when its sound is left alone. */
-    private val titleAudio: TitleAudio? = null,
+    internal val titleAudio: TitleAudio? = null,
     /** The title's first stream is the file, so its first audio output tells how the file's sound leaves the device. */
     private val startsAsFile: Boolean = false,
     /** Makes the audio sink decode compressed sound to PCM (true) or leave passing it on to Media3 (false). */
@@ -726,6 +726,23 @@ class HandoverLoadControl(
     }
 }
 
+/**
+ * The audio sink has given up on a bitstream (see [GuardedAudioSink]): the player starts its renderers again where it
+ * stands, so the sound is decoded. The playlist, with a queued hand over, the chosen tracks and play or pause stay.
+ */
+@OptIn(UnstableApi::class)
+private fun GlacierPlayback.decodeAfterStall() {
+    // Released, or stopped by an error that the app deals with.
+    if (player.playbackState == Player.STATE_IDLE) return
+    // The other streams of the title take the same path, also in the next player of the title.
+    if (titleAudio != null) setFileDecoded(true, announce = false)
+    // The seek tells the app that the buffering to come is no stall of the link.
+    player.seekTo(player.currentPosition)
+    // Only a stop releases the codecs: a new track selection alone can keep the renderer that passed the sound on.
+    player.stop()
+    player.prepare()
+}
+
 /** Creates the ExoPlayers for video and music, set up for TV playback. */
 object GlacierPlayer {
 
@@ -835,9 +852,19 @@ object GlacierPlayer {
             .setSubtitleParserFactory(assParsers)
         // A silent bitstream track: a seek to where the player stands flushes the sink, which opens a new one.
         var built: ExoPlayer? = null
-        val guarded = GuardedRenderersFactory(context, request.setup.iec61937) {
-            built?.let { player -> Handler(player.applicationLooper).post { player.seekTo(player.currentPosition) } }
-        }
+        var created: GlacierPlayback? = null
+        val guarded = GuardedRenderersFactory(
+            context,
+            request.setup.iec61937,
+            onStall = {
+                built?.let { player ->
+                    Handler(player.applicationLooper).post { player.seekTo(player.currentPosition) }
+                }
+            },
+            onDecode = {
+                built?.let { player -> Handler(player.applicationLooper).post { created?.decodeAfterStall() } }
+            },
+        )
         val renderers = guarded
             // Platform decoders first; a software fallback only when a hardware decoder fails.
             .setEnableDecoderFallback(true)
@@ -1070,6 +1097,7 @@ object GlacierPlayer {
             decodeSwitch = decodeSwitch,
             subtitleRenderer = guarded.subtitles,
         )
+        created = playback
         playback.maxBufferMs = bufferMs
         if (predicted != null) playback.setFileDecoded(predicted, announce = titleAudio?.decoded == null)
         return playback
@@ -1091,7 +1119,9 @@ object GlacierPlayer {
                     attributes,
                 )
         }.getOrDefault(false)
-        return AudioPath.predictDecoded(mime, passthrough, iec61937)
+        val failed = mime != null &&
+            BitstreamFailures.shared.contains(mime, iec61937, BitstreamFailures.outputsOf(context))
+        return AudioPath.predictDecoded(mime, passthrough, iec61937, failed)
     }
 
     /**
@@ -1159,6 +1189,7 @@ object GlacierPlayer {
         context: Context,
         private val iec61937: Boolean,
         private val onStall: () -> Unit,
+        private val onDecode: () -> Unit,
     ) : DefaultRenderersFactory(context) {
         /** The sink of the player built with this factory, for the switch that decodes compressed sound. */
         var sink: GuardedAudioSink? = null
@@ -1197,7 +1228,7 @@ object GlacierPlayer {
                     mimeType in AudioPath.COMPRESSED && FfmpegLibrary.isAvailable() && FfmpegLibrary.supportsFormat(
                         mimeType,
                     )
-                if (AudioPath.platformMayDecode(mimeType, sink?.decodeCompressed == true, ffmpeg)) {
+                if (AudioPath.platformMayDecode(mimeType, sink?.leftToFfmpeg(mimeType) == true, ffmpeg)) {
                     MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling)
                 } else {
                     emptyList()
@@ -1216,6 +1247,10 @@ object GlacierPlayer {
                 .apply { if (iec61937) setAudioOutputProvider(Iec61937OutputProvider.create(context)) }
                 .build(),
             onStall,
+            onDecode = onDecode,
+            failures = BitstreamFailures.shared,
+            iec61937 = iec61937,
+            outputs = { BitstreamFailures.outputsOf(context) },
         ).also { sink = it }
     }
 

@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Poprawki
+- Odtwarzanie nie zawiesza się już, gdy amplituner lub telewizor przestaje przyjmować dźwięk jako bitstream. Glacier sam wtedy dekoduje dźwięk (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Nowości

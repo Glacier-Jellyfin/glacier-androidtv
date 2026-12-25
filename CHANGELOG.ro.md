@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Corecții
+- Redarea nu mai îngheață când un receiver sau un televizor nu mai acceptă sunetul ca bitstream. Glacier decodează atunci sunetul singur (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Noutăți

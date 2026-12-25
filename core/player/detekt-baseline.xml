@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CommentWrapping:PlaybackCheck.kt:PlaybackCheck.Watch.&lt;no name provided&gt;$/* allowExceedsCapabilities = */</ID>
-    <ID>ComplexCondition:BitstreamGuard.kt:BitstreamGuard$!bitstream || !playing || !pendingData || recovering || holdingRoute</ID>
     <ID>ComplexCondition:GlacierPlayer.kt:GlacierPlayer$request.snapStart &amp;&amp; !request.live &amp;&amp; !request.isHls &amp;&amp; startMs &gt; 0</ID>
     <ID>ComplexCondition:HandoverBufferTest.kt:HandoverBufferTest.&lt;no name provided&gt;$(main &amp;&amp; position &gt;= limit.get()) || (segment &amp;&amp; holdSegments &amp;&amp; segmentRead &gt;= segmentHoldAt)</ID>
     <ID>CyclomaticComplexMethod:DolbyVisionRpu.kt:DolbyVisionRpu$fun convert: ByteArray?</ID>

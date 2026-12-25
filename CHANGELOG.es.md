@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Correcciones
+- La reproducción ya no se congela cuando un receptor o un televisor deja de aceptar el sonido como bitstream. Glacier decodifica entonces el sonido (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Novedades

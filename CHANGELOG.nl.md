@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Opgelost
+- Het afspelen loopt niet meer vast wanneer een receiver of tv het geluid niet langer als bitstream aanneemt. Glacier decodeert het geluid dan zelf (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Nieuw

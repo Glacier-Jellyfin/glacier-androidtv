@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Corrections
+- La lecture ne se fige plus quand un ampli ou un téléviseur cesse d’accepter le son en bitstream. Glacier décode alors le son lui-même (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Nouveautés

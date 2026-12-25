@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Behoben
+- Die Wiedergabe friert nicht mehr ein, wenn Receiver oder TV den Ton nicht mehr als Bitstream annehmen. Glacier dekodiert den Ton dann selbst (#74)
+
 ## [0.15.0] - 2026-12-23
 
 ### Neu
