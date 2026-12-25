@@ -13,6 +13,7 @@ only in English.
 - Przewinięcie do przodu podczas krótkiej przerwy w sieci nie kończy już odtwarzania błędem
 - „Spróbuj ponownie” po błędzie odtwarzania wznawia teraz od miejsca, w którym odtwarzanie się zatrzymało
 - Naciśnięcie OK na „Spróbuj ponownie” po błędzie odtwarzania działa teraz za pierwszym razem
+- Odtwarzanie nie zawiesza się już, gdy amplituner lub telewizor przestaje przyjmować dźwięk jako bitstream, jak przy DTS-HD na niektórych urządzeniach Fire TV Stick. Glacier sam wtedy dekoduje dźwięk (#74)
 
 ## [0.15.0] - 2026-12-23
 

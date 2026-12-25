@@ -851,6 +851,9 @@ class PlayerViewModel @Inject constructor(
     private fun switchTo(item: MediaItem, watched: Boolean = false) {
         source?.let { playback.reportStopped(it, currentPositionMs(), watched = watched) }
         source = null
+        // Releasing keeps how the file's sound left for the players of one title; the next title has its own.
+        releasePlayer()
+        fileAudioDecoded = null
         itemId = item.id
         fromStart = route.shuffleSeed != null
         segments = null

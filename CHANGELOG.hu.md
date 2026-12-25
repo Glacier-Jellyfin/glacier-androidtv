@@ -13,6 +13,7 @@ only in English.
 - Az előreugrás rövid hálózatkimaradás közben már nem állítja le hibával a lejátszást
 - Lejátszási hiba után az „Újrapróbálás” most ott folytatja, ahol a lejátszás megállt
 - Lejátszási hiba után az „Újrapróbálás” gombon az OK most már elsőre működik
+- A lejátszás már nem fagy le, ha az erősítő vagy a tévé nem fogadja tovább a hangot bitstreamként, például DTS-HD esetén egyes Fire TV Stick eszközökön. Ilyenkor a Glacier maga dekódolja a hangot (#74)
 
 ## [0.15.0] - 2026-12-23
 

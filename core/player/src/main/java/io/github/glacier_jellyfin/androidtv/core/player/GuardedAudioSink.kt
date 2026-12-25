@@ -3,6 +3,7 @@ package io.github.glacier_jellyfin.androidtv.core.player
 import android.media.AudioTrack
 import android.os.SystemClock
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -19,13 +20,16 @@ import java.nio.ByteBuffer
  *
  * - A silent track: [onStall] asks the player for a new one (a seek to the
  *   current position flushes the sink), and the next track waits a moment.
+ *   When new tracks stall as well and a decoder takes the format, the sink
+ *   remembers it ([BitstreamFailures]), reports it as not supported from then
+ *   on and calls [onDecode], so the player decodes it.
  * - A dead track: the sink lets the dead track go and refuses data until the
  *   output takes the format again, so the next write opens the same bitstream
  *   track. Capability changes wait meanwhile: on hearing that the receiver is
  *   gone, the player would decode the sound. If the link stays away, the
  *   dead track's error goes up as it would have at once.
  *
- * [onStall] is called on the playback thread.
+ * [onStall] and [onDecode] are called on the playback thread.
  */
 @OptIn(UnstableApi::class)
 internal class GuardedAudioSink(
@@ -35,9 +39,17 @@ internal class GuardedAudioSink(
     private val clock: () -> Long = SystemClock::elapsedRealtime,
     /** Whether a decoder for a compressed MIME type exists; see [decodeCompressed]. */
     private val decoders: (String) -> Boolean = ::decoderExists,
+    private val onDecode: () -> Unit = {},
+    private val failures: BitstreamFailures = BitstreamFailures(),
+    /** Whether Glacier packs IEC 61937 itself, and the ids of the outputs: a failure holds for these only. */
+    private val iec61937: Boolean = false,
+    private val outputs: () -> List<Int> = { emptyList() },
 ) : ForwardingAudioSink(sink) {
 
     private var format: Format? = null
+
+    /** The encoding of the last audio track, for the log. */
+    private var encoding = C.ENCODING_INVALID
     private var listener: AudioSink.Listener? = null
 
     /** The dead track's error, thrown if the link does not come back. */
@@ -57,8 +69,19 @@ internal class GuardedAudioSink(
     /** Without a decoder the format must stay as it is, or it would not play at all. */
     private fun mustDecode(format: Format): Boolean {
         val mime = format.sampleMimeType
-        return decodeCompressed && mime != null && mime in AudioPath.COMPRESSED && decoders(mime)
+        return mime != null && mime in AudioPath.COMPRESSED && (decodeCompressed || failed(mime)) && decoders(mime)
     }
+
+    /** The bitstream of [mime] stood still on the present output before. */
+    private fun failed(mime: String): Boolean = !failures.isEmpty && failures.contains(mime, iec61937, outputs())
+
+    /**
+     * Whether [mime] is to be decoded by FFmpeg rather than a platform decoder. Media3 also asks for the decoders of the
+     * format it falls back to (DTS for DTS-HD, E-AC-3 for Atmos), which must not take a failed one over.
+     */
+    fun leftToFfmpeg(mime: String): Boolean = decodeCompressed || failed(mime) ||
+        (mime == MimeTypes.AUDIO_DTS && failed(MimeTypes.AUDIO_DTS_HD)) ||
+        (mime == MimeTypes.AUDIO_E_AC3 && failed(MimeTypes.AUDIO_E_AC3_JOC))
 
     override fun supportsFormat(format: Format): Boolean = !mustDecode(format) && super.supportsFormat(format)
 
@@ -72,7 +95,8 @@ internal class GuardedAudioSink(
 
     override fun configure(audioSinkConfig: AudioSink.AudioSinkConfig) {
         format = audioSinkConfig.format
-        guard.onConfigure(bitstream = audioSinkConfig.format.sampleMimeType != MimeTypes.AUDIO_RAW, clock())
+        val mime = audioSinkConfig.format.sampleMimeType
+        guard.onConfigure(bitstream = mime != MimeTypes.AUDIO_RAW, clock(), mime)
         super.configure(audioSinkConfig)
     }
 
@@ -129,11 +153,33 @@ internal class GuardedAudioSink(
 
     override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
         val position = super.getCurrentPositionUs(sourceEnded)
-        if (!sourceEnded && guard.onPosition(position, hasPendingData(), clock())) {
-            Log.w(TAG, "The bitstream output stopped playing, opening it again")
-            onStall()
+        if (sourceEnded) return position
+        when (guard.onPosition(position, hasPendingData(), clock())) {
+            BitstreamGuard.Action.Reopen -> {
+                Log.w(TAG, "The bitstream output stopped playing, opening it again (${guard.reopenings})")
+                onStall()
+            }
+
+            BitstreamGuard.Action.Decode -> decodeFailed()
+
+            BitstreamGuard.Action.None -> Unit
         }
         return position
+    }
+
+    /** New tracks did not help: the format is decoded from now on, if something can. */
+    private fun decodeFailed() {
+        val mime = format?.sampleMimeType ?: return
+        val stalled =
+            "The bitstream output ($mime, ${GlacierPlayback.encodingName(encoding)}) " +
+                "stopped playing again after ${guard.reopenings} new tracks"
+        if (mime !in AudioPath.COMPRESSED || !decoders(mime)) {
+            Log.w(TAG, "$stalled, and there is no decoder for it")
+            return
+        }
+        Log.w(TAG, "$stalled, Glacier decodes the sound now")
+        failures.add(mime, iec61937, outputs())
+        onDecode()
     }
 
     override fun play() {
@@ -182,8 +228,10 @@ internal class GuardedAudioSink(
         override fun onOffloadBufferEmptying() = inner.onOffloadBufferEmptying()
         override fun onOffloadBufferFull() = inner.onOffloadBufferFull()
         override fun onAudioSinkError(audioSinkError: Exception) = inner.onAudioSinkError(audioSinkError)
-        override fun onAudioTrackInitialized(audioTrackConfig: AudioSink.AudioTrackConfig) =
+        override fun onAudioTrackInitialized(audioTrackConfig: AudioSink.AudioTrackConfig) {
+            encoding = audioTrackConfig.encoding
             inner.onAudioTrackInitialized(audioTrackConfig)
+        }
         override fun onAudioTrackReleased(audioTrackConfig: AudioSink.AudioTrackConfig) = inner.onAudioTrackReleased(
             audioTrackConfig,
         )

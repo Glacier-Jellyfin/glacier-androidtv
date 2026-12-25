@@ -15,6 +15,7 @@ only in English.
 - Avançar durante uma breve falha de rede já não termina a reprodução com um erro
 - «Tentar novamente» após um erro de reprodução continua agora onde a reprodução parou
 - OK em «Tentar novamente» após um erro de reprodução funciona agora à primeira
+- A reprodução já não bloqueia quando um recetor ou um televisor deixa de aceitar o som como bitstream, como acontece com DTS-HD em alguns Fire TV Stick. Nesse caso o Glacier descodifica o som (#74)
 
 ## [0.15.0] - 2026-12-23
 

@@ -13,6 +13,7 @@ only in English.
 - Saltar hacia delante durante un breve corte de red ya no termina la reproducción con un error
 - «Reintentar» tras un error de reproducción ahora continúa donde se detuvo la reproducción
 - Pulsar OK en «Reintentar» tras un error de reproducción ahora funciona a la primera
+- La reproducción ya no se congela cuando un receptor o un televisor deja de aceptar el sonido como bitstream, como ocurre con DTS-HD en algunos Fire TV Stick. Glacier decodifica entonces el sonido (#74)
 
 ## [0.15.0] - 2026-12-23
 

@@ -13,6 +13,7 @@ English.
 - Saltare in avanti durante una breve interruzione di rete non termina più la riproduzione con un errore
 - «Riprova» dopo un errore di riproduzione ora continua da dove si era fermata la riproduzione
 - OK su «Riprova» dopo un errore di riproduzione ora funziona alla prima pressione
+- La riproduzione non si blocca più quando un ricevitore o un televisore smette di accettare l’audio come bitstream, come con il DTS-HD su alcune Fire TV Stick. Glacier decodifica allora l’audio da sé (#74)
 
 ## [0.15.0] - 2026-12-23
 

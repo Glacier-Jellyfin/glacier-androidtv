@@ -13,6 +13,7 @@ only in English.
 - Vooruitspringen tijdens een korte netwerkstoring beëindigt het afspelen niet meer met een fout
 - ‘Opnieuw proberen’ na een afspeelfout gaat nu verder waar het afspelen was gestopt
 - OK op ‘Opnieuw proberen’ na een afspeelfout werkt nu bij de eerste druk
+- Het afspelen loopt niet meer vast wanneer een receiver of tv het geluid niet langer als bitstream aanneemt, zoals bij DTS-HD op sommige Fire TV-sticks. Glacier decodeert het geluid dan zelf (#74)
 
 ## [0.15.0] - 2026-12-23
 

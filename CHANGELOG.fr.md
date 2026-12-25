@@ -13,6 +13,7 @@ only in English.
 - Avancer pendant une courte coupure réseau n’arrête plus la lecture avec une erreur
 - « Réessayer » après une erreur de lecture reprend désormais là où la lecture s’est arrêtée
 - OK sur « Réessayer » après une erreur de lecture fonctionne désormais dès la première pression
+- La lecture ne se fige plus quand un ampli ou un téléviseur cesse d’accepter le son en bitstream, comme avec le DTS-HD sur certains Fire TV Stick. Glacier décode alors le son lui-même (#74)
 
 ## [0.15.0] - 2026-12-23
 

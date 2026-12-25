@@ -13,6 +13,7 @@ only in English.
 - Saltul înainte în timpul unei scurte căderi a rețelei nu mai oprește redarea cu o eroare
 - „Încearcă din nou” după o eroare de redare continuă acum de unde s-a oprit redarea
 - OK pe „Încearcă din nou” după o eroare de redare funcționează acum de la prima apăsare
+- Redarea nu mai îngheață când un receiver sau un televizor nu mai acceptă sunetul ca bitstream, cum se întâmplă cu DTS-HD pe unele Fire TV Stick. Glacier decodează atunci sunetul singur (#74)
 
 ## [0.15.0] - 2026-12-23
 

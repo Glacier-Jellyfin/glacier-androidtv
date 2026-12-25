@@ -8,6 +8,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.audio.AudioSink
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellableContinuation
@@ -54,6 +55,8 @@ data class CheckResult(
  * Plays [SAMPLES] one after another through the same player as real titles,
  * to see what this device and its HDMI chain play: a diagnosis for bug
  * reports, never used to change what the server is asked for.
+ *
+ * A bitstream that stands still fails its sample, although a title would go on with decoded sound.
  */
 class PlaybackCheck(private val context: Context, private val setup: PlaybackSetup) {
 
@@ -65,6 +68,8 @@ class PlaybackCheck(private val context: Context, private val setup: PlaybackSet
     suspend fun play(sample: CheckSample, show: (GlacierPlayback?) -> Unit): CheckResult = withContext(
         Dispatchers.Main,
     ) {
+        // Every run tries the bitstream again, also in a process that has seen it stand still.
+        BitstreamFailures.shared.clear()
         val playback = GlacierPlayer.create(
             context,
             StreamRequest(
@@ -95,6 +100,7 @@ class PlaybackCheck(private val context: Context, private val setup: PlaybackSet
         private var beyondDeclared = false
         private var firstFrame = false
         private var dropped = 0
+        private var bitstream = false
 
         fun start(continuation: CancellableContinuation<CheckResult>) {
             done = continuation
@@ -140,6 +146,18 @@ class PlaybackCheck(private val context: Context, private val setup: PlaybackSet
                     dropped += droppedFrames
                 }
 
+                // The player gives up a bitstream that stands still and decodes the sound, see GuardedAudioSink.
+                override fun onAudioTrackInitialized(
+                    eventTime: AnalyticsListener.EventTime,
+                    audioTrackConfig: AudioSink.AudioTrackConfig,
+                ) {
+                    val decoded = AudioPath.isDecoded(audioTrackConfig.encoding)
+                    if (bitstream && decoded) {
+                        finish(result(CheckResult.Outcome.Fails, "the bitstream output stopped playing"))
+                    }
+                    bitstream = !decoded
+                }
+
                 // Media3 recovers from a dead sound output by itself, so it never becomes a player error.
                 override fun onAudioSinkError(eventTime: AnalyticsListener.EventTime, audioSinkError: Exception) {
                     finish(result(CheckResult.Outcome.Fails, "sound output failed: ${audioSinkError.message}"))
@@ -171,7 +189,9 @@ class PlaybackCheck(private val context: Context, private val setup: PlaybackSet
 
     companion object {
         private const val TAG = "PlaybackCheck"
-        private const val TIMEOUT_MS = 15_000L
+
+        /** Above the time a bitstream that stands still takes to be given up (about 14 s, see [BitstreamGuard]). */
+        private const val TIMEOUT_MS = 20_000L
 
         /** In the order they play: video first, then the sound formats a receiver may take as a bitstream. */
         val SAMPLES = listOf(

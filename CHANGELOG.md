@@ -34,6 +34,7 @@ its language is one of them.
 - Skipping ahead during a short network loss no longer ends playback with an error
 - "Try again" after a playback error now continues where playback stopped
 - OK on "Try again" after a playback error now works on the first press
+- Playback no longer freezes when a receiver or TV stops taking the sound as a bitstream, as with DTS-HD on some Fire TV sticks. Glacier then decodes the sound itself (#74)
 
 ## [0.15.0] - 2026-12-23
 

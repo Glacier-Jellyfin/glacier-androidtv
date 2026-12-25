@@ -12,6 +12,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 - Vorspringen während eines kurzen Netzausfalls beendet die Wiedergabe nicht mehr mit einem Fehler
 - „Erneut versuchen“ nach einem Wiedergabefehler macht jetzt dort weiter, wo die Wiedergabe stehen geblieben ist
 - OK auf „Erneut versuchen“ nach einem Wiedergabefehler wirkt jetzt beim ersten Drücken
+- Die Wiedergabe friert nicht mehr ein, wenn Receiver oder TV den Ton nicht mehr als Bitstream annehmen, etwa bei DTS-HD auf manchen Fire-TV-Sticks. Glacier dekodiert den Ton dann selbst (#74)
 
 ## [0.15.0] - 2026-12-23
 

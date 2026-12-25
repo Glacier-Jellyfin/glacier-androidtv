@@ -92,15 +92,17 @@ internal object AudioPath {
     /**
      * Predicts from the file's audio ([mime], see [mimeOf]) whether it is decoded on this device, for a title that starts as a
      * transcode and so has not played its file yet. [passthrough]: the sink's output takes [mime] as it is; [iec61937]: Glacier
-     * packs TrueHD and DTS for HDMI itself. Null when the file's audio is not known.
+     * packs TrueHD and DTS for HDMI itself. [failed]: the bitstream of [mime] stood still before, so it is decoded whatever the
+     * output takes (see [BitstreamFailures]). Null when the file's audio is not known.
      */
     fun predictDecoded(
         mime: String?,
         passthrough: Boolean,
         iec61937: Boolean,
+        failed: Boolean = false,
     ): Boolean? = when {
         mime == null -> null
-        mime !in COMPRESSED -> true
+        mime !in COMPRESSED || failed -> true
         iec61937 && mime in PACKED -> false
         else -> !passthrough
     }
