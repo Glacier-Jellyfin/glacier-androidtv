@@ -15,7 +15,8 @@ only in English.
 - Avançar durante uma breve queda de rede não encerra mais a reprodução com um erro
 - “Tentar novamente” após um erro de reprodução agora continua de onde a reprodução parou
 - OK em “Tentar novamente” após um erro de reprodução agora funciona no primeiro toque
-- A reprodução não trava mais quando um receiver ou uma TV deixa de aceitar o som como bitstream, como acontece com DTS-HD em alguns Fire TV Stick. Nesse caso o Glacier decodifica o som (#74)
+- A reprodução não trava mais quando um receiver ou uma TV deixa de aceitar o som como bitstream. Nesse caso o Glacier decodifica o som (#74)
+- DTS-HD em 96 ou 192 kHz não trava mais depois de um instante quando vai para o receiver como bitstream (#74)
 
 ## [0.15.0] - 2026-12-23
 

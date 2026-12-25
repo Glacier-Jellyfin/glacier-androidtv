@@ -77,19 +77,21 @@ class Iec61937OutputTest {
         output.write(ByteBuffer.allocate(0), 0, 0)
         assertEquals(expected.size, track.written)
     }
+}
 
-    private fun dtsFrames(): List<ByteArray> {
-        val stream = checkNotNull(javaClass.classLoader?.getResourceAsStream("iec61937/dts.dts")).use { it.readBytes() }
-        val frames = mutableListOf<ByteArray>()
-        var position = 0
-        while (position + 9 <= stream.size) {
-            val frameHeader = ((stream[position + 5].toInt() and 0xff) shl 16) or
-                ((stream[position + 6].toInt() and 0xff) shl 8) or
-                (stream[position + 7].toInt() and 0xff)
-            val size = (frameHeader shr 4 and 0x3fff) + 1
-            frames += stream.copyOfRange(position, minOf(position + size, stream.size))
-            position += size
-        }
-        return frames
+/** The real 48 kHz core frames of the test stream. */
+internal fun dtsFrames(): List<ByteArray> {
+    val resource = Iec61937OutputTest::class.java.classLoader?.getResourceAsStream("iec61937/dts.dts")
+    val stream = checkNotNull(resource).use { it.readBytes() }
+    val frames = mutableListOf<ByteArray>()
+    var position = 0
+    while (position + 9 <= stream.size) {
+        val frameHeader = ((stream[position + 5].toInt() and 0xff) shl 16) or
+            ((stream[position + 6].toInt() and 0xff) shl 8) or
+            (stream[position + 7].toInt() and 0xff)
+        val size = (frameHeader shr 4 and 0x3fff) + 1
+        frames += stream.copyOfRange(position, minOf(position + size, stream.size))
+        position += size
     }
+    return frames
 }
