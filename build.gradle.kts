@@ -120,7 +120,7 @@ subprojects {
     configurations.matching {
         it.name == "detekt" || it.name == "detektPlugins" || (isRules && it.name == "testRuntimeOnly")
     }.configureEach {
-        dependencyConstraints.add(project.dependencies.constraints.create("io.opentelemetry:opentelemetry-api:1.69.0"))
+        dependencyConstraints.add(project.dependencies.constraints.create("io.opentelemetry:opentelemetry-api:1.69.1"))
         if (isJvmOnly) {
             dependencyConstraints.add(project.dependencies.constraints.create("com.google.guava:guava:33.8.0-jre"))
         }
