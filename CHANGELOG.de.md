@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Verbessert
+- Der Zeitversatz der Untertitel geht jetzt bis zu 10 Minuten in beide Richtungen, und bei gehaltener Taste geht es schneller. Untertitel in der Videodatei lassen sich nur bis zu etwa 2 Minuten früher anzeigen. Stehen sie auf später, fehlen sie nach einem Start oder Sprung so lange, wie der Versatz groß ist
+
 ### Behoben
 - Bei Filmen mit mehreren Ton- oder Untertitelspuren in verschiedenen Formaten läuft jetzt die gewählte Spur
 - Vorspringen während eines kurzen Netzausfalls beendet die Wiedergabe nicht mehr mit einem Fehler

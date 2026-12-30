@@ -1,21 +1,26 @@
 package io.github.glacier_jellyfin.androidtv.player
 
+import io.github.glacier_jellyfin.androidtv.core.player.MAX_SUBTITLE_OFFSET_MS
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
 
-/** Subtitle timing steps in ms. A press moves by [FINE_STEP_MS], a long hold by [COARSE_STEP_MS]. */
+/**
+ * Subtitle timing steps in ms. A press moves by [FINE_STEP_MS], a long hold by [COARSE_STEP_MS] and a longer one by
+ * [FAST_STEP_MS], so that the far end of the range is reached in reasonable time.
+ */
 internal const val FINE_STEP_MS = 100L
 internal const val COARSE_STEP_MS = 500L
+internal const val FAST_STEP_MS = 5_000L
 
 /** Holding a key this long (from its first press) switches from fine to coarse steps. */
 internal const val COARSE_AFTER_MS = 1_000L
 
+/** Holding it this long (from its first press) switches from coarse to fast steps. */
+internal const val FAST_AFTER_MS = 2_000L
+
 /** After landing on 0, a held key is ignored for this long so that 0 is easy to hit. */
 internal const val ZERO_HOLD_MS = 400L
-
-/** The range the timing can be moved in, either way. */
-internal const val MAX_OFFSET_MS = 30_000L
 
 /**
  * Turns key events into the next subtitle offset (positive = later). The caller maps Left to later and
@@ -45,8 +50,11 @@ internal class SubtitleOffsetStepper {
             return current
         }
         val heldMs = eventTimeMs - pressedAtMs
-        val coarse = repeat && heldMs >= COARSE_AFTER_MS
-        val moved = if (coarse) snapped(current, direction) else current + direction * FINE_STEP_MS
+        val moved = when {
+            repeat && heldMs >= FAST_AFTER_MS -> snapped(current, direction, FAST_STEP_MS)
+            repeat && heldMs >= COARSE_AFTER_MS -> snapped(current, direction, COARSE_STEP_MS)
+            else -> current + direction * FINE_STEP_MS
+        }
         // Stop on 0 when the step reaches or crosses it.
         val movedNegative = moved < 0
         val currentNegative = current < 0
@@ -55,7 +63,7 @@ internal class SubtitleOffsetStepper {
             swallowUntilMs = eventTimeMs + ZERO_HOLD_MS
             return 0L
         }
-        return moved.coerceIn(-MAX_OFFSET_MS, MAX_OFFSET_MS)
+        return moved.coerceIn(-MAX_SUBTITLE_OFFSET_MS, MAX_SUBTITLE_OFFSET_MS)
     }
 
     /** Resets the hold, for a new pill. */
@@ -64,18 +72,32 @@ internal class SubtitleOffsetStepper {
         swallowUntilMs = Long.MIN_VALUE
     }
 
-    /** The next multiple of [COARSE_STEP_MS] from [value] in [direction]. */
-    private fun snapped(value: Long, direction: Int): Long = if (direction > 0) {
-        Math.floorDiv(value, COARSE_STEP_MS) * COARSE_STEP_MS + COARSE_STEP_MS
+    /** The next multiple of [stepMs] from [value] in [direction]. */
+    private fun snapped(
+        value: Long,
+        direction: Int,
+        stepMs: Long,
+    ): Long = if (direction > 0) {
+        Math.floorDiv(value, stepMs) * stepMs + stepMs
     } else {
-        -Math.floorDiv(-value, COARSE_STEP_MS) * COARSE_STEP_MS - COARSE_STEP_MS
+        -Math.floorDiv(-value, stepMs) * stepMs - stepMs
     }
 }
 
-/** The size of [offsetMs] in seconds with one decimal and [locale]'s decimal separator, without a sign. */
-internal fun formatOffsetSeconds(offsetMs: Long, locale: Locale): String =
-    NumberFormat.getNumberInstance(locale).apply {
+/**
+ * The size of [offsetMs] without a sign, rounded to tenths of a second and written with [locale]'s digits and decimal
+ * separator: seconds ("59.9") below a minute, minutes and seconds ("1:05.0") from there on.
+ */
+internal fun formatOffsetSeconds(offsetMs: Long, locale: Locale): String {
+    // Rounded before it is split, so that a value just below a minute never reads as 60.0 seconds.
+    val tenths = (abs(offsetMs) + 50) / 100
+    val minutes = tenths / 600
+    val seconds = NumberFormat.getNumberInstance(locale).apply {
+        minimumIntegerDigits = if (minutes > 0) 2 else 1
         minimumFractionDigits = 1
         maximumFractionDigits = 1
         isGroupingUsed = false
-    }.format(abs(offsetMs) / 1000.0)
+    }.format((tenths % 600) / 10.0)
+    if (minutes == 0L) return seconds
+    return NumberFormat.getIntegerInstance(locale).format(minutes) + ":" + seconds
+}

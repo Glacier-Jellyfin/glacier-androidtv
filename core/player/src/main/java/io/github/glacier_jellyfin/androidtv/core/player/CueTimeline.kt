@@ -112,6 +112,14 @@ class CueTimeline<P>(var replace: Boolean) {
         entries.addAll(keep)
     }
 
+    /**
+     * Drops what starts at [timeUs] or later. For a stream that delivers from [timeUs] on: it brings all of that again,
+     * but nothing that started before.
+     */
+    fun dropStartingFrom(timeUs: Long) {
+        entries.removeAll { it.startUs >= timeUs }
+    }
+
     fun clear() {
         entries.clear()
     }

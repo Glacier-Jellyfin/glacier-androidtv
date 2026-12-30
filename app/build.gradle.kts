@@ -196,4 +196,6 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // SubtitleTimingTest fakes the store behind SubtitleOffsets.
+    testImplementation(libs.androidx.datastore)
 }

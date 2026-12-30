@@ -573,11 +573,11 @@ class GlacierPlayback(
     private val assDelay = AssSubtitleDelay(ass)
 
     /**
-     * Moves all subtitles in time (positive = later), from -30 s to +30 s. Safe from any thread and applies at once, also
-     * while paused: text subtitles through a message to the renderer, ASS subtitles by drawing again.
+     * Moves all subtitles in time (positive = later), up to [MAX_SUBTITLE_OFFSET_MS] either way. Safe from any thread and
+     * applies at once, also while paused: text subtitles through a message to the renderer, ASS subtitles by drawing again.
      */
     fun setSubtitleOffset(offsetMs: Long) {
-        val clamped = offsetMs.coerceIn(-SUBTITLE_OFFSET_MAX_MS, SUBTITLE_OFFSET_MAX_MS)
+        val clamped = offsetMs.coerceIn(-MAX_SUBTITLE_OFFSET_MS, MAX_SUBTITLE_OFFSET_MS)
         if (clamped == subtitleOffsetMs) return
         subtitleOffsetMs = clamped
         val offsetUs = clamped * MICROS_PER_MS
@@ -595,8 +595,6 @@ class GlacierPlayback(
     internal companion object {
         private const val TAG = "Player"
 
-        /** The subtitle offset goes up to this in both directions. */
-        private const val SUBTITLE_OFFSET_MAX_MS = 30_000L
         private const val MICROS_PER_MS = 1_000L
 
         /** How much of the stream that is handed over to is loaded ahead: more than a new stream needs to start (8 s). */
@@ -747,15 +745,18 @@ object GlacierPlayer {
         } else {
             DolbyVisionProfile7Extractors(extractors, profile7)
         }
+        // Keeps the cues of side-loaded files whole, for the subtitle offset.
+        val fileCues = SubtitleFileCues(assParsers)
         val mediaSources = DefaultMediaSourceFactory(sources, playing.withSeekRetryFix())
             // Side-loaded .ass files go through the same parser.
-            .setSubtitleParserFactory(assParsers)
+            .setSubtitleParserFactory(fileCues)
         // A silent bitstream track: a seek to where the player stands flushes the sink, which opens a new one.
         var built: ExoPlayer? = null
         var created: GlacierPlayback? = null
         val guarded = GuardedRenderersFactory(
             context,
             request.setup.iec61937,
+            fileCues,
             onStall = {
                 built?.let { player ->
                     Handler(player.applicationLooper).post { player.seekTo(player.currentPosition) }
@@ -997,6 +998,7 @@ object GlacierPlayer {
     private class GuardedRenderersFactory(
         context: Context,
         private val iec61937: Boolean,
+        private val fileCues: SubtitleFileCues,
         private val onStall: () -> Unit,
         private val onDecode: () -> Unit,
     ) : DefaultRenderersFactory(context) {
@@ -1022,7 +1024,7 @@ object GlacierPlayer {
             extensionRendererMode: Int,
             out: ArrayList<Renderer>,
         ) {
-            val renderer = OffsetTextRenderer(output, outputLooper)
+            val renderer = OffsetTextRenderer(output, outputLooper, fileCues)
             subtitles = renderer
             out.add(renderer)
             super.buildTextRenderers(context, output, outputLooper, extensionRendererMode, out)

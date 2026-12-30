@@ -29,6 +29,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### Improved
+- Subtitle timing can now be moved by up to 10 minutes either way, and holding the key gets there faster. Subtitles inside the video file can only be shown up to about 2 minutes earlier and, when shown later, are missing for that long after a start or jump
+
 ### Fixed
 - Films with several audio or subtitle tracks in different formats now play the track you chose
 - Skipping ahead during a short network loss no longer ends playback with an error

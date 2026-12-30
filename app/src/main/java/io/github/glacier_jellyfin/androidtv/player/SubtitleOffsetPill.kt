@@ -49,7 +49,8 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
 import io.github.glacier_jellyfin.androidtv.core.designsystem.isolate
 
 /**
- * "0.4 s later", "0.4 s earlier" or "In sync", with the language's decimal separator. Only the number is
+ * "0.4 s later", "0.4 s earlier" or "In sync", with the language's decimal separator; from a minute on the number is
+ * in minutes and seconds ("1:05.0"), see [formatOffsetSeconds]. Only the number is
  * isolated, so the phrase keeps the direction of its own text and the number does not get reordered in RTL.
  */
 @Composable

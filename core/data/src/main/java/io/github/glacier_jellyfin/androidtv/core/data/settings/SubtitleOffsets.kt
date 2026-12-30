@@ -25,20 +25,18 @@ data class SubtitleOffsetEntry(val key: String, val offsetMs: Long)
 @Serializable
 data class SubtitleOffsetState(val entries: List<SubtitleOffsetEntry> = emptyList())
 
-internal const val MAX_SUBTITLE_OFFSET_MS = 30_000L
 internal const val MAX_SUBTITLE_OFFSET_ENTRIES = 500
 
 internal fun SubtitleOffsetState.offsetOf(key: String): Long = entries.lastOrNull { it.key == key }?.offsetMs ?: 0L
 
 /**
- * Remembers [offsetMs] for [key] as the most recent entry. The value is clamped to 30 seconds either way.
+ * Remembers [offsetMs] for [key] as the most recent entry. The value is stored as it is, the player limits the range.
  * 0 removes the entry. The oldest entries go once there are more than 500.
  */
 internal fun SubtitleOffsetState.withOffset(key: String, offsetMs: Long): SubtitleOffsetState {
     val rest = entries.filterNot { it.key == key }
-    val clamped = offsetMs.coerceIn(-MAX_SUBTITLE_OFFSET_MS, MAX_SUBTITLE_OFFSET_MS)
-    if (clamped == 0L) return copy(entries = rest)
-    return copy(entries = (rest + SubtitleOffsetEntry(key, clamped)).takeLast(MAX_SUBTITLE_OFFSET_ENTRIES))
+    if (offsetMs == 0L) return copy(entries = rest)
+    return copy(entries = (rest + SubtitleOffsetEntry(key, offsetMs)).takeLast(MAX_SUBTITLE_OFFSET_ENTRIES))
 }
 
 /** Plain JSON: a timing is not secret. */

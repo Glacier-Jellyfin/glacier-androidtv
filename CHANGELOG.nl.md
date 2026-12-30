@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Verbeterd
+- De timing van ondertitels kan nu tot 10 minuten in beide richtingen worden verschoven, en met de toets ingedrukt gaat het sneller. Ondertitels in het videobestand kunnen maar tot ongeveer 2 minuten eerder worden getoond en ontbreken, als ze later staan, na een start of sprong even lang
+
 ### Opgelost
 - Films met meerdere audio- of ondertitelsporen in verschillende formaten spelen nu het gekozen spoor af
 - Vooruitspringen tijdens een korte netwerkstoring beëindigt het afspelen niet meer met een fout

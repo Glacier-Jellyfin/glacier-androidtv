@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Ulepszenia
+- Napisy można teraz przesunąć w czasie nawet o 10 minut w obie strony, a przytrzymując klawisz, dojdziesz tam szybciej. Napisy zawarte w pliku wideo można wyświetlić najwyżej około 2 minuty wcześniej, a opóźnione nie pojawiają się przez taki sam czas po starcie lub przeskoku
+
 ### Poprawki
 - W filmach z kilkoma ścieżkami dźwięku lub napisów w różnych formatach odtwarzana jest teraz wybrana ścieżka
 - Przewinięcie do przodu podczas krótkiej przerwy w sieci nie kończy już odtwarzania błędem

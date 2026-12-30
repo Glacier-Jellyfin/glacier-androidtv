@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Améliorations
+- Les sous-titres peuvent désormais être décalés jusqu’à 10 minutes dans les deux sens, et maintenir la touche permet d’y arriver plus vite. Les sous-titres contenus dans le fichier vidéo ne peuvent être affichés qu’environ 2 minutes plus tôt au maximum et, s’ils sont retardés, ils manquent pendant cette même durée après un démarrage ou un saut
+
 ### Corrections
 - Les films avec plusieurs pistes audio ou de sous-titres de formats différents lisent désormais la piste choisie
 - Avancer pendant une courte coupure réseau n’arrête plus la lecture avec une erreur

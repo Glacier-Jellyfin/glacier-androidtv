@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Fejlesztések
+- A felirat időzítése most már mindkét irányban akár 10 perccel is eltolható, és a gombot nyomva tartva gyorsabban odaérsz. A videofájlban lévő feliratok legfeljebb körülbelül 2 perccel jeleníthetők meg korábban, későbbre állítva pedig indítás vagy ugrás után ugyanennyi ideig hiányoznak
+
 ### Javítások
 - A több, eltérő formátumú hang- vagy feliratsávot tartalmazó filmeknél most a kiválasztott sáv szól vagy jelenik meg
 - Az előreugrás rövid hálózatkimaradás közben már nem állítja le hibával a lejátszást

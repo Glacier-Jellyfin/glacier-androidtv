@@ -4,6 +4,7 @@ import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackSource
 import io.github.glacier_jellyfin.androidtv.core.data.playback.SubtitleDelivery
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetKey
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsets
+import io.github.glacier_jellyfin.androidtv.core.player.MAX_SUBTITLE_OFFSET_MS
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,7 +44,7 @@ internal class SubtitleTiming(
      */
     suspend fun offsetFor(opened: PlaybackSource): Long {
         val key = offsetKeyOf(opened, opened.subtitleIndex)
-        val offset = if (key == offsetKey) current() else key?.let { offsets.get(it) } ?: 0L
+        val offset = if (key == offsetKey) current() else remembered(key)
         offsetKey = key
         offsetDirty = false
         return offset
@@ -55,10 +56,14 @@ internal class SubtitleTiming(
         offsetKey = key
         offsetDirty = false
         scope.launch {
-            val offset = key?.let { offsets.get(it) } ?: 0L
+            val offset = remembered(key)
             if (offsetKey == key) apply(offset)
         }
     }
+
+    /** The stored timing of [key], 0 when none. An older or foreign value out of range is clamped. */
+    private suspend fun remembered(key: SubtitleOffsetKey?): Long =
+        key?.let { offsets.get(it).coerceIn(-MAX_SUBTITLE_OFFSET_MS, MAX_SUBTITLE_OFFSET_MS) } ?: 0L
 
     /** A new pill: false when there is no subtitle whose timing can be moved. */
     fun startAdjusting(): Boolean {

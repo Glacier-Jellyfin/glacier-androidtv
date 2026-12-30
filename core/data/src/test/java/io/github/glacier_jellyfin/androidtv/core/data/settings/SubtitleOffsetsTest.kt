@@ -55,10 +55,10 @@ class SubtitleOffsetsTest {
     }
 
     @Test
-    fun `offsets are clamped to 30 seconds either way`() {
-        val state = SubtitleOffsetState().withOffset("a", 99_000).withOffset("b", -99_000)
-        assertEquals(30_000L, state.offsetOf("a"))
-        assertEquals(-30_000L, state.offsetOf("b"))
+    fun `a large offset is stored as it is`() {
+        val state = SubtitleOffsetState().withOffset("a", 999_000).withOffset("b", -999_000)
+        assertEquals(999_000L, state.offsetOf("a"))
+        assertEquals(-999_000L, state.offsetOf("b"))
     }
 
     @Test

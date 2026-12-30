@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Melhorias
+- A sincronia das legendas agora pode ser ajustada em até 10 minutos para qualquer lado, e segurar a tecla chega lá mais rápido. Legendas dentro do arquivo de vídeo só podem ser exibidas até cerca de 2 minutos mais cedo e, quando atrasadas, faltam por esse mesmo tempo após um início ou salto
+
 ### Correções
 - Filmes com várias faixas de áudio ou legendas em formatos diferentes agora reproduzem a faixa escolhida
 - Avançar durante uma breve queda de rede não encerra mais a reprodução com um erro

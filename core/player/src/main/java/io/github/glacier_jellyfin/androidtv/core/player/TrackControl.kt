@@ -23,6 +23,15 @@ object TrackControl {
 
     fun externalId(index: Int) = "$EXTERNAL_PREFIX$index"
 
+    /**
+     * The [externalId] in a track's format [id], null for a track inside the file. Media3 may put its own prefix in front
+     * of a side-loaded track's id.
+     */
+    internal fun externalIdIn(id: String?): String? {
+        val start = id?.indexOf(EXTERNAL_PREFIX) ?: return null
+        return if (start < 0) null else id.substring(start)
+    }
+
     /** False while the tracks are not known yet (before the player is prepared). */
     fun selectAudio(player: ExoPlayer, ordinal: Int): Boolean {
         val group = embeddedTrack(player.currentTracks, player.currentTrackGroups, C.TRACK_TYPE_AUDIO, ordinal)

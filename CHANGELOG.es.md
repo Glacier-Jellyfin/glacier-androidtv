@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Mejoras
+- La sincronización de subtítulos se puede mover ahora hasta 10 minutos en cualquier sentido, y al mantener pulsada la tecla se llega antes. Los subtítulos incluidos en el archivo de vídeo solo se pueden mostrar hasta unos 2 minutos antes y, si se retrasan, faltan durante ese mismo tiempo tras un inicio o un salto
+
 ### Correcciones
 - Las películas con varias pistas de audio o subtítulos en distintos formatos reproducen ahora la pista que eliges
 - Saltar hacia delante durante un breve corte de red ya no termina la reproducción con un error

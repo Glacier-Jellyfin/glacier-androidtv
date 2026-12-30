@@ -1,12 +1,20 @@
 package io.github.glacier_jellyfin.androidtv.player
 
+import androidx.datastore.core.DataStore
 import io.github.glacier_jellyfin.androidtv.core.data.media.Track
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackMethod
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackSource
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackSubtitle
 import io.github.glacier_jellyfin.androidtv.core.data.playback.SubtitleDelivery
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetKey
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsetState
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SubtitleOffsets
+import io.github.glacier_jellyfin.androidtv.core.player.MAX_SUBTITLE_OFFSET_MS
 import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -59,4 +67,25 @@ class SubtitleTimingTest {
     fun `a file without a source id has no timing`() {
         assertNull(offsetKeyOf(source.copy(mediaSourceId = null), 2))
     }
+
+    private class MemoryStore : DataStore<SubtitleOffsetState> {
+        override val data = MutableStateFlow(SubtitleOffsetState())
+
+        override suspend fun updateData(transform: suspend (t: SubtitleOffsetState) -> SubtitleOffsetState) =
+            transform(data.value).also { data.value = it }
+    }
+
+    @Test
+    fun `a remembered timing beyond the range is clamped when a stream opens and when the track changes`() =
+        runBlocking {
+            val offsets = SubtitleOffsets(MemoryStore())
+            offsets.set(SubtitleOffsetKey("file", 2), MAX_SUBTITLE_OFFSET_MS + 100)
+            offsets.set(SubtitleOffsetKey("file", 3), -MAX_SUBTITLE_OFFSET_MS - 100)
+            var shown = 0L
+            val timing = SubtitleTiming(offsets, CoroutineScope(Dispatchers.Unconfined), { shown }, { shown = it })
+
+            assertEquals(MAX_SUBTITLE_OFFSET_MS, timing.offsetFor(source.copy(subtitleIndex = 2)))
+            timing.switchTo(source, 3)
+            assertEquals(-MAX_SUBTITLE_OFFSET_MS, shown)
+        }
 }

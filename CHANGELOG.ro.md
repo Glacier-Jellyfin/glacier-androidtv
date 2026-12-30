@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Îmbunătățiri
+- Sincronizarea subtitrărilor poate fi acum decalată cu până la 10 minute în ambele direcții, iar ținând tasta apăsată ajungi mai repede. Subtitrările din fișierul video pot fi afișate cu cel mult aproximativ 2 minute mai devreme, iar dacă sunt întârziate, lipsesc tot atâta timp după o pornire sau un salt
+
 ### Corecții
 - Filmele cu mai multe piste audio sau de subtitrare în formate diferite redau acum pista aleasă
 - Saltul înainte în timpul unei scurte căderi a rețelei nu mai oprește redarea cu o eroare
