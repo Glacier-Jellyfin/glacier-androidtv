@@ -16,6 +16,7 @@ only in English.
 - Saltul înainte în timpul unei scurte căderi a rețelei nu mai oprește redarea cu o eroare
 - „Încearcă din nou” după o eroare de redare continuă acum de unde s-a oprit redarea
 - OK pe „Încearcă din nou” după o eroare de redare funcționează acum de la prima apăsare
+- Căutarea vocală preia acum singură ceea ce spui. Glacier ascultă el însuși în loc să folosească fereastra Google, așa că cere o dată microfonul
 
 ## [0.15.1] - 2026-12-25
 

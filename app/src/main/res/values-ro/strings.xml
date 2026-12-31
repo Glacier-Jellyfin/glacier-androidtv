@@ -425,6 +425,13 @@
     <!-- Search -->
     <string name="search_placeholder">Titlu, gen, persoană …</string>
     <string name="search_voice">Căutare vocală</string>
+    <string name="search_voice_hint">Spune un titlu …</string>
+    <string name="search_voice_done">Gata</string>
+    <string name="search_voice_processing">Un moment …</string>
+    <string name="search_voice_not_understood">Nu s-a înțeles nimic.</string>
+    <string name="search_voice_failed">Căutarea vocală a eșuat.</string>
+    <string name="search_voice_no_permission">Microfon nepermis</string>
+    <string name="search_voice_settings">Deschide setările</string>
     <string name="search_suggestions">Sugestii</string>
     <plurals name="search_results">
         <item quantity="one">%1$d rezultat pentru „%2$s”</item>

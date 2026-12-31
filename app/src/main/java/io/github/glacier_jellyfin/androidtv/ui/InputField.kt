@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,12 +42,17 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierIcons
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierShapes
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
 import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalAccent
+import io.github.glacier_jellyfin.androidtv.core.designsystem.LocalReduceMotion
 import io.github.glacier_jellyfin.androidtv.core.designsystem.PillShape
+
+private const val PULSE_MS = 900
+private const val PULSE_SCALE = 1.18f
 
 /**
  * The design's text field (104 high): optional label above, icon, value in mono
  * and an "OK" tag that turns into "Typing …" while the system keyboard is open.
  * Selecting it opens the system keyboard; the text is never edited in place.
+ * A long [value] shows its end, a long [placeholder] its beginning.
  */
 @Composable
 fun InputField(
@@ -61,6 +67,10 @@ fun InputField(
     focusRequester: FocusRequester? = null,
     /** Where Down goes; the design moves to the first button, not the nearest one. */
     down: FocusRequester? = null,
+    /** Off to leave the tag's room to the text. */
+    showTag: Boolean = true,
+    /** The icon breathes gently, unless motion is reduced. */
+    pulsingIcon: Boolean = false,
 ) {
     val accent = LocalAccent.current.main
     val shape = RoundedCornerShape(GlacierShapes.RadiusSm)
@@ -93,7 +103,7 @@ fun InputField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(22.dp),
             ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(30.dp))
+                FieldIcon(icon, pulsing = pulsingIcon)
                 Row(
                     Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
@@ -107,15 +117,35 @@ fun InputField(
                         style = GlacierText.mono(28),
                         color = if (shown.isEmpty()) GlacierColors.Mist else GlacierColors.Ice,
                         maxLines = 1,
-                        overflow = TextOverflow.StartEllipsis,
+                        overflow = if (shown.isEmpty()) TextOverflow.Ellipsis else TextOverflow.StartEllipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (editing && shown.isNotEmpty()) Caret()
                 }
-                FieldTag(focused = focused, editing = editing)
+                if (showTag) FieldTag(focused = focused, editing = editing)
             }
         }
     }
+}
+
+@Composable
+private fun FieldIcon(icon: ImageVector, pulsing: Boolean) {
+    val motion = if (pulsing && !LocalReduceMotion.current) {
+        val pulse = rememberInfiniteTransition(label = "icon")
+        val scale = pulse.animateFloat(
+            initialValue = 1f,
+            targetValue = PULSE_SCALE,
+            animationSpec = infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse),
+            label = "iconScale",
+        )
+        Modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        }
+    } else {
+        Modifier
+    }
+    Icon(icon, contentDescription = null, tint = LocalAccent.current.main, modifier = motion.size(30.dp))
 }
 
 @Composable

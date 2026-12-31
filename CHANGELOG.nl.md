@@ -16,6 +16,7 @@ only in English.
 - Vooruitspringen tijdens een korte netwerkstoring beëindigt het afspelen niet meer met een fout
 - ‘Opnieuw proberen’ na een afspeelfout gaat nu verder waar het afspelen was gestopt
 - OK op ‘Opnieuw proberen’ na een afspeelfout werkt nu bij de eerste druk
+- Gesproken zoeken neemt nu vanzelf over wat je zegt. Glacier luistert zelf in plaats van het venster van Google te gebruiken en vraagt daarom één keer om de microfoon
 
 ## [0.15.1] - 2026-12-25
 

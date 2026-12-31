@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
@@ -125,22 +127,26 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
                 verticalArrangement = Arrangement.spacedBy(26.dp),
             ) {
                 // Same field as sign-in: OK opens the system keyboard, Up reaches the top navigation.
+                // While voice search is on, the field shows it instead of the query.
+                val voice = voiceSearch?.state.field
                 InputField(
                     label = null,
-                    icon = GlacierIcons.Search,
-                    value = state.query,
-                    placeholder = stringResource(R.string.search_placeholder),
-                    editing = systemKeyboard,
+                    icon = if (voice != null) GlacierIcons.Mic else GlacierIcons.Search,
+                    value = voice?.transcript ?: state.query,
+                    placeholder = stringResource(voice?.placeholder ?: R.string.search_placeholder),
+                    editing = voice?.active ?: systemKeyboard,
                     onClick = {
                         openedFromField = true
                         systemKeyboard = true
                     },
                     focusRequester = fieldFocus,
                     down = if (voiceSearch != null) voiceFocus else keyFocus,
+                    showTag = voice == null,
+                    pulsingIcon = voice?.pulsing == true,
                 )
                 if (voiceSearch != null) {
                     VoiceKey(
-                        onClick = voiceSearch,
+                        voiceSearch,
                         modifier = Modifier.focusRequester(voiceFocus).focusProperties { down = keyFocus },
                     )
                 }
@@ -182,6 +188,9 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
         )
     }
 
+    // Declared last, so that it wins over the handlers above.
+    BackHandler(enabled = voiceSearch?.state != null) { voiceSearch?.close() }
+
     SystemTextInput(
         text = state.query,
         onTextChange = viewModel::setQuery,
@@ -194,8 +203,19 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
 }
 
 @Composable
-private fun VoiceKey(onClick: () -> Unit, modifier: Modifier) {
-    KeyCap(onClick = onClick, width = span(KEYS_PER_ROW), height = KEY_HEIGHT, modifier = modifier) { color ->
+private fun VoiceKey(voice: VoiceSearch, modifier: Modifier) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    KeyCap(
+        onClick = voice::onVoiceKey,
+        width = span(KEYS_PER_ROW),
+        height = KEY_HEIGHT,
+        modifier = modifier.onFocusChanged {
+            // Moving on ends voice search. A paused activity, as under the permission dialog, is no move.
+            val moved = !it.hasFocus && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            if (moved && voice.state != null) voice.close()
+        },
+        active = voice.state.field?.active == true,
+    ) { color ->
         Row(
             Modifier.padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -204,7 +224,7 @@ private fun VoiceKey(onClick: () -> Unit, modifier: Modifier) {
             // The label names the key.
             Icon(GlacierIcons.Mic, contentDescription = null, tint = color, modifier = Modifier.size(28.dp))
             Text(
-                stringResource(R.string.search_voice),
+                stringResource(voice.state.keyAction.label),
                 style = GlacierText.body(23, FontWeight.SemiBold),
                 color = color,
                 maxLines = 1,

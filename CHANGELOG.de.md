@@ -15,6 +15,7 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 - Vorspringen während eines kurzen Netzausfalls beendet die Wiedergabe nicht mehr mit einem Fehler
 - „Erneut versuchen“ nach einem Wiedergabefehler macht jetzt dort weiter, wo die Wiedergabe stehen geblieben ist
 - OK auf „Erneut versuchen“ nach einem Wiedergabefehler wirkt jetzt beim ersten Drücken
+- Die Sprachsuche übernimmt jetzt von selbst, was du sagst. Glacier hört selbst zu, statt den Dialog von Google zu nutzen, und fragt deshalb einmal nach dem Mikrofon
 
 ## [0.15.1] - 2026-12-25
 

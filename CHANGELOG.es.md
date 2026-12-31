@@ -16,6 +16,7 @@ only in English.
 - Saltar hacia delante durante un breve corte de red ya no termina la reproducción con un error
 - «Reintentar» tras un error de reproducción ahora continúa donde se detuvo la reproducción
 - Pulsar OK en «Reintentar» tras un error de reproducción ahora funciona a la primera
+- La búsqueda por voz ahora recoge por sí sola lo que dices. Glacier escucha por su cuenta en lugar de usar el diálogo de Google, por eso pide una vez el micrófono
 
 ## [0.15.1] - 2026-12-25
 

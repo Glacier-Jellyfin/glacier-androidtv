@@ -416,6 +416,13 @@
     <!-- Search -->
     <string name="search_placeholder">Title, genre, person …</string>
     <string name="search_voice">Voice search</string>
+    <string name="search_voice_hint">Say a title …</string>
+    <string name="search_voice_done">Done</string>
+    <string name="search_voice_processing">One moment …</string>
+    <string name="search_voice_not_understood">Nothing was understood.</string>
+    <string name="search_voice_failed">Voice search failed.</string>
+    <string name="search_voice_no_permission">Microphone not allowed</string>
+    <string name="search_voice_settings">Open settings</string>
     <string name="search_suggestions">Suggestions</string>
     <plurals name="search_results">
         <item quantity="one">%1$d result for “%2$s”</item>

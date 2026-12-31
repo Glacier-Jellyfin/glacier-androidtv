@@ -16,6 +16,7 @@ only in English.
 - Az előreugrás rövid hálózatkimaradás közben már nem állítja le hibával a lejátszást
 - Lejátszási hiba után az „Újrapróbálás” most ott folytatja, ahol a lejátszás megállt
 - Lejátszási hiba után az „Újrapróbálás” gombon az OK most már elsőre működik
+- A hangalapú keresés most magától átveszi, amit mond. A Glacier a Google párbeszédablaka helyett saját maga figyel, ezért egyszer engedélyt kér a mikrofonhoz
 
 ## [0.15.1] - 2026-12-25
 

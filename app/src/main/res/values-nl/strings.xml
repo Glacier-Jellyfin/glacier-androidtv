@@ -410,6 +410,13 @@
     <!-- Search -->
     <string name="search_placeholder">Titel, genre, persoon …</string>
     <string name="search_voice">Gesproken zoeken</string>
+    <string name="search_voice_hint">Zeg een titel …</string>
+    <string name="search_voice_done">Klaar</string>
+    <string name="search_voice_processing">Een moment …</string>
+    <string name="search_voice_not_understood">Niets verstaan.</string>
+    <string name="search_voice_failed">Gesproken zoeken mislukt.</string>
+    <string name="search_voice_no_permission">Microfoon niet toegestaan</string>
+    <string name="search_voice_settings">Instellingen openen</string>
     <string name="search_suggestions">Suggesties</string>
     <plurals name="search_results">
         <item quantity="one">%1$d resultaat voor “%2$s”</item>

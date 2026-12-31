@@ -16,6 +16,7 @@ only in English.
 - Avancer pendant une courte coupure réseau n’arrête plus la lecture avec une erreur
 - « Réessayer » après une erreur de lecture reprend désormais là où la lecture s’est arrêtée
 - OK sur « Réessayer » après une erreur de lecture fonctionne désormais dès la première pression
+- La recherche vocale reprend désormais d’elle-même ce que vous dites. Glacier écoute lui-même au lieu d’utiliser la fenêtre de Google, il demande donc une fois le micro
 
 ## [0.15.1] - 2026-12-25
 

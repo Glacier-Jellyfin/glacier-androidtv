@@ -18,6 +18,7 @@ only in English.
 - Avançar durante uma breve queda de rede não encerra mais a reprodução com um erro
 - “Tentar novamente” após um erro de reprodução agora continua de onde a reprodução parou
 - OK em “Tentar novamente” após um erro de reprodução agora funciona no primeiro toque
+- A busca por voz agora assume sozinha o que você diz. O Glacier escuta por conta própria em vez de usar a janela do Google, por isso pede uma vez o microfone
 
 ## [0.15.1] - 2026-12-25
 

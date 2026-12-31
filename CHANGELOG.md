@@ -37,6 +37,7 @@ its language is one of them.
 - Skipping ahead during a short network loss no longer ends playback with an error
 - "Try again" after a playback error now continues where playback stopped
 - OK on "Try again" after a playback error now works on the first press
+- Voice search now takes over what you say by itself. Glacier listens on its own instead of using Google's dialog, so it asks once for the microphone
 
 ## [0.15.1] - 2026-12-25
 

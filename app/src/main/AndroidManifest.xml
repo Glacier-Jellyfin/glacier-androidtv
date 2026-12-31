@@ -8,14 +8,16 @@
     <!-- Music keeps playing outside the app (MusicService). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Voice search, asked for when the voice search key is first pressed (VoiceSearch). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- TV only: Android TV, Google TV and Fire TV. -->
     <!-- The TV provider holds the home screen channels and "Watch next" (not on Fire TV). -->
     <queries>
         <provider android:authorities="android.media.tv" />
-        <!-- The system's speech dialog for voice search (VoiceSearch). -->
+        <!-- The speech recogniser for voice search (VoiceSearch). -->
         <intent>
-            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
@@ -24,6 +26,10 @@
         android:required="true" />
     <uses-feature
         android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <!-- RECORD_AUDIO would imply this feature and hide Glacier from TVs without a microphone in Google Play. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false" />
 
     <application

@@ -425,6 +425,13 @@
     <!-- Search -->
     <string name="search_placeholder">Titolo, genere, persona …</string>
     <string name="search_voice">Ricerca vocale</string>
+    <string name="search_voice_hint">Di’ un titolo …</string>
+    <string name="search_voice_done">Fine</string>
+    <string name="search_voice_processing">Un momento …</string>
+    <string name="search_voice_not_understood">Non è stato capito nulla.</string>
+    <string name="search_voice_failed">Ricerca vocale non riuscita.</string>
+    <string name="search_voice_no_permission">Microfono non consentito</string>
+    <string name="search_voice_settings">Apri impostazioni</string>
     <string name="search_suggestions">Suggerimenti</string>
     <plurals name="search_results">
         <item quantity="one">%1$d risultato per «%2$s»</item>

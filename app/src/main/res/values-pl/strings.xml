@@ -440,6 +440,13 @@
     <!-- Search -->
     <string name="search_placeholder">Tytuł, gatunek, osoba …</string>
     <string name="search_voice">Wyszukiwanie głosowe</string>
+    <string name="search_voice_hint">Powiedz tytuł …</string>
+    <string name="search_voice_done">Gotowe</string>
+    <string name="search_voice_processing">Chwileczkę …</string>
+    <string name="search_voice_not_understood">Nic nie zrozumiano.</string>
+    <string name="search_voice_failed">Błąd wyszukiwania głosowego.</string>
+    <string name="search_voice_no_permission">Brak zgody na mikrofon</string>
+    <string name="search_voice_settings">Otwórz ustawienia</string>
     <string name="search_suggestions">Propozycje</string>
     <plurals name="search_results">
         <item quantity="one">%1$d wynik dla „%2$s”</item>

@@ -16,6 +16,7 @@ English.
 - Saltare in avanti durante una breve interruzione di rete non termina più la riproduzione con un errore
 - «Riprova» dopo un errore di riproduzione ora continua da dove si era fermata la riproduzione
 - OK su «Riprova» dopo un errore di riproduzione ora funziona alla prima pressione
+- La ricerca vocale ora riprende da sola quello che dici. Glacier ascolta da sé invece di usare la finestra di Google, perciò chiede una volta il microfono
 
 ## [0.15.1] - 2026-12-25
 
