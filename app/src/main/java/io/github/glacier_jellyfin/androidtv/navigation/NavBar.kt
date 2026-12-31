@@ -26,6 +26,8 @@ fun SessionManager.navEvent(target: NavTarget, current: NavTarget?): UiEvent.Nav
 
         NavTarget.Activity -> UiEvent.Navigate(ActivityRoute)
 
+        NavTarget.Requests -> UiEvent.Navigate(RequestsRoute)
+
         NavTarget.NowPlaying -> UiEvent.Navigate(MusicRoute())
 
         NavTarget.LiveTv -> UiEvent.Navigate(LiveTvRoute)

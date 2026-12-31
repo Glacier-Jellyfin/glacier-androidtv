@@ -222,6 +222,17 @@ object GlacierIcons {
     /** Drawn over [SeenFilled] in the button's background colour. */
     val SeenMark = icon(SEEN_CHECK, strokeWidth = 2.1f)
 
+    /** Lucide clock and circle-check: the state on a request tile. */
+    private const val RING = "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"
+    val Clock = icon(RING, "M12 6v6l4 2")
+    val CircleCheck = icon(RING, "m9 12 2 2 4-4")
+
+    /** Lucide square, square-check and square-minus: whether a season is picked. */
+    private const val BOX = "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+    val Square = icon(BOX)
+    val SquareCheck = icon(BOX, "m9 12 2 2 4-4")
+    val SquareMinus = icon(BOX, "M8 12h8")
+
     /** The red dot of a recording. */
     val Record = filled("M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12z")
 

@@ -422,6 +422,8 @@
     <plurals name="seerr_request_seasons">
         <item quantity="other">请求 %1$d 季</item>
     </plurals>
+    <string name="seerr_request_all_seasons">请求所有季</string>
+    <string name="seerr_request_remaining_seasons">请求剩余的季</string>
     <plurals name="seerr_seasons">
         <item quantity="other">%1$d 季</item>
     </plurals>
@@ -436,6 +438,37 @@
     <plurals name="seerr_quota">
         <item quantity="other">%1$d / %2$d（%3$d 天内）</item>
     </plurals>
+    <string name="requests_title">请求</string>
+    <string name="requests_mine">我的待处理请求</string>
+    <string name="requests_open">待处理</string>
+    <string name="requests_available">可用</string>
+    <string name="requests_declined">已拒绝</string>
+    <string name="requests_failed">失败</string>
+    <string name="requests_state_pending">等待批准</string>
+    <string name="requests_state_processing">已批准，尚不可用</string>
+    <string name="requests_state_declined">已拒绝</string>
+    <string name="requests_by_you">你请求的</string>
+    <string name="requests_state_approved">已批准</string>
+    <string name="requests_season_selected">已选择</string>
+    <string name="requests_season_unselected">未选择</string>
+    <string name="requests_season_all">全部</string>
+    <string name="requests_season_not_asked">尚未请求</string>
+    <string name="requests_asked_on">请求于 %1$s</string>
+    <string name="requests_asked_today">今天请求</string>
+    <string name="requests_asked_yesterday">昨天请求</string>
+    <string name="requests_empty">还没有任何请求。</string>
+    <string name="requests_empty_body">搜索缺少的作品并发出请求。之后它会显示在这里。</string>
+    <string name="requests_open_page">打开作品页面</string>
+    <string name="requests_open_page_sub">查看详情和预告片。</string>
+    <string name="requests_withdraw">撤回请求</string>
+    <string name="requests_withdraw_sub">从 Seerr 中删除你的请求。之后可以再次请求这部作品。</string>
+    <string name="requests_withdraw_title">撤回请求？</string>
+    <string name="requests_withdraw_body">“%1$s”将从服务器的列表中移除。之后可以再次请求这部作品。</string>
+    <string name="requests_withdraw_body_seasons">这会删除“%1$s”的整个请求：%2$s。之后可以再次请求这些季。</string>
+    <string name="requests_withdraw_running">已经在进行的下载不会停止。</string>
+    <string name="requests_withdraw_confirm">撤回</string>
+    <string name="requests_withdraw_failed">无法撤回请求。</string>
+    <string name="requests_withdraw_not_allowed">你无权撤回此请求。请联系服务器管理员。</string>
     <string name="keyboard_system">系统键盘</string>
     <string name="keyboard_delete">删除</string>
 
@@ -1238,9 +1271,19 @@
         <item quantity="other">收藏 %1$d 部</item>
     </plurals>
     <string name="activity_empty">还没有动态。</string>
-    <string name="activity_empty_body">服务器管理员需要在 Jellyfin Enhanced 中开启动态消息。只有在“隐藏已隐藏用户的评价”关闭时，已隐藏的用户才会出现。只有管理员允许所有人查看完整动态时，其他用户才会出现。</string>
+    <string name="activity_empty_body">服务器管理员需要在 Jellyfin Enhanced 中开启动态消息。只有管理员允许所有人查看完整动态，或将你加入“Trusted users”时，其他用户才会出现。</string>
     <string name="settings_cat_activity">动态</string>
     <string name="settings_row_activity_sub">服务器上其他人在看什么，并带有完整动态的链接</string>
+    <string name="settings_cat_requests">请求</string>
+    <string name="settings_requests_group">显示我的请求</string>
+    <string name="settings_requests_nav">在导航栏中</string>
+    <string name="settings_requests_nav_sub">在顶部单独显示一项，所有请求集中在一个页面</string>
+    <string name="settings_requests_home">在主页上</string>
+    <string name="settings_requests_home_sub">一行显示仍在等待批准的请求</string>
+    <string name="settings_requests_search">在搜索中</string>
+    <string name="settings_requests_search_sub">尚未输入内容时，在推荐上方显示一行</string>
+    <string name="settings_requests_hint">该项和该行的位置可在 外观 › 导航 和 主页 中设置。</string>
+    <string name="settings_row_requests_sub">你仍在等待批准的请求</string>
     <string name="settings_activity_avatars">卡片上的头像</string>
     <string name="settings_activity_avatars_sub">在作品卡片上显示谁看过它</string>
     <string name="settings_activity_people">显示以下用户的动态</string>
@@ -1259,6 +1302,7 @@
     <string name="activity_favorite">收藏</string>
     <string name="activity_percent">%1$d %%</string>
     <string name="activity_today_at">今天 %1$s</string>
+    <string name="time_yesterday_at">昨天 %1$s</string>
     <string name="activity_tab_hint">显示每个人的最新动态。可在 设置 › 动态 中选择 Glacier 显示谁的动态。</string>
     <string name="activity_watched_by_one">%1$s 看过</string>
     <string name="activity_watched_by_two">%1$s 和 %2$s 看过</string>

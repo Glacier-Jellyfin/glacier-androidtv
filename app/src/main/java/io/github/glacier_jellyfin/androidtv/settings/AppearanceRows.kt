@@ -16,6 +16,7 @@ import io.github.glacier_jellyfin.androidtv.core.designsystem.Accent
 import io.github.glacier_jellyfin.androidtv.navigation.LocalActivity
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLiveTv
+import io.github.glacier_jellyfin.androidtv.navigation.LocalRequests
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.navEntryIds
 import io.github.glacier_jellyfin.androidtv.navigation.navTargetOf
@@ -33,7 +34,7 @@ internal fun appearanceRows(
     val appearance = state.profile.appearance
     val navigation = state.profile.navigation
     val kinds = LocalLibraryKinds.current
-    val navIds = navEntryIds(kinds, LocalLiveTv.current, LocalActivity.current)
+    val navIds = navEntryIds(kinds, LocalLiveTv.current, LocalActivity.current, LocalRequests.current)
     val favoriteIds = FavoriteRow.entries.map { it.name }
     // Recordings only on servers with Live TV, so they do not count either.
     val hasLiveTv = LocalLiveTv.current
@@ -55,6 +56,7 @@ internal fun appearanceRows(
                         NavTarget.Home -> R.string.nav_home
                         NavTarget.Favorites -> R.string.nav_favorites
                         NavTarget.Activity -> R.string.activity_title
+                        NavTarget.Requests -> R.string.requests_title
                         NavTarget.LiveTv -> R.string.nav_live_tv
                         is NavTarget.Library -> target.kind.navTitle
                         else -> R.string.nav_home
@@ -66,6 +68,7 @@ internal fun appearanceRows(
                         target == NavTarget.Home -> R.string.settings_nav_home_sub
                         target == NavTarget.Favorites -> R.string.settings_nav_favorites_sub
                         target == NavTarget.Activity -> R.string.settings_nav_activity_sub
+                        target == NavTarget.Requests -> R.string.settings_requests_nav_sub
                         target == NavTarget.LiveTv -> R.string.settings_nav_live_tv_sub
                         else -> R.string.settings_nav_library_sub
                     },

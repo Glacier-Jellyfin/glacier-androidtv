@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Nowości
+- Twoje prośby w Seerr w jednym miejscu: nowa strona „Prośby” pokazuje, co jest otwarte, dostępne lub odrzucone, a prośbę możesz wycofać tam albo na stronie tytułu. W Ustawienia › Prośby dodasz te czekające na zatwierdzenie też do ekranu głównego i wyszukiwarki
+
 ### Ulepszenia
 - Napisy można teraz przesunąć w czasie nawet o 10 minut w obie strony, a przytrzymując klawisz, dojdziesz tam szybciej. Napisy zawarte w pliku wideo można wyświetlić najwyżej około 2 minuty wcześniej, a opóźnione nie pojawiają się przez taki sam czas po starcie lub przeskoku
 

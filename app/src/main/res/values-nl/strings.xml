@@ -439,6 +439,8 @@
         <item quantity="one">%1$d seizoen aanvragen</item>
         <item quantity="other">%1$d seizoenen aanvragen</item>
     </plurals>
+    <string name="seerr_request_all_seasons">Alle seizoenen aanvragen</string>
+    <string name="seerr_request_remaining_seasons">Overige seizoenen aanvragen</string>
     <plurals name="seerr_seasons">
         <item quantity="one">%1$d seizoen</item>
         <item quantity="other">%1$d seizoenen</item>
@@ -455,6 +457,37 @@
         <item quantity="one">%1$d van %2$d per dag</item>
         <item quantity="other">%1$d van %2$d per %3$d dagen</item>
     </plurals>
+    <string name="requests_title">Aanvragen</string>
+    <string name="requests_mine">Mijn open aanvragen</string>
+    <string name="requests_open">Open</string>
+    <string name="requests_available">Beschikbaar</string>
+    <string name="requests_declined">Afgewezen</string>
+    <string name="requests_failed">Mislukt</string>
+    <string name="requests_state_pending">Wacht op goedkeuring</string>
+    <string name="requests_state_processing">Goedgekeurd, nog niet beschikbaar</string>
+    <string name="requests_state_declined">Afgewezen</string>
+    <string name="requests_by_you">Door jou aangevraagd</string>
+    <string name="requests_state_approved">Goedgekeurd</string>
+    <string name="requests_season_selected">Geselecteerd</string>
+    <string name="requests_season_unselected">Niet geselecteerd</string>
+    <string name="requests_season_all">Alle</string>
+    <string name="requests_season_not_asked">Nog niet aangevraagd</string>
+    <string name="requests_asked_on">Aangevraagd op %1$s</string>
+    <string name="requests_asked_today">Vandaag aangevraagd</string>
+    <string name="requests_asked_yesterday">Gisteren aangevraagd</string>
+    <string name="requests_empty">Nog geen aanvragen.</string>
+    <string name="requests_empty_body">Zoek een titel die nog ontbreekt en vraag hem aan. Hij verschijnt dan hier.</string>
+    <string name="requests_open_page">Titelpagina openen</string>
+    <string name="requests_open_page_sub">Toont details en de trailer.</string>
+    <string name="requests_withdraw">Aanvraag intrekken</string>
+    <string name="requests_withdraw_sub">Verwijdert je aanvraag uit Seerr. Je kunt de titel later opnieuw aanvragen.</string>
+    <string name="requests_withdraw_title">Aanvraag intrekken?</string>
+    <string name="requests_withdraw_body">“%1$s” staat dan niet meer op de lijst van je server. Je kunt de titel later opnieuw aanvragen.</string>
+    <string name="requests_withdraw_body_seasons">Hiermee vervalt de hele aanvraag voor “%1$s”: %2$s. Je kunt de seizoenen later opnieuw aanvragen.</string>
+    <string name="requests_withdraw_running">Een download die al loopt, stopt hierdoor niet.</string>
+    <string name="requests_withdraw_confirm">Intrekken</string>
+    <string name="requests_withdraw_failed">De aanvraag kon niet worden ingetrokken.</string>
+    <string name="requests_withdraw_not_allowed">Je mag deze aanvraag niet intrekken. Vraag het aan de serverbeheerder.</string>
     <string name="keyboard_system">Systeemtoetsenbord</string>
     <string name="keyboard_delete">Wissen</string>
 
@@ -1268,9 +1301,19 @@
         <item quantity="other">%1$d favorieten</item>
     </plurals>
     <string name="activity_empty">Nog geen activiteit.</string>
-    <string name="activity_empty_body">De serverbeheerder zet de Activity Feed aan in Jellyfin Enhanced. Verborgen gebruikers verschijnen alleen als “Hide reviews from hidden users” uit staat. Anderen verschijnen alleen als de beheerder iedereen de hele feed laat zien.</string>
+    <string name="activity_empty_body">De serverbeheerder zet de Activity Feed aan in Jellyfin Enhanced. Anderen verschijnen alleen als de beheerder iedereen de hele feed laat zien of je toevoegt aan de “Trusted users”.</string>
     <string name="settings_cat_activity">Activiteit</string>
     <string name="settings_row_activity_sub">Wat anderen op de server kijken, met een link naar de volledige activiteit</string>
+    <string name="settings_cat_requests">Aanvragen</string>
+    <string name="settings_requests_group">Mijn aanvragen tonen</string>
+    <string name="settings_requests_nav">In de navigatie</string>
+    <string name="settings_requests_nav_sub">Een eigen item bovenaan, met alle aanvragen op één pagina</string>
+    <string name="settings_requests_home">Op het startscherm</string>
+    <string name="settings_requests_home_sub">Een rij met aanvragen die nog op goedkeuring wachten</string>
+    <string name="settings_requests_search">Bij het zoeken</string>
+    <string name="settings_requests_search_sub">Een rij boven de suggesties zolang je niets hebt getypt</string>
+    <string name="settings_requests_hint">Waar het item en de rij staan, kies je bij Uiterlijk › Navigatie en bij Start.</string>
+    <string name="settings_row_requests_sub">Je aanvragen die nog op goedkeuring wachten</string>
     <string name="settings_activity_avatars">Avatars op kaarten</string>
     <string name="settings_activity_avatars_sub">Toont op de kaart van een titel wie die heeft bekeken</string>
     <string name="settings_activity_people">Activiteit tonen van</string>
@@ -1290,6 +1333,7 @@
     <string name="activity_favorite">Favoriet</string>
     <string name="activity_percent">%1$d %%</string>
     <string name="activity_today_at">Vandaag, %1$s</string>
+    <string name="time_yesterday_at">Gisteren, %1$s</string>
     <string name="activity_tab_hint">Toont de laatste activiteit van elke persoon. Kies in Instellingen › Activiteit van wie Glacier de activiteit toont.</string>
     <string name="activity_watched_by_one">Bekeken door %1$s</string>
     <string name="activity_watched_by_two">Bekeken door %1$s en %2$s</string>

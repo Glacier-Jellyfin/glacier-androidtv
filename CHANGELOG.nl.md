@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Nieuw
+- Je eigen Seerr-aanvragen op één plek: de nieuwe pagina ‘Aanvragen’ toont wat open, beschikbaar of afgewezen is, en daar of op de titelpagina kun je een aanvraag intrekken. Via Instellingen › Aanvragen zet je die op goedkeuring wachten ook op het startscherm en bij het zoeken
+
 ### Verbeterd
 - De timing van ondertitels kan nu tot 10 minuten in beide richtingen worden verschoven, en met de toets ingedrukt gaat het sneller. Ondertitels in het videobestand kunnen maar tot ongeveer 2 minuten eerder worden getoond en ontbreken, als ze later staan, na een start of sprong even lang
 

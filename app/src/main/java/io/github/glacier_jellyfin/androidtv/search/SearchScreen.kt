@@ -59,6 +59,7 @@ import io.github.glacier_jellyfin.androidtv.core.log.ignoreErrors
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.TopNav
+import io.github.glacier_jellyfin.androidtv.requests.RequestPrompts
 import io.github.glacier_jellyfin.androidtv.seerr.seerrStatusLabel
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
 import io.github.glacier_jellyfin.androidtv.ui.InputField
@@ -115,6 +116,12 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
     BackHandler(enabled = inResults) { ignoreErrors { keyFocus.requestFocus() } }
     BackHandler(enabled = inInput) { ignoreErrors { navFocus.requestFocus() } }
 
+    // The row of pending requests shows only while nothing is typed.
+    val requests = state.requests.takeIf { state.query.isBlank() && state.resultsFor == null }.orEmpty()
+    val requestRow = rememberRequestRow(requests, viewModel.requestActions, keyFocus, restoreFocus, lastOpened) {
+        lastOpened = it
+    }
+
     Box(Modifier.fillMaxSize()) {
         Row(
             Modifier
@@ -123,7 +130,10 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
             horizontalArrangement = Arrangement.spacedBy(56.dp),
         ) {
             Column(
-                Modifier.width(620.dp).onFocusChanged { inInput = it.hasFocus },
+                Modifier.width(620.dp).onFocusChanged {
+                    inInput = it.hasFocus
+                    if (it.hasFocus) requestRow.left()
+                },
                 verticalArrangement = Arrangement.spacedBy(26.dp),
             ) {
                 // Same field as sign-in: OK opens the system keyboard, Up reaches the top navigation.
@@ -162,6 +172,7 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
             }
             Results(
                 state = state,
+                requestRow = requestRow,
                 gridState = gridState,
                 lastOpened = lastOpened,
                 restoreFocus = restoreFocus,
@@ -184,8 +195,13 @@ fun SearchScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SearchViewMo
             userName = state.userName,
             onSelect = viewModel::onNav,
             focusRequester = navFocus,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 34.dp),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 34.dp)
+                .onFocusChanged { if (it.hasFocus) requestRow.left() },
         )
+
+        RequestPrompts(viewModel.requestActions)
     }
 
     // Declared last, so that it wins over the handlers above.
@@ -301,6 +317,7 @@ internal fun typeChar(query: String, char: Char): String {
 @Composable
 private fun Results(
     state: SearchState,
+    requestRow: RequestRow,
     gridState: LazyGridState,
     lastOpened: String?,
     restoreFocus: FocusRequester,
@@ -310,6 +327,7 @@ private fun Results(
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        RequestRowContent(requestRow)
         val count = state.results.size + state.seerr.size
         val title = when {
             state.resultsFor == null -> stringResource(R.string.search_suggestions)
@@ -349,7 +367,17 @@ private fun Results(
                 contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 60.dp),
                 modifier = Modifier.width((LocalCardSizes.current.posterWidth * COLUMNS + 26 * (COLUMNS - 1) + 24).dp),
             ) {
-                fun Modifier.restoring(key: String) = if (key == lastOpened) focusRequester(restoreFocus) else this
+                val firstKey = resultKeys(state).firstOrNull()
+                fun Modifier.restoring(key: String) = this
+                    .then(if (key == lastOpened) Modifier.focusRequester(restoreFocus) else Modifier)
+                    .then(
+                        if (key == firstKey) {
+                            Modifier.focusRequester(requestRow.below)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .onFocusChanged { if (it.isFocused) requestRow.left() }
                 items(state.results, key = { it.resultKey }) { item ->
                     ResultCard(item, onClick = { onOpen(item) }, modifier = Modifier.restoring(item.resultKey))
                 }

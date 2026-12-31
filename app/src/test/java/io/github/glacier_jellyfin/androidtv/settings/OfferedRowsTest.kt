@@ -17,7 +17,8 @@ class OfferedRowsTest {
         hasMusic: Boolean = false,
         hasLiveTv: Boolean = false,
         activityAvailable: Boolean = false,
-    ) = HomeRow.entries.filter { it.offered(hasMusic, hasLiveTv, activityAvailable) }.toSet()
+        requestsAvailable: Boolean = false,
+    ) = HomeRow.entries.filter { it.offered(hasMusic, hasLiveTv, activityAvailable, requestsAvailable) }.toSet()
 
     @Test
     fun `a server with video only offers the rows that need nothing`() {
@@ -40,8 +41,14 @@ class OfferedRowsTest {
     }
 
     @Test
+    fun `the requests row needs the requests gate`() {
+        assertEquals(always + HomeRow.Requests, offered(requestsAvailable = true))
+    }
+
+    @Test
     fun `every home row is offered where the server has everything`() {
-        assertEquals(HomeRow.entries.toSet(), offered(hasMusic = true, hasLiveTv = true, activityAvailable = true))
+        val all = offered(hasMusic = true, hasLiveTv = true, activityAvailable = true, requestsAvailable = true)
+        assertEquals(HomeRow.entries.toSet(), all)
     }
 
     @Test

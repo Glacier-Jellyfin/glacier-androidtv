@@ -5,7 +5,6 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityType
 import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityUser
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
-import java.time.LocalDate
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -66,16 +65,5 @@ class ActivityFiltersTest {
     fun nothingHiddenKeepsEverything() {
         val entries = listOf(entry(anna), entry(ben))
         assertEquals(entries, entries.withoutHidden(emptySet(), me.id))
-    }
-
-    @Test
-    fun daysAreLabelled() {
-        val today = LocalDate.of(2026, 11, 27)
-        assertEquals(DayLabel.Today, dayLabel(today, today))
-        assertEquals(DayLabel.Yesterday, dayLabel(today.minusDays(1), today))
-        assertEquals(DayLabel.Weekday, dayLabel(today.minusDays(2), today))
-        assertEquals(DayLabel.Weekday, dayLabel(today.minusDays(6), today))
-        assertEquals(DayLabel.Date, dayLabel(today.minusDays(7), today))
-        assertEquals(DayLabel.Date, dayLabel(today.plusDays(1), today))
     }
 }

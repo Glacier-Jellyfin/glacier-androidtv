@@ -313,13 +313,15 @@ fun PosterCard(
     tag: String? = null,
     /** The people who watched it, as a stack in the bottom end corner. */
     watchers: List<AvatarPerson> = emptyList(),
+    /** Holding OK or the menu key: the card's options. */
+    onLongClick: (() -> Unit)? = null,
 ) {
     val accent = LocalAccent.current.main
     val shape: Shape = RoundedCornerShape(if (square) GlacierShapes.RadiusMd else GlacierShapes.RadiusLg)
     val sizes = LocalCardSizes.current
     val width = sizes.posterWidth
     val height = if (square) sizes.posterWidth else sizes.posterHeight
-    GlacierCard(onClick = onClick, modifier = modifier.width(width.dp)) { focused ->
+    GlacierCard(onClick = onClick, modifier = modifier.width(width.dp), onLongClick = onLongClick) { focused ->
         Box(
             Modifier
                 .size(width.dp, height.dp)
@@ -363,7 +365,16 @@ fun PosterCard(
             if (watchers.isNotEmpty()) {
                 AvatarStack(watchers, Modifier.align(Alignment.BottomEnd).padding(10.dp))
             }
-            if (badge != null) {
+            // A card with options has no count.
+            if (onLongClick != null) {
+                HoldOkMark(
+                    focused,
+                    accent,
+                    Modifier.align(Alignment.TopEnd).padding(14.dp),
+                    size = 34,
+                    onPicture = true,
+                )
+            } else if (badge != null) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)

@@ -29,6 +29,9 @@ its language is one of them.
 
 ## [Unreleased]
 
+### New
+- Your own Seerr requests in one place: the new page "Requests" shows what is open, available or declined, and you can withdraw a request there or on the title page. Settings › Requests also puts the ones waiting for approval on the home screen and in search
+
 ### Improved
 - Subtitle timing can now be moved by up to 10 minutes either way, and holding the key gets there faster. Subtitles inside the video file can only be shown up to about 2 minutes earlier and, when shown later, are missing for that long after a start or jump
 

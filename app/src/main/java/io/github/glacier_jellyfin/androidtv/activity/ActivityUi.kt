@@ -1,9 +1,7 @@
 package io.github.glacier_jellyfin.androidtv.activity
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.glacier_jellyfin.androidtv.R
@@ -11,14 +9,10 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.ActivityTitle
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
 import io.github.glacier_jellyfin.androidtv.ui.ContinueCard
+import io.github.glacier_jellyfin.androidtv.ui.relativeDay
 import io.github.glacier_jellyfin.androidtv.ui.showsLock
 import io.github.glacier_jellyfin.androidtv.ui.toAvatar
 import io.github.glacier_jellyfin.androidtv.ui.yearText
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** "S1 · E3 · Name" for an episode, else the year. */
 @Composable
@@ -43,23 +37,6 @@ fun episodeCode(item: MediaItem): String? {
         null
     }
 }
-
-/** A moment as a day: today, yesterday, the short weekday within the last week, else the short date. */
-@Composable
-fun relativeDay(timestampMs: Long): String {
-    val locale = LocalLocale.current.platformLocale
-    val today = LocalDate.now()
-    val date = Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()).toLocalDate()
-    return when (dayLabel(date, today)) {
-        DayLabel.Today -> stringResource(R.string.activity_day_today)
-        DayLabel.Yesterday -> stringResource(R.string.activity_day_yesterday)
-        DayLabel.Weekday -> date.format(dayFormatter("EEE", locale))
-        DayLabel.Date -> date.format(dayFormatter(if (date.year == today.year) "dMMM" else "dMMMy", locale))
-    }
-}
-
-private fun dayFormatter(skeleton: String, locale: Locale): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
 
 /**
  * The line under a card: the episode code or the episode count of a show card, then [names] when given,

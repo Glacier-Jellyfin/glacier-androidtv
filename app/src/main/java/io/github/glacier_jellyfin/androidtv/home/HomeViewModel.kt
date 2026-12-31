@@ -20,9 +20,13 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.LibraryKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.LiveChannel
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
 import io.github.glacier_jellyfin.androidtv.core.data.media.MusicTrack
+import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrRequest
+import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrRequestsRepository
+import io.github.glacier_jellyfin.androidtv.core.data.media.pendingRequests
 import io.github.glacier_jellyfin.androidtv.core.data.media.watchedByOthers
 import io.github.glacier_jellyfin.androidtv.core.data.playback.PlaybackRepository
 import io.github.glacier_jellyfin.androidtv.core.data.settings.ActivitySettings
+import io.github.glacier_jellyfin.androidtv.core.data.settings.HomeRow
 import io.github.glacier_jellyfin.androidtv.core.data.settings.HomeSettings
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
 import io.github.glacier_jellyfin.androidtv.core.data.settings.SpotlightSource
@@ -39,6 +43,8 @@ import io.github.glacier_jellyfin.androidtv.navigation.PlayerRoute
 import io.github.glacier_jellyfin.androidtv.navigation.navEvent
 import io.github.glacier_jellyfin.androidtv.navigation.routeFor
 import io.github.glacier_jellyfin.androidtv.parental.PinGate
+import io.github.glacier_jellyfin.androidtv.requests.RequestActions
+import io.github.glacier_jellyfin.androidtv.requests.RequestsGate
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import java.util.UUID
 import javax.inject.Inject
@@ -65,6 +71,8 @@ data class HomeState(
     /** Cards of "What others are watching", already without the people Settings › Activity hides. */
     val activity: List<ActivityTitle> = emptyList(),
     val activityAvatars: Boolean = true,
+    /** Cards of "My open requests"; empty while the row is off or the requests gate is closed. */
+    val requests: List<SeerrRequest> = emptyList(),
 )
 
 @HiltViewModel
@@ -78,6 +86,8 @@ class HomeViewModel @Inject constructor(
     private val details: DetailRepository,
     private val music: MusicController,
     private val activityFeed: ActivityRepository,
+    private val requestsGate: RequestsGate,
+    requestsRepository: SeerrRequestsRepository,
     launches: HomeLaunches,
 ) : ViewModel() {
 
@@ -97,6 +107,8 @@ class HomeViewModel @Inject constructor(
 
     val pin = PinGate(viewModelScope, parental) { _events.send(it) }
 
+    val requestActions = RequestActions(viewModelScope, requestsRepository) { _events.send(it) }
+
     init {
         // A title picked on the Android TV home screen opens on top of Home.
         sessions.session.value?.let { launches.take(it.server.id, it.user.userId) }?.let { launch ->
@@ -104,6 +116,20 @@ class HomeViewModel @Inject constructor(
         }
         load()
         loadActivity()
+        // The first load comes from here, even with the row off: it settles whether requests can be shown at all.
+        viewModelScope.launch {
+            var first = true
+            requestsGate.changes.collect {
+                if (first || requestsRowShown()) loadRequests()
+                first = false
+            }
+        }
+        // An age limit set or lifted, or Seerr found later.
+        viewModelScope.launch {
+            requestsGate.open.collect { open ->
+                if (!open) _state.update { it.copy(requests = emptyList()) } else refreshRequests()
+            }
+        }
         // Back from the player: "continue watching" and progress bars follow what was just watched.
         viewModelScope.launch {
             playback.stopped.collect {
@@ -125,6 +151,7 @@ class HomeViewModel @Inject constructor(
             settings.settings.map { it.home }.distinctUntilChanged().collect { home ->
                 if (home == _state.value.settings) return@collect
                 _state.update { it.copy(settings = home) }
+                refreshRequests()
                 _state.value.content?.let { content -> updateSpotlight(content) }
             }
         }
@@ -140,6 +167,23 @@ class HomeViewModel @Inject constructor(
                 val now = System.currentTimeMillis()
                 if (channels.any { channel -> channel.now?.let { it.endMs <= now } == true }) refreshLive()
             }
+        }
+    }
+
+    private fun requestsRowShown(): Boolean = settings.settings.value.home.homeRows(emptyList())
+        .any { it.row == HomeRow.Requests && it.shown }
+
+    /** The requests are only read while their row shows; the repository keeps them for a moment. */
+    fun refreshRequests() {
+        if (requestsRowShown()) loadRequests()
+    }
+
+    private fun loadRequests() {
+        // Not cancelling an earlier read: the repository lines them up and keeps the result.
+        viewModelScope.launch {
+            // A failed read leaves the row as it is.
+            val requests = requestsGate.list() ?: return@launch
+            _state.update { it.copy(requests = requests.pendingRequests()) }
         }
     }
 

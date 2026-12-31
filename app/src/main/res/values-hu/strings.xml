@@ -439,6 +439,8 @@
         <item quantity="one">%1$d évad kérése</item>
         <item quantity="other">%1$d évad kérése</item>
     </plurals>
+    <string name="seerr_request_all_seasons">Minden évad kérése</string>
+    <string name="seerr_request_remaining_seasons">A többi évad kérése</string>
     <plurals name="seerr_seasons">
         <item quantity="one">%1$d évad</item>
         <item quantity="other">%1$d évad</item>
@@ -455,6 +457,37 @@
         <item quantity="one">%1$d / %2$d naponta</item>
         <item quantity="other">%1$d / %2$d, %3$d naponta</item>
     </plurals>
+    <string name="requests_title">Kérések</string>
+    <string name="requests_mine">Saját nyitott kérések</string>
+    <string name="requests_open">Nyitott</string>
+    <string name="requests_available">Elérhető</string>
+    <string name="requests_declined">Elutasítva</string>
+    <string name="requests_failed">Sikertelen</string>
+    <string name="requests_state_pending">Jóváhagyásra vár</string>
+    <string name="requests_state_processing">Jóváhagyva, még nem elérhető</string>
+    <string name="requests_state_declined">Elutasítva</string>
+    <string name="requests_by_you">Ön kérte</string>
+    <string name="requests_state_approved">Jóváhagyva</string>
+    <string name="requests_season_selected">Kiválasztva</string>
+    <string name="requests_season_unselected">Nincs kiválasztva</string>
+    <string name="requests_season_all">Mind</string>
+    <string name="requests_season_not_asked">Még nincs kérve</string>
+    <string name="requests_asked_on">Kérve: %1$s</string>
+    <string name="requests_asked_today">Ma kérve</string>
+    <string name="requests_asked_yesterday">Tegnap kérve</string>
+    <string name="requests_empty">Még nincsenek kérések.</string>
+    <string name="requests_empty_body">Keressen rá egy hiányzó címre, és kérje. Utána itt jelenik meg.</string>
+    <string name="requests_open_page">Címoldal megnyitása</string>
+    <string name="requests_open_page_sub">Megmutatja a részleteket és az előzetest.</string>
+    <string name="requests_withdraw">Kérés visszavonása</string>
+    <string name="requests_withdraw_sub">Törli a kérését a Seerr szolgáltatásból. A címet később újra kérheti.</string>
+    <string name="requests_withdraw_title">Visszavonja a kérést?</string>
+    <string name="requests_withdraw_body">A(z) „%1$s” ekkor lekerül a szerver listájáról. A címet később újra kérheti.</string>
+    <string name="requests_withdraw_body_seasons">A(z) „%1$s” teljes kérése törlődik: %2$s. Az évadokat később újra kérheti.</string>
+    <string name="requests_withdraw_running">A már futó letöltés nem áll le.</string>
+    <string name="requests_withdraw_confirm">Visszavonás</string>
+    <string name="requests_withdraw_failed">A kérést nem sikerült visszavonni.</string>
+    <string name="requests_withdraw_not_allowed">Ezt a kérést nem vonhatja vissza. Forduljon a szerver rendszergazdájához.</string>
     <string name="keyboard_system">Rendszerbillentyűzet</string>
     <string name="keyboard_delete">Törlés</string>
 
@@ -1268,9 +1301,19 @@
         <item quantity="other">%1$d kedvenc</item>
     </plurals>
     <string name="activity_empty">Még nincs aktivitás.</string>
-    <string name="activity_empty_body">A szerver rendszergazdája kapcsolja be az „Activity Feed” funkciót a Jellyfin Enhanced bővítményben. A rejtett felhasználók csak akkor jelennek meg, ha a „Hide reviews from hidden users” ki van kapcsolva. Mások csak akkor jelennek meg, ha a rendszergazda mindenkinek engedi a teljes hírfolyam megtekintését.</string>
+    <string name="activity_empty_body">A szerver rendszergazdája kapcsolja be az „Activity Feed” funkciót a Jellyfin Enhanced bővítményben. Mások csak akkor jelennek meg, ha a rendszergazda mindenkinek engedi a teljes hírfolyam megtekintését, vagy felveszi Önt a „Trusted users” listára.</string>
     <string name="settings_cat_activity">Aktivitás</string>
     <string name="settings_row_activity_sub">Amit mások néznek a szerveren, a teljes aktivitásra mutató hivatkozással</string>
+    <string name="settings_cat_requests">Kérések</string>
+    <string name="settings_requests_group">Saját kérések megjelenítése</string>
+    <string name="settings_requests_nav">A navigációban</string>
+    <string name="settings_requests_nav_sub">Külön menüpont felül, az összes kéréssel egy oldalon</string>
+    <string name="settings_requests_home">A kezdőlapon</string>
+    <string name="settings_requests_home_sub">Sor a még jóváhagyásra váró kérésekkel</string>
+    <string name="settings_requests_search">A keresésben</string>
+    <string name="settings_requests_search_sub">Sor a javaslatok felett, amíg nem írt be semmit</string>
+    <string name="settings_requests_hint">A menüpont és a sor helyét a Megjelenés › Navigáció és a Kezdőlap alatt állíthatja be.</string>
+    <string name="settings_row_requests_sub">A még jóváhagyásra váró kérései</string>
     <string name="settings_activity_avatars">Avatarok a kártyákon</string>
     <string name="settings_activity_avatars_sub">A kártyán megmutatja, ki nézte meg a címet</string>
     <string name="settings_activity_people">Aktivitás megjelenítése tőlük</string>
@@ -1290,6 +1333,7 @@
     <string name="activity_favorite">Kedvenc</string>
     <string name="activity_percent">%1$d %%</string>
     <string name="activity_today_at">Ma, %1$s</string>
+    <string name="time_yesterday_at">Tegnap, %1$s</string>
     <string name="activity_tab_hint">Mindenki legutóbbi aktivitását mutatja. Azt, hogy kinek az aktivitását mutassa a Glacier, a Beállítások › Aktivitás menüben választhatja ki.</string>
     <string name="activity_watched_by_one">Megnézte: %1$s</string>
     <string name="activity_watched_by_two">Megnézte: %1$s és %2$s</string>

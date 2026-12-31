@@ -29,6 +29,7 @@ import io.github.glacier_jellyfin.androidtv.livetv.LiveTvScreen
 import io.github.glacier_jellyfin.androidtv.music.MusicPlayerScreen
 import io.github.glacier_jellyfin.androidtv.player.PlayerScreen
 import io.github.glacier_jellyfin.androidtv.profiles.ProfilesScreen
+import io.github.glacier_jellyfin.androidtv.requests.RequestsScreen
 import io.github.glacier_jellyfin.androidtv.search.SearchScreen
 import io.github.glacier_jellyfin.androidtv.seerr.SeerrScreen
 import io.github.glacier_jellyfin.androidtv.settings.SettingsScreen
@@ -47,6 +48,7 @@ private val SingleScreens = setOf(
     SettingsRoute,
     FavoritesRoute,
     ActivityRoute,
+    RequestsRoute,
     LiveTvRoute,
 )
 
@@ -66,6 +68,7 @@ private fun routeOf(entry: NavBackStackEntry): Any? = with(entry.destination) {
         hasRoute(SeerrRoute::class) -> entry.toRoute<SeerrRoute>()
         hasRoute(LibraryRoute::class) -> entry.toRoute<LibraryRoute>()
         hasRoute(FolderRoute::class) -> entry.toRoute<FolderRoute>()
+        hasRoute(RequestsRoute::class) -> RequestsRoute
         else -> null
     }
 }
@@ -214,6 +217,7 @@ fun GlacierNavHost(
         composable<FavoritesRoute> { FavoritesScreen(onNavigate = navigate) }
         composable<ActivityRoute> { ActivityScreen(onNavigate = navigate) }
         composable<ActivityPersonRoute> { ActivityPersonScreen(onNavigate = navigate, onBack = back) }
+        composable<RequestsRoute> { RequestsScreen(onNavigate = navigate) }
         composable<LiveTvRoute> { LiveTvScreen(onNavigate = navigate) }
         composable<LiveTvPlayerRoute> { LiveTvPlayerScreen(onNavigate = navigate, onBack = back) }
     }

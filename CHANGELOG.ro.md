@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Noutăți
+- Solicitările tale Seerr într-un singur loc: noua pagină „Solicitări” arată ce este deschis, disponibil sau respins, iar acolo sau pe pagina titlului poți retrage o solicitare. Din Setări › Solicitări le pui pe cele care așteaptă aprobarea și pe ecranul principal și în căutare
+
 ### Îmbunătățiri
 - Sincronizarea subtitrărilor poate fi acum decalată cu până la 10 minute în ambele direcții, iar ținând tasta apăsată ajungi mai repede. Subtitrările din fișierul video pot fi afișate cu cel mult aproximativ 2 minute mai devreme, iar dacă sunt întârziate, lipsesc tot atâta timp după o pornire sau un salt
 

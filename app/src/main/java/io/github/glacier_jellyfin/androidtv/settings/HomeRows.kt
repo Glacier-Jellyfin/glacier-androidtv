@@ -43,7 +43,7 @@ internal fun homeRows(
     val hasMusic = LibraryKind.Music in LocalLibraryKinds.current
     val visible = { choice: HomeRowChoice ->
         // A row without a type is dropped further down, not here.
-        choice.row?.offered(hasMusic, hasLiveTv, state.activityAvailable) != false
+        choice.row?.offered(hasMusic, hasLiveTv, state.activityAvailable, state.requestsAvailable) != false
     }
     val libraries by viewModel.latestLibraries.collectAsStateWithLifecycle()
     val allLibraries by viewModel.libraries.collectAsStateWithLifecycle()
@@ -176,6 +176,7 @@ private val rowTexts = mapOf(
     HomeRow.ContinueWatching to (R.string.home_continue_watching to R.string.settings_row_continue_sub),
     HomeRow.Favorites to (R.string.home_favorites to R.string.settings_row_favorites_sub),
     HomeRow.Activity to (R.string.home_activity to R.string.settings_row_activity_sub),
+    HomeRow.Requests to (R.string.requests_mine to R.string.settings_row_requests_sub),
     HomeRow.Latest to (R.string.home_new_in to R.string.settings_row_latest_sub),
     HomeRow.RecentAlbums to (R.string.home_recent_albums to R.string.settings_row_recent_albums_sub),
     HomeRow.FavoriteSongs to (R.string.home_favorite_songs to R.string.settings_row_favorite_songs_sub),

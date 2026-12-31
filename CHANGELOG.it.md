@@ -8,6 +8,9 @@ English.
 
 ## [Unreleased]
 
+### Novità
+- Le tue richieste Seerr in un unico posto: la nuova pagina «Richieste» mostra cosa è aperto, disponibile o rifiutato, e lì o nella pagina del titolo puoi ritirare una richiesta. Da Impostazioni › Richieste porti quelle in attesa di approvazione anche nella Home e nella ricerca
+
 ### Miglioramenti
 - La sincronizzazione dei sottotitoli ora si può spostare fino a 10 minuti in entrambe le direzioni, e tenendo premuto il tasto ci si arriva più in fretta. I sottotitoli contenuti nel file video si possono anticipare solo fino a circa 2 minuti e, se posticipati, mancano per altrettanto tempo dopo un avvio o un salto
 

@@ -96,6 +96,9 @@ val LocalLiveTv = staticCompositionLocalOf { false }
 /** The server's activity feed answers (ActivityRepository.available): the navigation gets its entry. */
 val LocalActivity = staticCompositionLocalOf { false }
 
+/** The user's Seerr requests can be shown (RequestsGate): the navigation gets its entry. */
+val LocalRequests = staticCompositionLocalOf { false }
+
 /** The entries between search and settings as Settings › Appearance arranges them; null before they are known. */
 val LocalNavTargets = staticCompositionLocalOf<List<NavTarget>?> { null }
 
@@ -118,6 +121,9 @@ sealed interface NavTarget {
 
     /** What others on the server watch and favorite. */
     data object Activity : NavTarget
+
+    /** The user's own Seerr requests. */
+    data object Requests : NavTarget
     data object Settings : NavTarget
     data object Profile : NavTarget
 
@@ -473,6 +479,8 @@ private fun NavItem(
 
             NavTarget.Activity -> NavLabel(stringResource(R.string.activity_title), foreground)
 
+            NavTarget.Requests -> NavLabel(stringResource(R.string.requests_title), foreground)
+
             NavTarget.LiveTv -> NavLabel(stringResource(R.string.nav_live_tv), foreground)
 
             is NavTarget.Library -> NavLabel(stringResource(target.kind.navTitle), foreground)
@@ -495,16 +503,18 @@ fun navEntryIds(
     kinds: List<LibraryKind>,
     liveTv: Boolean,
     activity: Boolean,
+    requests: Boolean,
 ): List<String> = listOf(
     NAV_HOME,
 ) + kinds.filterNot { it == LibraryKind.MusicVideos && LibraryKind.Music in kinds }.map { it.name } + listOfNotNull(
     NAV_LIVE_TV.takeIf { liveTv },
-) + NAV_FAVORITES + listOfNotNull(NAV_ACTIVITY.takeIf { activity })
+) + NAV_FAVORITES + listOfNotNull(NAV_ACTIVITY.takeIf { activity }, NAV_REQUESTS.takeIf { requests })
 
 fun navTargetOf(id: String): NavTarget? = when (id) {
     NAV_HOME -> NavTarget.Home
     NAV_FAVORITES -> NavTarget.Favorites
     NAV_ACTIVITY -> NavTarget.Activity
+    NAV_REQUESTS -> NavTarget.Requests
     NAV_LIVE_TV -> NavTarget.LiveTv
     else -> LibraryKind.entries.firstOrNull { it.name == id }?.let(NavTarget::Library)
 }
@@ -515,7 +525,8 @@ fun navTargets(
     kinds: List<LibraryKind>,
     liveTv: Boolean,
     activity: Boolean,
-): List<NavTarget> = navigation.entries.arranged(navEntryIds(kinds, liveTv, activity))
+    requests: Boolean,
+): List<NavTarget> = navigation.entries.arranged(navEntryIds(kinds, liveTv, activity, requests))
     .filter { it.shown }
     .mapNotNull { navTargetOf(it.id) }
 
@@ -526,3 +537,5 @@ const val NAV_FAVORITES = "Favorites"
 const val NAV_LIVE_TV = "LiveTv"
 
 const val NAV_ACTIVITY = "Activity"
+
+const val NAV_REQUESTS = "Requests"

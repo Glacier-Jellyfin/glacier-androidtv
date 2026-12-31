@@ -41,8 +41,11 @@ class ActivityFocus(var last: String?) {
     /** The card that holds the focus right now, else null. */
     private var focused: String? = null
 
-    /** Until [restore] is done, and after [freeze], a card the page focuses on its own must not overwrite [last]. */
+    /** Until [restore] is done, and while frozen, a card the page focuses on its own must not overwrite [last]. */
     private var restored = false
+
+    /** Whether the remembered card holds the focus. */
+    internal val onLast: Boolean get() = last != null && focused == last
 
     /** The requester of the card [key], made on first use. */
     internal fun requester(key: String): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
@@ -89,9 +92,15 @@ class ActivityFocus(var last: String?) {
         if (!holds(key)) ignoreErrors { list.requestFocus() }
     }
 
-    /** The page is left: focus moves from now on until the next [restore] are not the user's. */
+    /** The page is left or covered: focus moves until the next [restore] or [follow] are not the user's. */
     fun freeze() {
         restored = false
+    }
+
+    /** Ends a [freeze] where the focus is now, without moving it as [restore] does. */
+    fun follow() {
+        restored = true
+        focused?.let { last = it }
     }
 
     /** Whether the remembered card [key] holds the focus, or with nothing remembered any card. */

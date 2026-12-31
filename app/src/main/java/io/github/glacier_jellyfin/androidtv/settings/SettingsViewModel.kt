@@ -61,6 +61,7 @@ import io.github.glacier_jellyfin.androidtv.parental.PinGate
 import io.github.glacier_jellyfin.androidtv.parental.PinReason
 import io.github.glacier_jellyfin.androidtv.player.choosesDolbyVisionProfile7
 import io.github.glacier_jellyfin.androidtv.player.playbackSetup
+import io.github.glacier_jellyfin.androidtv.requests.RequestsGate
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -70,6 +71,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -81,6 +84,7 @@ enum class SettingsCategory(val label: Int) {
     Appearance(R.string.settings_cat_appearance),
     Home(R.string.settings_cat_home),
     Activity(R.string.settings_cat_activity),
+    Requests(R.string.settings_cat_requests),
     Playback(R.string.settings_cat_playback),
     Audio(R.string.settings_cat_audio),
     Subtitles(R.string.settings_cat_subtitles),
@@ -137,6 +141,8 @@ data class SettingsUiState(
     val activityAvailable: Boolean = false,
     /** The people of the feed except this profile, newest first. */
     val activityPeople: List<ActivityUser> = emptyList(),
+    /** The user's requests can be shown (RequestsGate); their category and home row show only then. */
+    val requestsAvailable: Boolean = false,
     /** The chosen place names level (minimum inhabitants, 0 all places), null while off. */
     val placeLevel: Int? = GeoPacks.BUNDLED_LEVEL,
     val placeState: GeoDataState = GeoDataState.Off,
@@ -175,6 +181,7 @@ class SettingsViewModel @Inject constructor(
     private val playback: PlaybackRepository,
     private val sync: SettingsSync,
     private val activity: ActivityRepository,
+    private val requests: RequestsGate,
     val updates: UpdateManager,
     val whatsNew: WhatsNew,
     private val geoData: GeoDataManager,
@@ -222,6 +229,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { sync.copies.collect { copies -> _state.update { it.copy(copies = copies) } } }
         viewModelScope.launch {
             activity.available.collect { available -> _state.update { it.copy(activityAvailable = available) } }
+        }
+        viewModelScope.launch { requests.open.collect { open -> _state.update { it.copy(requestsAvailable = open) } } }
+        // Also after the age limit changed here: a profile with one is never asked.
+        viewModelScope.launch {
+            parental.lock.map { it.protection.restricts }.distinctUntilChanged().collect { requests.list() }
         }
         // Asked once on opening, so whether the feed exists and who is in it are known.
         viewModelScope.launch {
@@ -299,6 +311,10 @@ class SettingsViewModel @Inject constructor(
 
     fun updateActivity(transform: (ActivitySettings) -> ActivitySettings) {
         viewModelScope.launch { settings.updateActivity(transform) }
+    }
+
+    fun setRequestsInSearch(shown: Boolean) {
+        viewModelScope.launch { settings.updateRequestsInSearch(shown) }
     }
 
     fun updateNavigation(transform: (NavigationSettings) -> NavigationSettings) {

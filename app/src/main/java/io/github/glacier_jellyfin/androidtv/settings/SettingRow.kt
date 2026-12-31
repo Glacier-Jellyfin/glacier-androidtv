@@ -129,4 +129,9 @@ internal sealed interface SettingRow {
     }
 }
 
-internal data class SettingGroup(val title: String, val rows: List<SettingRow>)
+internal data class SettingGroup(
+    val title: String,
+    val rows: List<SettingRow>,
+    /** A line of plain text below the cards. */
+    val hint: String? = null,
+)

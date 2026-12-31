@@ -456,6 +456,8 @@
         <item quantity="many">Solicitar %1$d temporadas</item>
         <item quantity="other">Solicitar %1$d temporadas</item>
     </plurals>
+    <string name="seerr_request_all_seasons">Solicitar todas las temporadas</string>
+    <string name="seerr_request_remaining_seasons">Solicitar las temporadas restantes</string>
     <plurals name="seerr_seasons">
         <item quantity="one">%1$d temporada</item>
         <item quantity="many">%1$d temporadas</item>
@@ -474,6 +476,37 @@
         <item quantity="many">%1$d de %2$d cada %3$d días</item>
         <item quantity="other">%1$d de %2$d cada %3$d días</item>
     </plurals>
+    <string name="requests_title">Solicitudes</string>
+    <string name="requests_mine">Mis solicitudes abiertas</string>
+    <string name="requests_open">Abiertas</string>
+    <string name="requests_available">Disponibles</string>
+    <string name="requests_declined">Rechazadas</string>
+    <string name="requests_failed">Fallida</string>
+    <string name="requests_state_pending">Pendiente de aprobación</string>
+    <string name="requests_state_processing">Aprobada, aún no disponible</string>
+    <string name="requests_state_declined">Rechazada</string>
+    <string name="requests_by_you">Solicitado por ti</string>
+    <string name="requests_state_approved">Aprobada</string>
+    <string name="requests_season_selected">Seleccionada</string>
+    <string name="requests_season_unselected">No seleccionada</string>
+    <string name="requests_season_all">Todas</string>
+    <string name="requests_season_not_asked">Aún no solicitada</string>
+    <string name="requests_asked_on">Solicitada el %1$s</string>
+    <string name="requests_asked_today">Solicitada hoy</string>
+    <string name="requests_asked_yesterday">Solicitada ayer</string>
+    <string name="requests_empty">Aún no hay solicitudes.</string>
+    <string name="requests_empty_body">Busca un título que falte y solicítalo. Después aparecerá aquí.</string>
+    <string name="requests_open_page">Abrir la página del título</string>
+    <string name="requests_open_page_sub">Muestra los detalles y el tráiler.</string>
+    <string name="requests_withdraw">Retirar solicitud</string>
+    <string name="requests_withdraw_sub">Elimina tu solicitud de Seerr. Puedes volver a solicitar el título más tarde.</string>
+    <string name="requests_withdraw_title">¿Retirar la solicitud?</string>
+    <string name="requests_withdraw_body">“%1$s” dejará de estar en la lista de tu servidor. Puedes volver a solicitar el título más tarde.</string>
+    <string name="requests_withdraw_body_seasons">Se elimina toda la solicitud de “%1$s”: %2$s. Puedes volver a solicitar las temporadas más tarde.</string>
+    <string name="requests_withdraw_running">Una descarga que ya esté en curso no se detiene.</string>
+    <string name="requests_withdraw_confirm">Retirar</string>
+    <string name="requests_withdraw_failed">No se pudo retirar la solicitud.</string>
+    <string name="requests_withdraw_not_allowed">No puedes retirar esta solicitud. Pregunta al administrador del servidor.</string>
     <string name="keyboard_system">Teclado del sistema</string>
     <string name="keyboard_delete">Borrar</string>
 
@@ -1298,9 +1331,19 @@
         <item quantity="other">%1$d favoritos</item>
     </plurals>
     <string name="activity_empty">Aún no hay actividad.</string>
-    <string name="activity_empty_body">El administrador del servidor activa el Activity Feed en Jellyfin Enhanced. Los usuarios ocultos solo aparecen si \"Hide reviews from hidden users\" está desactivado. Los demás solo aparecen si el administrador deja que todos vean el feed completo.</string>
+    <string name="activity_empty_body">El administrador del servidor activa el Activity Feed en Jellyfin Enhanced. Los demás solo aparecen si el administrador deja que todos vean el feed completo o te añade a los \"Trusted users\".</string>
     <string name="settings_cat_activity">Actividad</string>
     <string name="settings_row_activity_sub">Lo que ven los demás en el servidor, con acceso a toda la actividad</string>
+    <string name="settings_cat_requests">Solicitudes</string>
+    <string name="settings_requests_group">Mostrar mis solicitudes</string>
+    <string name="settings_requests_nav">En la navegación</string>
+    <string name="settings_requests_nav_sub">Una entrada propia arriba, con todas las solicitudes en una página</string>
+    <string name="settings_requests_home">En la pantalla de inicio</string>
+    <string name="settings_requests_home_sub">Una fila con las solicitudes que aún están pendientes de aprobación</string>
+    <string name="settings_requests_search">En la búsqueda</string>
+    <string name="settings_requests_search_sub">Una fila sobre las sugerencias mientras no hayas escrito nada</string>
+    <string name="settings_requests_hint">Elige dónde van la entrada y la fila en Apariencia › Navegación y en Inicio.</string>
+    <string name="settings_row_requests_sub">Tus solicitudes que aún están pendientes de aprobación</string>
     <string name="settings_activity_avatars">Avatares en las tarjetas</string>
     <string name="settings_activity_avatars_sub">Muestra en la tarjeta quién vio un título</string>
     <string name="settings_activity_people">Mostrar actividad de</string>
@@ -1321,6 +1364,7 @@
     <string name="activity_favorite">Favorito</string>
     <string name="activity_percent">%1$d %%</string>
     <string name="activity_today_at">Hoy, %1$s</string>
+    <string name="time_yesterday_at">Ayer, %1$s</string>
     <string name="activity_tab_hint">Muestra la última actividad de cada persona. De quién la muestra Glacier lo eliges en Ajustes › Actividad.</string>
     <string name="activity_watched_by_one">Visto por %1$s</string>
     <string name="activity_watched_by_two">Visto por %1$s y %2$s</string>

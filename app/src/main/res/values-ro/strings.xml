@@ -456,6 +456,8 @@
         <item quantity="few">Solicită %1$d sezoane</item>
         <item quantity="other">Solicită %1$d de sezoane</item>
     </plurals>
+    <string name="seerr_request_all_seasons">Solicită toate sezoanele</string>
+    <string name="seerr_request_remaining_seasons">Solicită sezoanele rămase</string>
     <plurals name="seerr_seasons">
         <item quantity="one">%1$d sezon</item>
         <item quantity="few">%1$d sezoane</item>
@@ -474,6 +476,37 @@
         <item quantity="few">%1$d din %2$d în %3$d zile</item>
         <item quantity="other">%1$d din %2$d în %3$d de zile</item>
     </plurals>
+    <string name="requests_title">Solicitări</string>
+    <string name="requests_mine">Solicitările mele deschise</string>
+    <string name="requests_open">Deschise</string>
+    <string name="requests_available">Disponibile</string>
+    <string name="requests_declined">Respinse</string>
+    <string name="requests_failed">Eșuată</string>
+    <string name="requests_state_pending">Așteaptă aprobarea</string>
+    <string name="requests_state_processing">Aprobată, încă indisponibilă</string>
+    <string name="requests_state_declined">Respinsă</string>
+    <string name="requests_by_you">Solicitat de tine</string>
+    <string name="requests_state_approved">Aprobată</string>
+    <string name="requests_season_selected">Selectat</string>
+    <string name="requests_season_unselected">Neselectat</string>
+    <string name="requests_season_all">Toate</string>
+    <string name="requests_season_not_asked">Încă nesolicitat</string>
+    <string name="requests_asked_on">Solicitat pe %1$s</string>
+    <string name="requests_asked_today">Solicitat azi</string>
+    <string name="requests_asked_yesterday">Solicitat ieri</string>
+    <string name="requests_empty">Nicio solicitare deocamdată.</string>
+    <string name="requests_empty_body">Caută un titlu care lipsește și solicită-l. Apoi apare aici.</string>
+    <string name="requests_open_page">Deschide pagina titlului</string>
+    <string name="requests_open_page_sub">Arată detaliile și trailerul.</string>
+    <string name="requests_withdraw">Retrage solicitarea</string>
+    <string name="requests_withdraw_sub">Elimină solicitarea ta din Seerr. Poți solicita din nou titlul mai târziu.</string>
+    <string name="requests_withdraw_title">Retragi solicitarea?</string>
+    <string name="requests_withdraw_body">„%1$s” nu va mai fi în lista serverului tău. Poți solicita din nou titlul mai târziu.</string>
+    <string name="requests_withdraw_body_seasons">Se elimină toată solicitarea pentru „%1$s”: %2$s. Poți solicita din nou sezoanele mai târziu.</string>
+    <string name="requests_withdraw_running">O descărcare care rulează deja nu se oprește.</string>
+    <string name="requests_withdraw_confirm">Retrage</string>
+    <string name="requests_withdraw_failed">Solicitarea nu a putut fi retrasă.</string>
+    <string name="requests_withdraw_not_allowed">Nu poți retrage această solicitare. Întreabă administratorul serverului.</string>
     <string name="keyboard_system">Tastatura sistemului</string>
     <string name="keyboard_delete">Șterge</string>
 
@@ -1298,9 +1331,19 @@
         <item quantity="other">%1$d de favorite</item>
     </plurals>
     <string name="activity_empty">Încă nu există activitate.</string>
-    <string name="activity_empty_body">Administratorul serverului activează Activity Feed în Jellyfin Enhanced. Utilizatorii ascunși apar doar când „Hide reviews from hidden users” este oprit. Ceilalți apar doar când administratorul lasă pe toată lumea să vadă tot fluxul.</string>
+    <string name="activity_empty_body">Administratorul serverului activează Activity Feed în Jellyfin Enhanced. Ceilalți apar doar când administratorul lasă pe toată lumea să vadă tot fluxul sau te adaugă la „Trusted users”.</string>
     <string name="settings_cat_activity">Activitate</string>
     <string name="settings_row_activity_sub">Ce se uită ceilalți de pe server, cu un link către activitatea completă</string>
+    <string name="settings_cat_requests">Solicitări</string>
+    <string name="settings_requests_group">Arată solicitările mele</string>
+    <string name="settings_requests_nav">În navigare</string>
+    <string name="settings_requests_nav_sub">O intrare separată sus, cu toate solicitările pe o pagină</string>
+    <string name="settings_requests_home">Pe ecranul principal</string>
+    <string name="settings_requests_home_sub">Un rând cu solicitările care încă așteaptă aprobarea</string>
+    <string name="settings_requests_search">În căutare</string>
+    <string name="settings_requests_search_sub">Un rând deasupra sugestiilor cât timp nu ai scris nimic</string>
+    <string name="settings_requests_hint">Alegi unde stau intrarea și rândul în Aspect › Navigare și în Acasă.</string>
+    <string name="settings_row_requests_sub">Solicitările tale care încă așteaptă aprobarea</string>
     <string name="settings_activity_avatars">Avatare pe carduri</string>
     <string name="settings_activity_avatars_sub">Arată pe card cine a văzut un titlu</string>
     <string name="settings_activity_people">Arată activitatea de la</string>
@@ -1321,6 +1364,7 @@
     <string name="activity_favorite">Favorit</string>
     <string name="activity_percent">%1$d %%</string>
     <string name="activity_today_at">Azi, %1$s</string>
+    <string name="time_yesterday_at">Ieri, %1$s</string>
     <string name="activity_tab_hint">Arată cea mai recentă activitate a fiecărei persoane. Alege a cui activitate o arată Glacier la Setări › Activitate.</string>
     <string name="activity_watched_by_one">Văzut de %1$s</string>
     <string name="activity_watched_by_two">Văzut de %1$s și %2$s</string>

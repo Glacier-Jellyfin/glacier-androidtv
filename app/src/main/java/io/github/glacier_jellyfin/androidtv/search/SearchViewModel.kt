@@ -11,13 +11,19 @@ import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
 import io.github.glacier_jellyfin.androidtv.core.data.media.SearchRepository
 import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrItem
 import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrRepository
+import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrRequest
+import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrRequestsRepository
 import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrStatus
+import io.github.glacier_jellyfin.androidtv.core.data.media.pendingRequests
+import io.github.glacier_jellyfin.androidtv.core.data.settings.SettingsRepository
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.SearchRoute
 import io.github.glacier_jellyfin.androidtv.navigation.SeerrRoute
 import io.github.glacier_jellyfin.androidtv.navigation.navEvent
 import io.github.glacier_jellyfin.androidtv.navigation.routeFor
+import io.github.glacier_jellyfin.androidtv.requests.RequestActions
+import io.github.glacier_jellyfin.androidtv.requests.RequestsGate
 import io.github.glacier_jellyfin.androidtv.ui.UiEvent
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -29,6 +35,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -46,6 +55,8 @@ data class SearchState(
     val loading: Boolean = false,
     val failed: Boolean = false,
     val userName: String = "",
+    /** The requests waiting for approval, for the row above the suggestions; empty while that row is off. */
+    val requests: List<SeerrRequest> = emptyList(),
 )
 
 @HiltViewModel
@@ -55,6 +66,9 @@ class SearchViewModel @Inject constructor(
     private val seerr: SeerrRepository,
     private val parental: ParentalControl,
     private val sessions: SessionManager,
+    private val settings: SettingsRepository,
+    private val requestsGate: RequestsGate,
+    requestsRepository: SeerrRequestsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -70,8 +84,23 @@ class SearchViewModel @Inject constructor(
 
     private var searchJob: Job? = null
 
+    val requestActions = RequestActions(viewModelScope, requestsRepository) { _events.send(it) }
+
     init {
+        viewModelScope.launch {
+            combine(
+                settings.settings.map { it.requestsInSearch }.distinctUntilChanged(),
+                requestsGate.changes,
+                requestsGate.open,
+            ) { shown, _, _ -> shown }.collect(::loadRequests)
+        }
         search(_state.value.query, debounce = false)
+    }
+
+    private suspend fun loadRequests(shown: Boolean) {
+        val requests = if (shown) requestsGate.list() else emptyList()
+        // A failed read leaves the row as it is.
+        if (requests != null) _state.update { it.copy(requests = requests.pendingRequests()) }
     }
 
     fun setQuery(query: String) {

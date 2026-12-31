@@ -50,6 +50,17 @@ class SettingsSerializerTest {
     }
 
     @Test
+    fun `requests in search is off unless stored and survives a round trip`() = runTest {
+        val old = """{"profiles":{"s/u":{}}}"""
+        val profile = SettingsSerializer.readFrom(ByteArrayInputStream(old.toByteArray())).profiles.getValue("s/u")
+        assertFalse(profile.requestsInSearch)
+        val state = SettingsState(mapOf("s/u" to profile.copy(requestsInSearch = true)))
+        val out = ByteArrayOutputStream()
+        SettingsSerializer.writeTo(state, out)
+        assertEquals(state, SettingsSerializer.readFrom(ByteArrayInputStream(out.toByteArray())))
+    }
+
+    @Test
     fun `unknown options fall back to their defaults`() = runTest {
         val json = """{"profiles":{"s/u":{"playback":{"upNext":"S90","seekBack":"S5"},"future":1}}}"""
         val playback = SettingsSerializer.readFrom(ByteArrayInputStream(json.toByteArray()))

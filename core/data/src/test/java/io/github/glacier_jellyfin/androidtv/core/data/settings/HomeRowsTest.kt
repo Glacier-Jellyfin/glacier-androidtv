@@ -1,9 +1,11 @@
 package io.github.glacier_jellyfin.androidtv.core.data.settings
 
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeRowsTest {
@@ -20,6 +22,7 @@ class HomeRowsTest {
                 "ContinueWatching",
                 "Favorites",
                 "Activity",
+                "Requests",
                 "Latest:movies",
                 "Latest:shows",
                 "RecentAlbums",
@@ -44,6 +47,7 @@ class HomeRowsTest {
                 "Favorites",
                 "ContinueWatching",
                 "Activity",
+                "Requests",
                 "Latest:movies",
                 "Latest:shows",
                 "RecentAlbums",
@@ -65,6 +69,7 @@ class HomeRowsTest {
                 "ContinueWatching",
                 "Favorites",
                 "Activity",
+                "Requests",
                 "Latest:shows",
                 "Latest:movies",
                 "RecentAlbums",
@@ -91,6 +96,7 @@ class HomeRowsTest {
                 "ContinueWatching",
                 "Favorites",
                 "Activity",
+                "Requests",
                 "Latest:movies",
                 "Libraries",
                 "RecentAlbums",
@@ -114,6 +120,7 @@ class HomeRowsTest {
                 "ContinueWatching",
                 "Favorites",
                 "Activity",
+                "Requests",
                 "Latest:shows",
                 "Latest:movies",
                 "Latest:music",
@@ -176,5 +183,33 @@ class HomeRowsTest {
         val rows = home.homeRows(libraries)
         assertEquals(listOf("Libraries", "ContinueWatching", "Favorites", "Activity"), rows.map { it.id }.take(4))
         assertEquals(true, rows[3].shown)
+    }
+
+    @Test
+    fun `the requests row is off until picked`() {
+        assertEquals(
+            listOf(HomeRow.Requests),
+            HomeSettings().homeRows(libraries).filterNot { it.shown }.map { it.row },
+        )
+    }
+
+    @Test
+    fun `rows saved before the requests row existed get it switched off`() = runTest {
+        val old = """{"profiles":{"s|u":{"home":{"rows":[
+            {"row":"Libraries"},{"row":"ContinueWatching"},{"row":"Favorites"},{"row":"Activity","shown":false}
+        ]}}}}"""
+        val home = SettingsSerializer.readFrom(ByteArrayInputStream(old.toByteArray())).profiles.values.single().home
+        val rows = home.homeRows(libraries)
+        assertFalse(rows.first { it.row == HomeRow.Requests }.shown)
+        assertEquals(listOf("Libraries", "ContinueWatching", "Favorites", "Activity"), rows.map { it.id }.take(4))
+    }
+
+    @Test
+    fun `a requests row switched on stays on`() = runTest {
+        val settings = HomeSettings().withRowShown("Requests", true, libraries)
+        val out = ByteArrayOutputStream()
+        SettingsSerializer.writeTo(SettingsState(mapOf("s/u" to ProfileSettings(home = settings))), out)
+        val home = SettingsSerializer.readFrom(ByteArrayInputStream(out.toByteArray())).profiles.getValue("s/u").home
+        assertTrue(home.homeRows(libraries).first { it.row == HomeRow.Requests }.shown)
     }
 }

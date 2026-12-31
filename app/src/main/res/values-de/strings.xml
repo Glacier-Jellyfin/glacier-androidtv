@@ -439,6 +439,8 @@
         <item quantity="one">%1$d Staffel anfragen</item>
         <item quantity="other">%1$d Staffeln anfragen</item>
     </plurals>
+    <string name="seerr_request_all_seasons">Alle Staffeln anfragen</string>
+    <string name="seerr_request_remaining_seasons">Restliche Staffeln anfragen</string>
     <plurals name="seerr_seasons">
         <item quantity="one">%1$d Staffel</item>
         <item quantity="other">%1$d Staffeln</item>
@@ -455,6 +457,37 @@
         <item quantity="one">%1$d von %2$d pro Tag</item>
         <item quantity="other">%1$d von %2$d in %3$d Tagen</item>
     </plurals>
+    <string name="requests_title">Anfragen</string>
+    <string name="requests_mine">Meine offenen Anfragen</string>
+    <string name="requests_open">Offen</string>
+    <string name="requests_available">Verfügbar</string>
+    <string name="requests_declined">Abgelehnt</string>
+    <string name="requests_failed">Fehlgeschlagen</string>
+    <string name="requests_state_pending">Wartet auf Freigabe</string>
+    <string name="requests_state_processing">Freigegeben, noch nicht verfügbar</string>
+    <string name="requests_state_declined">Abgelehnt</string>
+    <string name="requests_by_you">Von dir angefragt</string>
+    <string name="requests_state_approved">Freigegeben</string>
+    <string name="requests_season_selected">Ausgewählt</string>
+    <string name="requests_season_unselected">Nicht ausgewählt</string>
+    <string name="requests_season_all">Alle</string>
+    <string name="requests_season_not_asked">Noch nicht angefragt</string>
+    <string name="requests_asked_on">Angefragt am %1$s</string>
+    <string name="requests_asked_today">Heute angefragt</string>
+    <string name="requests_asked_yesterday">Gestern angefragt</string>
+    <string name="requests_empty">Noch keine Anfragen.</string>
+    <string name="requests_empty_body">Such nach einem Titel, der noch fehlt, und frag ihn an. Er erscheint dann hier.</string>
+    <string name="requests_open_page">Titelseite öffnen</string>
+    <string name="requests_open_page_sub">Zeigt Infos und den Trailer.</string>
+    <string name="requests_withdraw">Anfrage zurückziehen</string>
+    <string name="requests_withdraw_sub">Entfernt deine Anfrage aus Seerr. Du kannst den Titel später erneut anfragen.</string>
+    <string name="requests_withdraw_title">Anfrage zurückziehen?</string>
+    <string name="requests_withdraw_body">„%1$s“ steht dann nicht mehr auf der Liste deines Servers. Du kannst den Titel später erneut anfragen.</string>
+    <string name="requests_withdraw_body_seasons">Damit fällt die ganze Anfrage für „%1$s“ weg: %2$s. Du kannst die Staffeln später erneut anfragen.</string>
+    <string name="requests_withdraw_running">Ein Download, der schon läuft, stoppt dadurch nicht.</string>
+    <string name="requests_withdraw_confirm">Zurückziehen</string>
+    <string name="requests_withdraw_failed">Die Anfrage konnte nicht zurückgezogen werden.</string>
+    <string name="requests_withdraw_not_allowed">Du darfst diese Anfrage nicht zurückziehen. Frag den Server-Admin.</string>
     <string name="keyboard_system">Systemtastatur</string>
     <string name="keyboard_delete">Löschen</string>
 
@@ -1268,9 +1301,19 @@
         <item quantity="other">%1$d Favoriten</item>
     </plurals>
     <string name="activity_empty">Noch keine Aktivität.</string>
-    <string name="activity_empty_body">Der Server-Admin schaltet den Activity Feed in Jellyfin Enhanced ein. Ausgeblendete Nutzer erscheinen nur, wenn „Hide reviews from hidden users“ aus ist. Andere erscheinen nur, wenn der Admin allen den ganzen Feed zeigt.</string>
+    <string name="activity_empty_body">Der Server-Admin schaltet den Activity Feed in Jellyfin Enhanced ein. Andere erscheinen nur, wenn der Admin allen den ganzen Feed zeigt oder dich zu den „Trusted users“ hinzufügt.</string>
     <string name="settings_cat_activity">Aktivität</string>
     <string name="settings_row_activity_sub">Was andere auf dem Server schauen, mit Link zur ganzen Aktivität</string>
+    <string name="settings_cat_requests">Anfragen</string>
+    <string name="settings_requests_group">Meine Anfragen zeigen</string>
+    <string name="settings_requests_nav">In der Navigation</string>
+    <string name="settings_requests_nav_sub">Eigener Eintrag oben, mit allen Anfragen auf einer Seite</string>
+    <string name="settings_requests_home">Auf der Startseite</string>
+    <string name="settings_requests_home_sub">Reihe mit Anfragen, die noch auf Freigabe warten</string>
+    <string name="settings_requests_search">In der Suche</string>
+    <string name="settings_requests_search_sub">Reihe über den Vorschlägen, solange du nichts eingegeben hast</string>
+    <string name="settings_requests_hint">Wo der Eintrag und die Reihe stehen, legst du unter Darstellung › Navigation und unter Startseite fest.</string>
+    <string name="settings_row_requests_sub">Deine Anfragen, die noch auf Freigabe warten</string>
     <string name="settings_activity_avatars">Avatare auf Karten</string>
     <string name="settings_activity_avatars_sub">Zeigt auf der Karte, wer einen Titel gesehen hat</string>
     <string name="settings_activity_people">Aktivität anzeigen von</string>
@@ -1290,6 +1333,7 @@
     <string name="activity_favorite">Favorit</string>
     <string name="activity_percent">%1$d %%</string>
     <string name="activity_today_at">Heute, %1$s</string>
+    <string name="time_yesterday_at">Gestern, %1$s</string>
     <string name="activity_tab_hint">Zeigt die letzte Aktivität pro Person. Wen Glacier zeigt, legst du unter Einstellungen › Aktivität fest.</string>
     <string name="activity_watched_by_one">Gesehen von %1$s</string>
     <string name="activity_watched_by_two">Gesehen von %1$s und %2$s</string>

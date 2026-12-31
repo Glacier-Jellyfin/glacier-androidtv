@@ -1,15 +1,16 @@
 # Jellyfin Enhanced: Seerr requests and Activity
 
 Two features in Glacier need a helper on your server: requesting missing
-titles through Seerr, and the Activity feed that shows what others watch and
-favorite. Both come from the server plugin
-[Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced). Glacier
-talks only to your Jellyfin server and signs in with your normal Jellyfin
-account. It never talks to Seerr itself, and no Seerr login or key is stored
-on the TV.
+titles through Seerr (and listing or withdrawing your own requests), and the
+Activity feed that shows what others watch and favorite. Both come from the
+server plugin [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced).
+Glacier talks only to your Jellyfin server and signs in with your normal
+Jellyfin account. It never talks to Seerr itself, and no Seerr login or key is
+stored on the TV.
 
 Without the plugin, or with the features switched off, nothing breaks. The
-Seerr results, the Activity page and the home row simply do not show.
+Seerr results, the Requests and Activity pages and the home rows simply do not
+show.
 
 ## On the server
 
@@ -22,11 +23,16 @@ Seerr results, the Activity page and the home row simply do not show.
 
 Two plugin options decide who sees whose activity:
 
-- "Hide reviews from hidden users": users the admin has hidden only appear in
-  the feed when this is off.
 - "ActivityFeedOwnOnlyForNonAdmins": when on, people who are not admins only
   see their own entries, so nobody else shows up for them. Switch it off if
   everyone should see the whole feed.
+- "Trusted users" (plugin 12.20.0.0 or newer): people on this list who are not
+  admins see everyone's entries even with "ActivityFeedOwnOnlyForNonAdmins" on.
+
+Plugin versions before 12.20.0.0 also apply "Hide reviews from hidden users" to
+the feed: users the admin has hidden only appear when it is off. From 12.20.0.0
+on it filters reviews only, which Glacier does not show, so hidden users'
+watched and favorited entries appear regardless.
 
 ## Requests through Seerr
 
@@ -58,6 +64,38 @@ If anything fails, Glacier shows no Seerr results and does not show an error.
 Requests that are refused say why: not allowed, no requests left for now, or
 already requested.
 
+### Your requests
+
+Glacier also lists the requests you made, and you can withdraw them. They show
+in these places.
+
+- The page "Requests" in the top navigation. It is on by default when your user
+  is linked to Seerr.
+- The home row "My open requests". It is optional.
+- A row in search while nothing is typed. It is optional.
+
+Settings › Requests has one switch for each of the three. The navigation switch
+and the home switch are the same as in Settings › Appearance › Navigation and in
+Settings › Home, where you also change the order.
+
+The page shows the rows "Open", "Available" and "Declined". The home row and the
+search row show only the requests still waiting for approval. Open also covers
+failed requests, and Declined also covers titles that were deleted or
+blocklisted after the request was handled.
+The list holds your latest 100 requests. Profiles with an age limit see no
+requests, as with Seerr results in search.
+
+To withdraw a request, open the title page or hold OK on a card, then confirm.
+
+- Seerr removes the request as a whole, so all seasons of one request go
+  together.
+- Only the request goes. Files stay, and downloads already running in Radarr or
+  Sonarr go on.
+- You can request the title again, and the removed request no longer counts
+  towards your limit.
+- Withdrawing needs plugin 12.16.0.0 or newer. With older versions the list
+  shows, but the action to withdraw does not.
+
 ## Activity
 
 The feed shows what the people on your server watched and favorited. Glacier
@@ -88,8 +126,8 @@ Who sees what:
 
 - Everything comes from the server, so what the plugin lets you see is the
   limit. See the two plugin options above. If the page is empty, Glacier
-  explains that the admin has to turn on the Activity Feed and which of these
-  options may hide entries.
+  explains that the admin has to turn on the Activity Feed and when others
+  appear.
 - Age limits and parental controls of the Glacier profile apply: titles that
   the profile may not see are filtered out of the feed.
 
@@ -106,12 +144,16 @@ Limits:
 - No Seerr results in search: is the plugin installed and connected to Seerr,
   and is your Jellyfin user linked to a Seerr user? The title may also be in
   your library already, or available in Seerr.
+- No "Requests" in the navigation: is your Jellyfin user linked to a Seerr
+  user, and does your profile have no age limit? Also make sure the entry was
+  not switched off in Settings › Requests.
 - No "Activity" in the navigation and no home row: the plugin must be version
   12.3.0.0 or newer with the Activity Feed switched on. If the server answers
   that the feed does not exist (404), Glacier leaves the feature out.
-- The Activity page is empty: check "Hide reviews from hidden users" and
-  "ActivityFeedOwnOnlyForNonAdmins", and check Settings › Activity › "Show
-  activity from". Nothing is shown until others have watched something.
+- The Activity page is empty: check "ActivityFeedOwnOnlyForNonAdmins" and
+  "Trusted users" (with plugin versions before 12.20.0.0 also "Hide reviews
+  from hidden users"), and check Settings › Activity › "Show activity from".
+  Nothing is shown until others have watched something.
 - Entries are missing: the plugin keeps only the latest 500, and parental
   controls of your profile can filter titles out.
 - Settings › Appearance › Navigation: make sure the Activity entry was not

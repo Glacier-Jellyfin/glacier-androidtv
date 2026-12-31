@@ -105,7 +105,7 @@ internal fun Overview(text: String, maxWidth: Int) {
 }
 
 @Composable
-internal fun ErrorState(onRetry: () -> Unit) {
+internal fun ErrorState(onRetry: () -> Unit, text: String = stringResource(R.string.detail_error)) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { ignoreErrors { focus.requestFocus() } }
     Column(
@@ -113,7 +113,7 @@ internal fun ErrorState(onRetry: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
     ) {
-        Text(stringResource(R.string.detail_error), style = GlacierText.display(30), color = GlacierColors.Ice)
+        Text(text, style = GlacierText.display(30), color = GlacierColors.Ice)
         PillButton(
             stringResource(R.string.action_retry),
             onClick = onRetry,

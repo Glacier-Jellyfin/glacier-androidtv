@@ -133,6 +133,8 @@ class SettingsRepository @Inject constructor(
         it.copy(activity = transform(it.activity))
     }
 
+    suspend fun updateRequestsInSearch(shown: Boolean) = update { it.copy(requestsInSearch = shown) }
+
     suspend fun updateNavigation(transform: (NavigationSettings) -> NavigationSettings) = update {
         it.copy(navigation = transform(it.navigation))
     }

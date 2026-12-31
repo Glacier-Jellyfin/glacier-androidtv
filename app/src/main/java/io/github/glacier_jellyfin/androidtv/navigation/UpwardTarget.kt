@@ -37,5 +37,7 @@ private fun samePlace(route: Any?, target: Any): Boolean = when {
 
     route is FolderRoute && target is FolderRoute -> route.folderId == target.folderId
 
+    route is RequestsRoute -> target is RequestsRoute
+
     else -> false
 }

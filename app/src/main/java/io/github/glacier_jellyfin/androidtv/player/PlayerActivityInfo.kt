@@ -1,6 +1,5 @@
 package io.github.glacier_jellyfin.androidtv.player
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -13,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -26,11 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.R
-import io.github.glacier_jellyfin.androidtv.activity.DayLabel
 import io.github.glacier_jellyfin.androidtv.activity.PersonActivity
 import io.github.glacier_jellyfin.androidtv.activity.PersonStatus
 import io.github.glacier_jellyfin.androidtv.activity.barOf
-import io.github.glacier_jellyfin.androidtv.activity.dayLabel
 import io.github.glacier_jellyfin.androidtv.activity.statusOf
 import io.github.glacier_jellyfin.androidtv.core.designsystem.Avatar
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
@@ -41,12 +35,8 @@ import io.github.glacier_jellyfin.androidtv.ui.info.InfoBar
 import io.github.glacier_jellyfin.androidtv.ui.info.InfoOk
 import io.github.glacier_jellyfin.androidtv.ui.info.InfoSurface
 import io.github.glacier_jellyfin.androidtv.ui.osd.OsdSecondary
+import io.github.glacier_jellyfin.androidtv.ui.timeLabel
 import io.github.glacier_jellyfin.androidtv.ui.toAvatar
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Date
 
 /** The most people the tab lists. */
 private const val MAX_PEOPLE = 8
@@ -132,26 +122,6 @@ private fun PersonCard(activity: PersonActivity, modifier: Modifier) {
                     Spacer(Modifier.height(6.dp))
                 }
             }
-        }
-    }
-}
-
-/** "Today, 20:14", "Yesterday" or "Mon, 23 Nov", for when something happened. */
-@Composable
-private fun timeLabel(timestampMs: Long): String {
-    val context = LocalContext.current
-    val locale = LocalLocale.current.platformLocale
-    val date = remember(timestampMs) { Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()).toLocalDate() }
-    return when (dayLabel(date, LocalDate.now())) {
-        DayLabel.Today -> stringResource(
-            R.string.activity_today_at,
-            remember(timestampMs, context) { DateFormat.getTimeFormat(context).format(Date(timestampMs)) },
-        )
-
-        DayLabel.Yesterday -> stringResource(R.string.activity_yesterday)
-
-        DayLabel.Weekday, DayLabel.Date -> remember(date, locale) {
-            date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale))
         }
     }
 }

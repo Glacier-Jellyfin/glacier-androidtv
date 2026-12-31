@@ -6,12 +6,20 @@ import io.github.glacier_jellyfin.androidtv.core.jellyfin.runSuspendCatching
 import io.github.glacier_jellyfin.androidtv.core.log.Log
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -48,6 +56,18 @@ data class SeerrSeason(
     val requestable: Boolean get() = !requested && status in Requestable
 }
 
+/** Seerr's request status (MediaRequestStatus in its API, 1 to 5). */
+enum class SeerrRequestStatus { Unknown, Pending, Approved, Declined, Failed, Completed }
+
+/** One request on a title, by any user; match it against the own ones by [id]. */
+data class SeerrMediaRequest(
+    val id: Int,
+    val status: SeerrRequestStatus,
+    val createdAt: Instant?,
+    /** Season numbers asked for; empty for movies. */
+    val seasons: List<Int>,
+)
+
 /** A cast member from TMDB, known to Seerr but not necessarily to Jellyfin. */
 data class SeerrPerson(
     val tmdbId: Int,
@@ -78,6 +98,7 @@ data class SeerrDetails(
     val seasons: List<SeerrSeason>,
     val cast: List<SeerrPerson> = emptyList(),
     val trailers: List<YouTubeTrailer> = emptyList(),
+    val requests: List<SeerrMediaRequest> = emptyList(),
 ) {
     /** A movie that can be asked for, or a show with at least one season left to ask for. */
     val requestable: Boolean
@@ -110,12 +131,21 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
     private var linkedFor: String? = null
     private var linked = false
     private var checkedAt = 0L
+    private val _requestChanges = MutableStateFlow(0)
+
+    /** Counts up when the user's requests changed. Kept here as both request repositories can reach it. */
+    internal val requestChanges: StateFlow<Int> = _requestChanges.asStateFlow()
+
+    internal fun requestsChanged(): Int = _requestChanges.updateAndGet { it + 1 }
 
     /**
      * Whether Seerr can be used by the signed-in user. A yes is kept for the
      * profile; a no is asked again after a while, as the admin may link the user meanwhile.
      */
-    suspend fun available(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun available(): Boolean = linked() == true
+
+    /** Like [available], but null when the server could not be asked. */
+    internal suspend fun linked(): Boolean? = withContext(Dispatchers.IO) {
         val session = sessions.session.value ?: return@withContext false
         val key = "${session.server.id}/${session.user.userId}"
         mutex.withLock {
@@ -133,7 +163,7 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
                 checkedAt = System.currentTimeMillis()
                 Log.i(TAG, "Seerr via Jellyfin Enhanced: ${status.reason ?: if (linked) "linked" else "inactive"}")
             }
-            status?.let { it.active && it.userFound } ?: false
+            status?.let { it.active && it.userFound }
         }
     }
 
@@ -196,8 +226,17 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
                 )
             },
             trailers = dto.youTubeTrailers(),
+            requests = dto.mediaInfo?.requests.orEmpty().toRequests(),
         )
     }
+
+    /** Only the requests on a title, without the English fallback [details] may ask for. */
+    internal suspend fun requests(
+        session: Session,
+        type: SeerrMediaType,
+        tmdbId: Int,
+    ): List<SeerrMediaRequest> = session.get<DetailsDto>("/${type.path}/$tmdbId").mediaInfo?.requests.orEmpty()
+        .toRequests()
 
     suspend fun person(tmdbId: Int): SeerrPersonDetails = withContext(Dispatchers.IO) {
         val dto = requireSession().get<PersonDto>("/person/$tmdbId")
@@ -250,7 +289,7 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
         seasons: List<Int> = emptyList(),
     ): SeerrRequestResult = withContext(Dispatchers.IO) {
         val session = requireSession()
-        val body = json.encodeToString(
+        val body = seerrJson.encodeToString(
             RequestDto.serializer(),
             RequestDto(
                 mediaType = type.path,
@@ -258,7 +297,8 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
                 seasons = seasons.takeIf { type == SeerrMediaType.Tv },
             ),
         )
-        val connection = URL(session.api.createUrl("$BASE/request")).openConnection() as HttpURLConnection
+        val url = session.api.createUrl("$PLUGIN_BASE/jellyseerr/request")
+        val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
             connection.doOutput = true
@@ -269,7 +309,10 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
             connection.setRequestProperty("Authorization", session.authorization())
             connection.outputStream.use { it.write(body.toByteArray()) }
             val status = connection.responseCode
-            if (status in 200..299) return@withContext SeerrRequestResult.Sent
+            if (status in 200..299) {
+                requestsChanged()
+                return@withContext SeerrRequestResult.Sent
+            }
             val answer = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
             Log.w(TAG, "Seerr request for $type $tmdbId answered $status: ${answer.take(300)}")
             requestFailure(status, answer)
@@ -278,10 +321,8 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
         }
     }
 
-    private suspend inline fun <reified T> Session.get(path: String, query: Map<String, Any?> = emptyMap()): T {
-        val response = api.request(HttpMethod.GET, "$BASE$path", emptyMap(), query, null)
-        return json.decodeFromString(response.body.decodeToString())
-    }
+    private suspend inline fun <reified T> Session.get(path: String, query: Map<String, Any?> = emptyMap()): T =
+        seerrJson.decodeFromString(pluginRequest(HttpMethod.GET, "/jellyseerr$path", query))
 
     /** Trailers first, then teasers, as TMDB lists them. */
     private fun DetailsDto.youTubeTrailers(): List<YouTubeTrailer> = relatedVideos
@@ -320,7 +361,6 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
 
     private companion object {
         const val TAG = "Seerr"
-        const val BASE = "/JellyfinEnhanced/jellyseerr"
         const val TMDB_IMAGES = "https://image.tmdb.org/t/p"
         const val RECHECK_MS = 5 * 60_000L
         const val CAST_LIMIT = 20
@@ -338,14 +378,40 @@ class SeerrRepository @Inject constructor(private val sessions: SessionManager) 
         /** Pending and approved; declined requests can be asked again. */
         val OpenRequestStatuses = setOf(1, 2)
 
-        val json = Json {
-            ignoreUnknownKeys = true
-            explicitNulls = false
-            coerceInputValues = true
-        }
-
         fun status(value: Int?): SeerrStatus = SeerrStatus.entries.getOrNull((value ?: 1) - 1) ?: SeerrStatus.Unknown
     }
+}
+
+private const val PLUGIN_BASE = "/JellyfinEnhanced"
+
+internal val seerrJson = Json {
+    ignoreUnknownKeys = true
+    explicitNulls = false
+    coerceInputValues = true
+}
+
+/** A call to the Jellyfin Enhanced plugin; [path] is below its base. Throws on an error status. */
+internal suspend fun Session.pluginRequest(
+    method: HttpMethod,
+    path: String,
+    query: Map<String, Any?> = emptyMap(),
+): String = api.request(method, "$PLUGIN_BASE$path", emptyMap(), query, null).body.decodeToString()
+
+internal fun requestStatus(value: Int?): SeerrRequestStatus =
+    SeerrRequestStatus.entries.getOrNull(value ?: 0) ?: SeerrRequestStatus.Unknown
+
+/** Server times are ISO 8601, at times without a zone, which then means UTC. */
+internal fun parseServerTime(raw: String): Instant? = runCatching { OffsetDateTime.parse(raw).toInstant() }
+    .recoverCatching { LocalDateTime.parse(raw).toInstant(ZoneOffset.UTC) }
+    .getOrNull()
+
+private fun List<MediaRequestDto>.toRequests(): List<SeerrMediaRequest> = mapNotNull { request ->
+    SeerrMediaRequest(
+        id = request.id ?: return@mapNotNull null,
+        status = requestStatus(request.status),
+        createdAt = request.createdAt?.let(::parseServerTime),
+        seasons = request.seasons.map { it.seasonNumber }.sorted(),
+    )
 }
 
 /**
@@ -502,7 +568,12 @@ private data class MediaInfoDto(
 private data class SeasonStatusDto(val seasonNumber: Int, val status: Int? = null)
 
 @Serializable
-private data class MediaRequestDto(val status: Int? = null, val seasons: List<SeasonStatusDto> = emptyList())
+private data class MediaRequestDto(
+    val id: Int? = null,
+    val status: Int? = null,
+    val createdAt: String? = null,
+    val seasons: List<SeasonStatusDto> = emptyList(),
+)
 
 @Serializable
 private data class RequestDto(

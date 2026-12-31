@@ -8,6 +8,9 @@ only in English.
 
 ## [Unreleased]
 
+### Újdonságok
+- A saját Seerr-kérések egy helyen: az új „Kérések” oldal megmutatja, mi nyitott, elérhető vagy elutasított, és ott vagy a címoldalon vissza is vonhat egy kérést. A Beállítások › Kérések menüben a jóváhagyásra várókat a kezdőlapra és a keresésbe is kiteheti
+
 ### Fejlesztések
 - A felirat időzítése most már mindkét irányban akár 10 perccel is eltolható, és a gombot nyomva tartva gyorsabban odaérsz. A videofájlban lévő feliratok legfeljebb körülbelül 2 perccel jeleníthetők meg korábban, későbbre állítva pedig indítás vagy ugrás után ugyanennyi ideig hiányoznak
 

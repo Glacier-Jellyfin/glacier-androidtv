@@ -206,7 +206,8 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
                 Text(stringResource(R.string.nav_settings), style = GlacierText.display(44), color = GlacierColors.Ice)
                 Spacer(Modifier.height(12.dp))
                 val categories = SettingsCategory.entries.filter {
-                    it != SettingsCategory.Activity || state.activityAvailable
+                    (it != SettingsCategory.Activity || state.activityAvailable) &&
+                        (it != SettingsCategory.Requests || state.requestsAvailable)
                 }
                 categories.forEach { category ->
                     CategoryPill(
@@ -306,6 +307,16 @@ fun SettingsScreen(onNavigate: (UiEvent.Navigate) -> Unit, viewModel: SettingsVi
                                 Modifier
                             }
                             Box(glide.then(first).focusGroup()) { SettingCard(row) }
+                        }
+                        group.hint?.let { hint ->
+                            item(key = "${state.category}/${group.title}/hint") {
+                                Text(
+                                    hint,
+                                    style = GlacierText.body(17),
+                                    color = GlacierColors.Mist,
+                                    modifier = Modifier.padding(horizontal = 30.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -558,6 +569,8 @@ private fun rows(
         listFocus.getValue(ListDialog.ActivityPeople),
     ) { onOpenList(ListDialog.ActivityPeople) }
 
+    SettingsCategory.Requests -> requestsRows(state, viewModel)
+
     SettingsCategory.Playback -> playbackRows(
         state,
         viewModel,
@@ -584,9 +597,11 @@ internal fun HomeRow.offered(
     hasMusic: Boolean,
     hasLiveTv: Boolean,
     activityAvailable: Boolean,
+    requestsAvailable: Boolean,
 ): Boolean = when (this) {
     HomeRow.RecentAlbums, HomeRow.FavoriteSongs -> hasMusic
     HomeRow.LiveTvOnNow, HomeRow.LiveTvChannels, HomeRow.Recordings -> hasLiveTv
     HomeRow.Activity -> activityAvailable
+    HomeRow.Requests -> requestsAvailable
     else -> true
 }

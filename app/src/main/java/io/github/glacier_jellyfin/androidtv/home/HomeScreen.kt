@@ -47,16 +47,20 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import io.github.glacier_jellyfin.androidtv.R
 import io.github.glacier_jellyfin.androidtv.activity.ActivityCard
 import io.github.glacier_jellyfin.androidtv.activity.watchedBy
+import io.github.glacier_jellyfin.androidtv.core.data.media.HomeContent
 import io.github.glacier_jellyfin.androidtv.core.data.media.ItemKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.Library
 import io.github.glacier_jellyfin.androidtv.core.data.media.LibraryKind
 import io.github.glacier_jellyfin.androidtv.core.data.media.MediaItem
+import io.github.glacier_jellyfin.androidtv.core.data.media.SeerrRequest
 import io.github.glacier_jellyfin.androidtv.core.data.settings.HomeRow
+import io.github.glacier_jellyfin.androidtv.core.data.settings.HomeRowChoice
 import io.github.glacier_jellyfin.androidtv.core.data.settings.arranged
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierColors
 import io.github.glacier_jellyfin.androidtv.core.designsystem.GlacierText
@@ -73,6 +77,11 @@ import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.NavTarget
 import io.github.glacier_jellyfin.androidtv.navigation.TopNav
 import io.github.glacier_jellyfin.androidtv.parental.PinDialog
+import io.github.glacier_jellyfin.androidtv.requests.RequestActions
+import io.github.glacier_jellyfin.androidtv.requests.RequestCard
+import io.github.glacier_jellyfin.androidtv.requests.RequestPrompts
+import io.github.glacier_jellyfin.androidtv.requests.openRequestTag
+import io.github.glacier_jellyfin.androidtv.requests.rememberFocusMove
 import io.github.glacier_jellyfin.androidtv.settings.RestoreOfferDialog
 import io.github.glacier_jellyfin.androidtv.settings.RestoreViewModel
 import io.github.glacier_jellyfin.androidtv.ui.CollectEvents
@@ -221,6 +230,45 @@ fun HomeScreen(
             lastFocus?.let { requesters[it] }?.let { ignoreErrors { it.requestFocus() } }
         }
         pinWasOpen = pinPrompt != null
+    }
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshRequests()
+        onPauseOrDispose { }
+    }
+    // A closed panel or dialog gives focus back to the card that asked for it.
+    val requestPrompt by viewModel.requestActions.prompt.collectAsStateWithLifecycle()
+    var requestPromptWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(requestPrompt == null) {
+        if (requestPrompt == null && requestPromptWasOpen) {
+            withFrameNanos { }
+            lastFocus?.let { requesters[it] }?.let { ignoreErrors { it.requestFocus() } }
+        }
+        requestPromptWasOpen = requestPrompt != null
+    }
+    // A request card that left the row hands the focus on, unless it was up on the navigation meanwhile. A closing
+    // prompt drops the focus on the navigation until it is given back, so that does not count.
+    var inNav by remember { mutableStateOf(false) }
+    val requestMove = rememberFocusMove(listOf(state.requests.map { it.id })) {
+        lastFocus?.takeIf { it.startsWith(REQUEST_KEY) && (!inNav || requestPromptWasOpen) }
+            ?.removePrefix(REQUEST_KEY)
+            ?.toIntOrNull()
+    }
+    // Set while composing, before the effects read the place to go back to.
+    val requestTarget = remember(requestMove) {
+        requestMove?.let { move -> move.target?.let { "$REQUEST_KEY$it" } ?: keyBesideRequests(state) }
+            ?.also { lastFocus = it }
+    }
+    LaunchedEffect(requestMove) {
+        if (requestMove == null) return@LaunchedEffect
+        val held = requestTarget != null && requestFocusUntilHeld(
+            holds = { focusedNow == requestTarget },
+            request = { requesters[requestTarget]?.let { ignoreErrors { it.requestFocus() } } },
+        )
+        // The first card of a row scrolled sideways is not composed, so the list is asked before the navigation.
+        if (!held && !runCatching { listFocus.requestFocus() }.getOrDefault(false)) {
+            ignoreErrors { navFocus.requestFocus() }
+        }
     }
 
     // A profile new on this device: the settings of another device first, before any update news.
@@ -442,6 +490,20 @@ fun HomeScreen(
                                         }
                                     }
 
+                                    HomeRow.Requests -> if (state.requests.isNotEmpty()) {
+                                        item(key = "requests") {
+                                            MediaRow(title = stringResource(R.string.requests_mine)) {
+                                                items(state.requests, key = { it.id }) { request ->
+                                                    HomeRequestCard(
+                                                        request,
+                                                        viewModel.requestActions,
+                                                        Modifier.remembered("$REQUEST_KEY${request.id}"),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
                                     HomeRow.Latest -> content.latest.firstOrNull {
                                         it.first.id.toString() == choice.library
                                     }?.let { (library, items) ->
@@ -606,8 +668,11 @@ fun HomeScreen(
             focusRequester = navFocus,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 34.dp),
+                .padding(top = 34.dp)
+                .onFocusChanged { inNav = it.hasFocus },
         )
+
+        RequestPrompts(viewModel.requestActions)
 
         if (exitAsked) {
             val activity = LocalActivity.current
@@ -637,6 +702,65 @@ fun HomeScreen(
         restoreShown?.let { RestoreOfferDialog(it, onAnswer = restore::answer) }
     }
 }
+
+@Composable
+private fun HomeRequestCard(
+    request: SeerrRequest,
+    actions: RequestActions,
+    modifier: Modifier,
+) {
+    RequestCard(
+        request,
+        tag = openRequestTag(request.state)?.let { stringResource(it) },
+        onClick = { actions.open(request) },
+        onLongClick = { actions.options(request) },
+        modifier = modifier,
+    )
+}
+
+/** The first card of the row after "My open requests", else of one above it; null when the page has no other. */
+private fun keyBesideRequests(state: HomeState): String? {
+    val content = state.content ?: return null
+    val rows = state.settings.homeRows(content.latestLibraries.map { it.id.toString() })
+    val at = rows.indexOfFirst { it.row == HomeRow.Requests }
+    if (at < 0) return null
+    val beside = rows.drop(at + 1) + rows.take(at).asReversed()
+    return beside.filter { it.shown }.firstNotNullOfOrNull { firstCardKey(it, state, content) }
+}
+
+/** The focus key of a row's first card, as the rows above name their cards; null for a row that is not there. */
+private fun firstCardKey(
+    choice: HomeRowChoice,
+    state: HomeState,
+    content: HomeContent,
+): String? = when (choice.row) {
+    HomeRow.ContinueWatching -> content.continueWatching.firstOrNull()?.let { "continue-${it.id}" }
+
+    HomeRow.Favorites -> content.favorites.firstOrNull()?.let { "favorites-${it.id}" }
+
+    HomeRow.Activity -> state.activity.firstOrNull()?.let { "activity-${it.key}" }
+
+    HomeRow.Latest -> content.latest.firstOrNull { it.first.id.toString() == choice.library }
+        ?.let { (library, items) -> items.firstOrNull()?.let { "latest-${library.id}-${it.id}" } }
+
+    HomeRow.Libraries -> state.settings.libraryCards.arranged(content.libraries.map { it.id.toString() })
+        .firstOrNull { it.shown }
+        ?.let { "library-${it.id}" }
+
+    else -> firstPlainCardKey(choice.row, content)
+}
+
+/** [firstCardKey] of the rows that show the server's list as it is. */
+private fun firstPlainCardKey(row: HomeRow?, content: HomeContent): String? = when (row) {
+    HomeRow.RecentAlbums -> content.recentAlbums.firstOrNull()?.let { "recent-${it.id}" }
+    HomeRow.FavoriteSongs -> content.favoriteSongs.firstOrNull()?.let { "favorite-${it.id}" }
+    HomeRow.LiveTvOnNow -> content.liveChannels.firstOrNull { it.now != null }?.let { "live-now-${it.id}" }
+    HomeRow.LiveTvChannels -> content.liveChannels.firstOrNull()?.let { "live-channel-${it.id}" }
+    HomeRow.Recordings -> content.recordings.firstOrNull()?.let { "recording-${it.id}" }
+    else -> null
+}
+
+private const val REQUEST_KEY = "request-"
 
 /** How long OK is ignored after the spotlight moved on by itself. */
 private const val SWITCH_GRACE_MS = 700L

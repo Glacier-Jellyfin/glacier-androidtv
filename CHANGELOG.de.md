@@ -7,6 +7,9 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+### Neu
+- Deine Seerr-Anfragen an einem Ort: Die neue Seite „Anfragen“ zeigt, was offen, verfügbar oder abgelehnt ist. Dort und auf der Titelseite kannst du eine Anfrage zurückziehen. Unter Einstellungen › Anfragen holst du die, die auf Freigabe warten, auch auf die Startseite und in die Suche
+
 ### Verbessert
 - Der Zeitversatz der Untertitel geht jetzt bis zu 10 Minuten in beide Richtungen, und bei gehaltener Taste geht es schneller. Untertitel in der Videodatei lassen sich nur bis zu etwa 2 Minuten früher anzeigen. Stehen sie auf später, fehlen sie nach einem Start oder Sprung so lange, wie der Versatz groß ist
 

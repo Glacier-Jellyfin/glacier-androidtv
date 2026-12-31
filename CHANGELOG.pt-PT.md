@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Novidades
+- Os teus pedidos do Seerr num só lugar: a nova página «Pedidos» mostra o que está aberto, disponível ou recusado, e podes retirar um pedido aí ou na página do título. Em Definições › Pedidos também podes pôr os que aguardam aprovação no ecrã inicial e na pesquisa
+
 ### Melhorias
 - A sincronização das legendas já pode ser ajustada até 10 minutos em qualquer sentido, e manter a tecla premida leva lá mais depressa. As legendas contidas no ficheiro de vídeo só podem ser mostradas até cerca de 2 minutos mais cedo e, quando atrasadas, faltam durante esse mesmo tempo após um início ou salto
 

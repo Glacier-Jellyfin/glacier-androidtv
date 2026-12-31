@@ -10,6 +10,9 @@ only in English.
 
 ## [Unreleased]
 
+### Novidades
+- Suas solicitações do Seerr em um só lugar: a nova página “Solicitações” mostra o que está aberto, disponível ou recusado, e você pode retirar uma solicitação ali ou na página do título. Em Configurações › Solicitações você também coloca as que aguardam aprovação na tela inicial e na busca
+
 ### Melhorias
 - A sincronia das legendas agora pode ser ajustada em até 10 minutos para qualquer lado, e segurar a tecla chega lá mais rápido. Legendas dentro do arquivo de vídeo só podem ser exibidas até cerca de 2 minutos mais cedo e, quando atrasadas, faltam por esse mesmo tempo após um início ou salto
 

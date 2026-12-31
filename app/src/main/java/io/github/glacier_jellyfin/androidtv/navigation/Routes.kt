@@ -182,6 +182,10 @@ data object SettingsRoute
 @Serializable
 data object ActivityRoute
 
+/** The user's own Seerr requests. */
+@Serializable
+data object RequestsRoute
+
 /** What one person of the activity feed watched and favorited, opened from the People row. */
 @Serializable
 data class ActivityPersonRoute(val userId: String)

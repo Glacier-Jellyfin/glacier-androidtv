@@ -50,6 +50,8 @@ data class ProfileSettings(
     val musicVideoView: MusicVideoView? = null,
     /** Settings › Activity: what the activity of other users shows. */
     val activity: ActivitySettings = ActivitySettings(),
+    /** The user's own Seerr requests waiting for approval as a row in the search. */
+    val requestsInSearch: Boolean = false,
 ) {
     /** These settings with the stored values of earlier versions brought up to date. */
     fun migrated(): ProfileSettings = copy(appearance = appearance.migrated())
@@ -349,6 +351,9 @@ enum class HomeRow {
     ContinueWatching,
     Favorites,
     Activity,
+
+    /** The user's own Seerr requests; switched off until picked. */
+    Requests,
     Latest,
     RecentAlbums,
     FavoriteSongs,
@@ -373,7 +378,7 @@ data class HomeRowChoice(
     internal val isLatestSlot: Boolean get() = row == HomeRow.Latest && library == null
 }
 
-private val DefaultHomeRows = HomeRow.entries.map { HomeRowChoice(it) }
+private val DefaultHomeRows = HomeRow.entries.map { HomeRowChoice(it, shown = it != HomeRow.Requests) }
 
 @Serializable
 enum class SpotlightSource { ContinueWatching, RecentlyAdded, Favorites, Random, Recordings }

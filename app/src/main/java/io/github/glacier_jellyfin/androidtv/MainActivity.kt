@@ -88,11 +88,13 @@ import io.github.glacier_jellyfin.androidtv.navigation.LocalLibraryKinds
 import io.github.glacier_jellyfin.androidtv.navigation.LocalLiveTv
 import io.github.glacier_jellyfin.androidtv.navigation.LocalNavTargets
 import io.github.glacier_jellyfin.androidtv.navigation.LocalProfileImage
+import io.github.glacier_jellyfin.androidtv.navigation.LocalRequests
 import io.github.glacier_jellyfin.androidtv.navigation.LocalUpdatePending
 import io.github.glacier_jellyfin.androidtv.navigation.PlayerRoute
 import io.github.glacier_jellyfin.androidtv.navigation.ProfilesRoute
 import io.github.glacier_jellyfin.androidtv.navigation.ServerListRoute
 import io.github.glacier_jellyfin.androidtv.navigation.navTargets
+import io.github.glacier_jellyfin.androidtv.requests.RequestsGate
 import io.github.glacier_jellyfin.androidtv.ui.CardSizes
 import io.github.glacier_jellyfin.androidtv.ui.LocalCardSizes
 import io.github.glacier_jellyfin.androidtv.ui.LocalToaster
@@ -137,6 +139,7 @@ class StartViewModel @Inject constructor(
     settingsSync: SettingsSync,
     activityWatchers: ActivityWatchers,
     activityRepository: ActivityRepository,
+    requestsGate: RequestsGate,
 ) : ViewModel() {
     /** Who watched what, for the avatars on cards; empty while they are switched off. */
     val watchers: StateFlow<Watchers> = activityWatchers.cards
@@ -152,6 +155,10 @@ class StartViewModel @Inject constructor(
 
     /** Whether the activity feed answers, for every navigation bar. */
     val activityAvailable: StateFlow<Boolean> = activityRepository.available
+
+    /** Whether the user's Seerr requests can be shown, for every navigation bar. */
+    val requestsAvailable: StateFlow<Boolean> = requestsGate.open
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** The signed-in profile's look; defaults on the setup and profile screens. */
     val appearance: StateFlow<AppearanceSettings> = settings.settings
@@ -298,6 +305,7 @@ class MainActivity : ComponentActivity() {
             val libraryKinds by startViewModel.libraryKinds.collectAsStateWithLifecycle()
             val liveTv by startViewModel.liveTv.collectAsStateWithLifecycle()
             val activity by startViewModel.activityAvailable.collectAsStateWithLifecycle()
+            val requests by startViewModel.requestsAvailable.collectAsStateWithLifecycle()
             val navigation by startViewModel.navigation.collectAsStateWithLifecycle()
             val watchers by startViewModel.watchers.collectAsStateWithLifecycle()
             val update by startViewModel.updates.state.collectAsStateWithLifecycle()
@@ -313,7 +321,8 @@ class MainActivity : ComponentActivity() {
                     LocalLiveTv provides liveTv,
                     LocalActivity provides activity,
                     LocalWatchers provides watchers,
-                    LocalNavTargets provides navTargets(navigation, libraryKinds, liveTv, activity),
+                    LocalRequests provides requests,
+                    LocalNavTargets provides navTargets(navigation, libraryKinds, liveTv, activity, requests),
                     LocalUpdatePending provides update.pending,
                     LocalMusicProgress provides startViewModel.music.progress,
                     LocalMusicController provides startViewModel.music,

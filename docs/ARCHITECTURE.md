@@ -115,7 +115,9 @@ Jellyfin Enhanced server plugin (`/JellyfinEnhanced/jellyseerr/*`) with the
 normal Jellyfin token, and the plugin maps the Jellyfin user to the Seerr
 user. This also works for accounts signed in with Quick Connect, and no Seerr
 key is stored on the TV. The plugin API is not public, so the client ignores
-unknown fields and hides Seerr results quietly when anything fails.
+unknown fields and hides Seerr results quietly when anything fails. The user's
+own requests come from `/JellyfinEnhanced/arr/requests` (GET with
+`userOnly=true`) and are withdrawn with DELETE on `/arr/requests/{id}`.
 
 ### Activity
 
@@ -124,13 +126,13 @@ activity feed of the Jellyfin Enhanced server plugin
 (`/JellyfinEnhanced/activity`) with the normal Jellyfin token. It needs
 plugin version 12.3.0.0 or newer. The feed fails soft: a 404 means the Activity
 Feed is switched off, and any other failure just leaves the row and page out.
-Users the admin hid only show when "Hide reviews from hidden users" is off, and
-with "ActivityFeedOwnOnlyForNonAdmins" on, non-admins only see their own
-entries, so others do not appear. The entries carry item ids only: they are
-hydrated in one Items call and filtered by age locally. The result is cached for 30 seconds
-and asked for once for the home row and the page (up to 200 entries, the
-server maximum). The plugin keeps at most 500 entries for all users together and
-drops the oldest, so the page and a person's profile show recent activity only.
+With "ActivityFeedOwnOnlyForNonAdmins" on, non-admins only see their own
+entries unless they are "Trusted users". "Hide reviews from hidden users" hides
+users from the feed only before plugin 12.20.0.0. The entries carry item ids
+only: they are hydrated in one Items call and filtered by age locally. The
+result is cached for 30 seconds and asked for once for the home row and the
+page (up to 200 entries, the server maximum). The plugin keeps at most 500
+entries for all users together and drops the oldest, so the page and a person's profile show recent activity only.
 
 `ActivityRepository` does not know the plugin: it asks an `ActivitySource`
 (bound in `DataModule`, today `JellyfinEnhancedActivitySource`, which holds the
