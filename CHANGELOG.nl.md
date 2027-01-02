@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Nieuw
 - Je eigen Seerr-aanvragen op één plek: de nieuwe pagina ‘Aanvragen’ toont wat open, beschikbaar of afgewezen is, en daar of op de titelpagina kun je een aanvraag intrekken. Via Instellingen › Aanvragen zet je die op goedkeuring wachten ook op het startscherm en bij het zoeken
 

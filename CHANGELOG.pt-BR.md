@@ -10,6 +10,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Novidades
 - Suas solicitações do Seerr em um só lugar: a nova página “Solicitações” mostra o que está aberto, disponível ou recusado, e você pode retirar uma solicitação ali ou na página do título. Em Configurações › Solicitações você também coloca as que aguardam aprovação na tela inicial e na busca
 

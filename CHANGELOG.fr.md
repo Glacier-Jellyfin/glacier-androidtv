@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Nouveautés
 - Vos demandes Seerr au même endroit : la nouvelle page « Demandes » montre ce qui est en cours, disponible ou refusé, et vous pouvez y retirer une demande, ou sur la page du titre. Réglages › Demandes affiche aussi celles en attente d’approbation sur l’écran d’accueil et dans la recherche
 

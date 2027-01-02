@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Novedades
 - Tus solicitudes de Seerr en un solo lugar: la nueva página «Solicitudes» muestra lo que está abierto, disponible o rechazado, y puedes retirar una solicitud allí o en la página del título. En Ajustes › Solicitudes también puedes poner las pendientes de aprobación en la pantalla de inicio y en la búsqueda
 

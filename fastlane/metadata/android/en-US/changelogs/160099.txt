@@ -1,0 +1,1 @@
+The new page "Requests" shows your own Seerr requests and lets you withdraw them. Subtitle timing can be moved by up to 10 minutes either way. Voice search now takes over what you say by itself and asks once for the microphone. Films with several audio or subtitle tracks play the track you chose. "Try again" after a playback error continues where playback stopped.

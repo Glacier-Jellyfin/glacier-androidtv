@@ -10,6 +10,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Novidades
 - Os teus pedidos do Seerr num só lugar: a nova página «Pedidos» mostra o que está aberto, disponível ou recusado, e podes retirar um pedido aí ou na página do título. Em Definições › Pedidos também podes pôr os que aguardam aprovação no ecrã inicial e na pesquisa
 

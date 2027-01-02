@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Újdonságok
 - A saját Seerr-kérések egy helyen: az új „Kérések” oldal megmutatja, mi nyitott, elérhető vagy elutasított, és ott vagy a címoldalon vissza is vonhat egy kérést. A Beállítások › Kérések menüben a jóváhagyásra várókat a kezdőlapra és a keresésbe is kiteheti
 

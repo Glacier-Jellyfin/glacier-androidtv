@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Nowości
 - Twoje prośby w Seerr w jednym miejscu: nowa strona „Prośby” pokazuje, co jest otwarte, dostępne lub odrzucone, a prośbę możesz wycofać tam albo na stronie tytułu. W Ustawienia › Prośby dodasz te czekające na zatwierdzenie też do ekranu głównego i wyszukiwarki
 

@@ -7,6 +7,8 @@ these subsections in this order: `### Neu`, `### Verbessert`, `### Behoben`,
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Neu
 - Deine Seerr-Anfragen an einem Ort: Die neue Seite „Anfragen“ zeigt, was offen, verfügbar oder abgelehnt ist. Dort und auf der Titelseite kannst du eine Anfrage zurückziehen. Unter Einstellungen › Anfragen holst du die, die auf Freigabe warten, auch auf die Startseite und in die Suche
 

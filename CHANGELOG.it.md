@@ -8,6 +8,8 @@ English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Novità
 - Le tue richieste Seerr in un unico posto: la nuova pagina «Richieste» mostra cosa è aperto, disponibile o rifiutato, e lì o nella pagina del titolo puoi ritirare una richiesta. Da Impostazioni › Richieste porti quelle in attesa di approvazione anche nella Home e nella ricerca
 

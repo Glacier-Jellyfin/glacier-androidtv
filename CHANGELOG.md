@@ -29,6 +29,8 @@ its language is one of them.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### New
 - Your own Seerr requests in one place: the new page "Requests" shows what is open, available or declined, and you can withdraw a request there or on the title page. Settings › Requests also puts the ones waiting for approval on the home screen and in search
 

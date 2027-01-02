@@ -8,6 +8,8 @@ only in English.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
 ### Noutăți
 - Solicitările tale Seerr într-un singur loc: noua pagină „Solicitări” arată ce este deschis, disponibil sau respins, iar acolo sau pe pagina titlului poți retrage o solicitare. Din Setări › Solicitări le pui pe cele care așteaptă aprobarea și pe ecranul principal și în căutare
 
